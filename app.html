@@ -1433,10 +1433,10 @@ function wrnDesc(v) { // 한 줄 상태 글
   return v.k + ' 예비 · ' + v.when;
 }
 async function loadWrn() { try { WX.wrn = await libCall('/wrn'); WX.wrnErr = ''; } catch (e) { WX.wrnErr = e.message; } if (WX.mode === 'wrn' && $('wxBody')) renderWx(); }
-function wrnBar(w, now, off) { // 시간 바: 지금 ~ 마지막 변화 뒤까지(최소 6시간, 최대 48시간), 기상청이 정한 변화 시각에 눈금
+function wrnBar(w, now, off) { // 시간 바: 지금 ~ 마지막 변화 뒤까지(최소 6시간, 최대 72시간), 기상청이 정한 변화 시각에 눈금
   if (!w || w.none) return '';
   const evs = [...new Set((w.ev || []).filter(e => e.t && e.t > now).map(e => e.t))].sort((a, b) => a - b);
-  const max = Math.min(2880, Math.max(1440, Math.ceil(((evs[evs.length - 1] || now) - now) / 60e3 / 30) * 30 + 60));
+  const max = Math.min(4320, Math.max(1440, Math.ceil(((evs[evs.length - 1] || now) - now) / 60e3 / 30) * 30 + 60));
   WX.wMax = max; WX.wEv = evs;
   const ticks = evs.filter(t => t - now <= max * 60e3).map(t => { const p = (t - now) / 60e3 / max * 100; return `<i style="left:${p.toFixed(1)}%"></i><em style="left:${p.toFixed(1)}%">${hm(t)}</em>`; }).join('');
   const lab = off ? `${off >= 60 ? Math.floor(off / 60) + '시간 ' : ''}${off % 60 ? off % 60 + '분 ' : ''}뒤 · ${wrnDay(now + off * 60e3)}` : '지금';
