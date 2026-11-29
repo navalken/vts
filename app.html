@@ -1437,6 +1437,7 @@ function renderWrn(el) {
   const Zm = !!WX.wzoom, V = Zm ? WRN_V : [0, 0, 1565, 1005], P = (x, y) => [(x - V[0]) / V[2] * 100, (y - V[1]) / V[3] * 100], at = (x, y) => { const [a, b] = P(x, y); return `left:${a.toFixed(1)}%;top:${b.toFixed(1)}%`; };
   const NS = 'vector-effect="non-scaling-stroke"';
   let g = ''; Object.entries(WRN_POLY).forEach(([z, p]) => { const v = r[z]; if (!v) return; g += `<path d="${p.d}" fill-rule="evenodd" ${NS} class="wz ${v.st}" style="--c:${WRN_C[v.k] || '#888'}"/>`; });
+  (w && w.rel || []).forEach(x => { if (now - x.t < 6 * 3600e3) x.zs.forEach(z => { z = wrnZk(z); const p = WRN_POLY[z]; if (p && !r[z]) g += `<path d="${p.d}" fill-rule="evenodd" ${NS} class="wz rel"/>`; }); });
   if (WX.warea) { g += `<path d="${VTS_OUT}" ${NS} class="va"/>` + VTS_SEC.map(q => `<path d="${q[1]}" ${NS} class="vs"/>`).join(''); }
   const ZL = Zm ? WRN_Z.filter(q => WRN_ZF[q[1]]).map(q => [q[0], q[1], q[2], ...WRN_ZF[q[1]]]) : WRN_Z;
   const chips = ZL.map(([n, z, nm, x, y]) => { const v = F(z).v; return `<button class="wch${v ? '' : ' off'}" data-wz="${z}" style="${at(x, y)};--c:${v ? WRN_C[v.k] : '#9aa3b2'}"><i>${n}</i>${nm}<em>ⓘ</em></button>`; }).join('')
@@ -1456,7 +1457,7 @@ function renderWrn(el) {
   const img = w && w.tmFc ? `https://www.weather.go.kr/w/repositary/image/wrn/img/KTKO50_${w.tmFc}_108_223` : '';
   el.innerHTML = `${wxLinks()}<div class="card"><div class="wxh"><b>제주 해역 풍랑·태풍 특보</b><span style="font-size:11px;color:var(--mut)">${head}</span></div>
   <div class="wrnmap" id="wrnMap"><img src="img/wrn-base.webp" alt="" style="${imgSt}"><svg viewBox="${V.join(' ')}" preserveAspectRatio="none">${g}</svg>${chips}${pop}</div>${tools}
-  <div class="wlg"><span><i style="background:#4096ff"></i>풍랑주의보</span><span><i style="background:#0d3496"></i>풍랑경보</span><span><i style="background:#ff788c"></i>태풍주의보</span><span><i style="background:#c81428"></i>태풍경보</span><span><i class="bl"></i>깜박임 = 곧 바뀜</span></div>
+  <div class="wlg"><span><i style="background:#4096ff"></i>풍랑주의보</span><span><i style="background:#0d3496"></i>풍랑경보</span><span><i style="background:#ff788c"></i>태풍주의보</span><span><i style="background:#c81428"></i>태풍경보</span><span><i class="bl"></i>깜박임 = 곧 바뀜</span><span><i class="rl"></i>최근 6시간 안 해제</span></div>
   <div class="whint">👆 구역 이름을 누르면 특보 정보가 나와요</div></div>
   <div class="card"><div class="wsum"><span><b>${cnt('on') + cnt('out') + cnt('chg')}</b>발효 중</span><span><b>${cnt('in')}</b>발효 예정</span><span><b>${cnt('out')}</b>해제 예정</span><span><b>${cnt('pre')}</b>예비</span></div>
   ${cards || '<p class="mut" style="margin:6px 0">현재 제주 해역 풍랑·태풍 특보 없음</p>'}
