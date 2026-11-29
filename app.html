@@ -1407,7 +1407,7 @@ async function loadWrn() { try { WX.wrn = await libCall('/wrn'); WX.wrnErr = '';
 function renderWrn(el) {
   const w = WX.wrn, now = myNowMs(), r = w && !w.none ? wrnAt(w, now) : {};
   const lag = w && w.chk ? now - w.chk : 0;
-  const head = !w ? '불러오는 중…' : w.none ? '아직 받은 특보 자료가 없어요' : lag > 10 * 60e3 ? `<b style="color:#c92a2a">기상청 서버 지연 중</b> · ${wrnDay(w.chk)} 마지막 반영` : `${wrnDay(w.at)} 기상청 발표 · ${hm(w.chk)} 반영`;
+  const head = !w ? '불러오는 중…' : w.none ? '아직 받은 특보 자료가 없어요' : lag > 15 * 60e3 ? `<b style="color:#c92a2a">기상청 서버 지연 중</b> · ${wrnDay(w.chk)} 마지막 반영` : `${wrnDay(w.at)} 기상청 발표 · ${hm(w.chk)} 반영`;
   let g = ''; Object.entries(WRN_POLY).forEach(([z, p]) => { const cz = z.startsWith('연안:'), key = cz ? z.slice(3) : z, v = r[key]; if (!v || (cz && !v.coast)) return; g += `<path d="${p.d}" class="wz ${v.st}" style="--c:${WRN_C[v.k] || '#888'}"/>`; });
   (w && w.rel || []).forEach(x => { if (now - x.t < 6 * 3600e3) x.zs.forEach(z => { const p = WRN_POLY[z]; if (p && !r[z]) g += `<path d="${p.d}" class="wz rel"/>`; }); });
   const chips = WRN_Z.map(([n, z, nm, x, y]) => { const v = r[z]; return `<button class="wch${v ? '' : ' off'}" data-wz="${z}" style="left:${(x / 15.65).toFixed(1)}%;top:${(y / 10.05).toFixed(1)}%;--c:${v ? WRN_C[v.k] : '#9aa3b2'}"><i>${n}</i>${nm}<em>ⓘ</em></button>`; }).join('');
@@ -1428,7 +1428,7 @@ function renderWrn(el) {
   <div class="card"><div class="wsum"><span><b>${cnt('on') + cnt('out') + cnt('chg')}</b>발효 중</span><span><b>${cnt('in')}</b>발효 예정</span><span><b>${cnt('out')}</b>해제 예정</span><span><b>${cnt('pre')}</b>예비</span></div>
   ${cards || '<p class="mut" style="margin:6px 0">현재 제주 해역 풍랑·태풍 특보 없음</p>'}
   ${none.length && list.length ? `<details class="wnone"><summary>특보 없음 ${none.length}곳</summary>${none.map(q => q[0] + ' ' + q[1]).join(' · ')}</details>` : ''}</div>
-  ${img ? `<div class="card"><div class="wxh"><b>기상청 원본 그림</b><span style="font-size:11px;color:var(--mut)">${w.after ? wrnDay(w.after) + ' 이후 예정 상태' : ''}</span></div><img class="wkma" src="${img}.png" alt="특보 발효현황" onerror="this.style.display='none'"><img class="wkma" src="${img}b.png" alt="예비특보" onerror="this.style.display='none'"></div>` : ''}
+  ${img ? `<div class="card" id="wKma" style="display:none"><div class="wxh"><b>기상청 원본 그림</b><span style="font-size:11px;color:var(--mut)">${w.after ? wrnDay(w.after) + ' 이후 예정 상태' : ''}</span></div><img class="wkma" src="${img}.png" alt="특보 발효현황" onload="$('wKma').style.display=''" onerror="this.remove()"><img class="wkma" src="${img}b.png" alt="예비특보" onload="$('wKma').style.display=''" onerror="this.remove()"></div>` : ''}
   <div class="card wlinks"><a href="${WXLINK_1}" data-ext="1">날씨누리에서 자세히 보기 ↗</a><a href="${WXLINK_3}" data-ext="1">해양기상기후정보포털 ↗</a></div>`;
   wxBindLinks(el);
   el.querySelectorAll('[data-wz]').forEach(b => { b.onclick = () => { WX.wsel = WX.wsel === b.dataset.wz ? '' : b.dataset.wz; renderWx(); if (b.classList.contains('wcard')) $('wrnMap').scrollIntoView({ behavior: 'smooth', block: 'center' }); }; });
