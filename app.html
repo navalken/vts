@@ -350,7 +350,7 @@ nav button.on{color:var(--pri);border-bottom:3px solid var(--pri)}
 @keyframes wIn{0%,100%{fill-opacity:.04;stroke-opacity:.3}50%{fill-opacity:.85;stroke-opacity:1}}@keyframes wOut{0%,100%{fill-opacity:.85}50%{fill-opacity:.15}}@keyframes wPre{0%,100%{fill-opacity:.04}50%{fill-opacity:.38}}
 .wrnmap .wch{width:auto!important;min-width:0!important;height:auto!important;min-height:0!important;margin:0!important;font-size:8.5px!important;line-height:1.2!important;padding:1px 4px 1px 1px!important;border-radius:999px!important}.wch{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;gap:2px;background:#fff;border:1.5px solid var(--c);border-radius:999px;padding:1px 4px 1px 1px;font:800 8.5px/1.2 inherit;color:#1b2333;white-space:nowrap;box-shadow:0 1px 4px rgba(0,0,0,.35);cursor:pointer}.wch i{font-style:normal;min-width:13px;height:13px;border-radius:50%;background:var(--c);color:#fff;font-size:8px;line-height:13px;text-align:center}.wch em{font-style:normal;color:#1c64d8;font-size:9px}.wch.off{opacity:.72;font-weight:600;color:#555;box-shadow:0 1px 2px rgba(0,0,0,.2)}
 .wpop{position:absolute;width:44%;background:#fff;border-radius:10px;box-shadow:0 4px 14px rgba(0,0,0,.35);font-size:10.5px;padding:7px 9px;color:#333;z-index:3}.wpop b{display:block;font-size:11px;border-bottom:1px solid #ddd;padding-bottom:3px;margin-bottom:3px}.wpop span{color:#8a94a6;display:inline-block;width:34px}.wpop small{display:block;color:#aab;margin-top:3px;font-size:9px}
-.wbar{margin-top:8px;padding:7px 9px 4px;background:#f3f6fb;border-radius:10px}.wbh{display:flex;justify-content:space-between;align-items:center;font-size:12px}.wbh b{color:#1c4fbf}.wbh span{font-size:10.5px;color:#7a8499}.wbh button{width:auto!important;min-width:0!important;height:auto!important;min-height:0!important;margin:0!important;font-size:10.5px!important;padding:3px 9px!important;border-radius:999px!important;background:#1c4fbf!important;color:#fff!important;border:0!important}
+.wbar{margin-top:8px;padding:7px 9px 4px;background:#f3f6fb;border-radius:10px}.wbh{display:flex;justify-content:space-between;align-items:center;font-size:12px}.wbh b{color:#1c4fbf}.wbl{display:flex;align-items:center;gap:6px}.wbh .wplay{width:26px!important;height:26px!important;padding:0!important;font-size:12px!important;line-height:26px!important;text-align:center;border-radius:50%!important}.wbh span{font-size:10.5px;color:#7a8499}.wbh button{width:auto!important;min-width:0!important;height:auto!important;min-height:0!important;margin:0!important;font-size:10.5px!important;padding:3px 9px!important;border-radius:999px!important;background:#1c4fbf!important;color:#fff!important;border:0!important}
 .wbt{position:relative;height:16px;margin:4px 8px 0}.wbt i{position:absolute;bottom:0;width:2px;height:7px;background:#e8590c;transform:translateX(-50%)}.wbt em{position:absolute;bottom:7px;font-size:9px;font-style:normal;color:#e8590c;font-weight:700;transform:translateX(-50%);white-space:nowrap}
 .wbar input[type=range]{width:100%;margin:0;accent-color:#1c4fbf;height:22px}.wbs{display:flex;justify-content:space-between;font-size:9.5px;color:#8a94a6}
 .wprev{position:absolute;left:6px;top:6px;background:#1c4fbf;color:#fff;font-size:10.5px;font-weight:700;padding:3px 8px;border-radius:999px;z-index:2}
@@ -1389,9 +1389,9 @@ const WRN_Z = [ // 번호·지도 이름표 자리(바탕 그림 1565×1005 기�
   [3, '제주도남서쪽안쪽먼바다', '제주도남서쪽안쪽먼바다', 380, 615], [4, '제주도남동쪽안쪽먼바다', '제주도남동쪽안쪽먼바다', 1050, 615],
   [5, '제주도남서쪽바깥먼바다', '제주도남서쪽바깥먼바다', 300, 790], [6, '제주도남동쪽바깥먼바다', '제주도남동쪽바깥먼바다', 990, 900],
   [7, '제주도북부앞바다', '북부앞바다', 770, 248], [8, '제주도동부앞바다', '동부앞바다', 1060, 345], [9, '제주도서부앞바다', '서부앞바다', 515, 405], [10, '제주도남부앞바다', '남부앞바다', 790, 520]];
-const VTS_OUT = "M917.0,181.0 752.5,181.0 724.8,223.0 707.2,223.0 694.8,202.0 604.2,225.5 643.0,295.0 643.0,322.5 591.2,415.2 636.5,528.5 760.5,528.5 885.5,492.5 924.0,468.2 979.2,370.2 979.2,331.5 917.0,295.0Z", VTS_SEC = [[1,"M604.5,225.5 695.1,202.1 707.6,223.1 725.0,223.1 752.9,181.1 782.6,181.1 782.6,295.1 643.4,295.1Z",705,245],[2,"M782.6,181.1 916.8,181.1 916.8,295.1 782.6,295.1Z",850,240],[3,"M643.2,295.1 762.7,295.1 762.7,350.6 757.2,351.5 724.8,362.3 717.4,367.0 618.5,367.0 643.2,322.7Z",692,314],[4,"M762.7,350.6 762.7,295.1 853.5,295.1 853.5,327.5 838.7,333.3 796.8,341.6 781.3,347.4Z",840,300],[5,"M853.5,295.1 917.3,295.2 979.5,331.7 979.5,370.4 901.7,370.4 889.6,344.9 853.5,327.5Z",968,352],[6,"M603.5,445.1 672.3,445.1 678.1,451.3 695.0,460.5 697.6,464.7 706.4,464.7 706.4,457.2 712.7,451.6 737.0,451.6 737.0,528.7 636.7,528.7Z",640,492],[7,"M737.0,451.6 787.2,451.6 789.2,449.8 797.4,453.1 815.1,439.3 840.3,435.1 840.3,505.7 760.7,528.7 737.0,528.7Z",760,508],[8,"M840.3,435.1 869.6,424.4 898.9,380.7 901.7,370.4 979.5,370.4 924.0,468.5 885.6,492.5 840.3,505.7Z",930,462],[9,"M618.3,367.1 696.0,367.1 688.7,373.3 691.6,382.0 688.6,385.6 684.9,382.9 645.6,415.3 673.0,445.1 603.1,445.1 591.1,415.1Z",612,420]]; // 관제구역 외곽·섹터 1~9 (고시·관제시스템 좌표 → 지도 좌표: x=667+(경도-126.163)×298.7, y=331+(33.567-위도)×360)
-const WRN_ZB = [['제주도북부앞바다/연안바다','북부연안',764,321],['제주도남부앞바다/연안바다','남부연안',781,477],['제주도동부앞바다/북동연안바다','북동연안',881,316],['제주도동부앞바다/우도연안바다','우도연안',926,351],['제주도동부앞바다/남동연안바다','남동연안',901,427],['제주도서부앞바다/가파도연안바다','가파도연안',677,503],['제주도서부앞바다/북서연안바다','북서연안',658,382],['제주도서부앞바다/남서연안바다','남서연안',648,453]];
-const WRN_ZF = { '제주도북부앞바다': [740, 292], '제주도동부앞바다': [948, 292], '제주도서부앞바다': [630, 300], '제주도남부앞바다': [700, 526] }, WRN_V = [560, 262, 450, 289]; // 연안 보기 확대 범위
+const VTS_OUT = "M917.0,181.0 752.5,181.0 724.8,223.0 707.2,223.0 694.8,202.0 604.2,225.5 643.0,295.0 643.0,322.5 591.2,415.2 636.5,528.5 760.5,528.5 885.5,492.5 924.0,468.2 979.2,370.2 979.2,331.5 917.0,295.0Z", VTS_SEC = [[1,"M604.5,225.5 695.1,202.1 707.6,223.1 725.0,223.1 752.9,181.1 782.6,181.1 782.6,295.1 643.4,295.1Z",705,245],[2,"M782.6,181.1 916.8,181.1 916.8,295.1 782.6,295.1Z",850,240],[3,"M643.2,295.1 762.7,295.1 762.7,350.6 757.2,351.5 724.8,362.3 717.4,367.0 618.5,367.0 643.2,322.7Z",692,314],[4,"M762.7,350.6 762.7,295.1 853.5,295.1 853.5,327.5 838.7,333.3 796.8,341.6 781.3,347.4Z",848,304],[5,"M853.5,295.1 917.3,295.2 979.5,331.7 979.5,370.4 901.7,370.4 889.6,344.9 853.5,327.5Z",968,352],[6,"M603.5,445.1 672.3,445.1 678.1,451.3 695.0,460.5 697.6,464.7 706.4,464.7 706.4,457.2 712.7,451.6 737.0,451.6 737.0,528.7 636.7,528.7Z",640,492],[7,"M737.0,451.6 787.2,451.6 789.2,449.8 797.4,453.1 815.1,439.3 840.3,435.1 840.3,505.7 760.7,528.7 737.0,528.7Z",822,516],[8,"M840.3,435.1 869.6,424.4 898.9,380.7 901.7,370.4 979.5,370.4 924.0,468.5 885.6,492.5 840.3,505.7Z",930,462],[9,"M618.3,367.1 696.0,367.1 688.7,373.3 691.6,382.0 688.6,385.6 684.9,382.9 645.6,415.3 673.0,445.1 603.1,445.1 591.1,415.1Z",596,482]]; // 관제구역 외곽·섹터 1~9 (고시·관제시스템 좌표 → 지도 좌표: x=667+(경도-126.163)×298.7, y=331+(33.567-위도)×360)
+const WRN_ZB = [['제주도북부앞바다/연안바다','북부연안',764,321],['제주도남부앞바다/연안바다','남부연안',781,477],['제주도동부앞바다/북동연안바다','북동연안',881,316],['제주도동부앞바다/우도연안바다','우도연안',926,351],['제주도동부앞바다/남동연안바다','남동연안',901,427],['제주도서부앞바다/가파도연안바다','가파도연안',677,503],['제주도서부앞바다/북서연안바다','북서연안',658,382],['제주도서부앞바다/남서연안바다','남서연안',660,468]];
+const WRN_ZF = { '제주도북부앞바다': [800, 292], '제주도동부앞바다': [952, 395], '제주도서부앞바다': [622, 425], '제주도남부앞바다': [745, 524] }, WRN_V = [560, 262, 450, 289]; // 연안 보기 확대 범위
 const wrnHm = t => t ? hm(t) : '';
 const WRN_FR = ['제주도북부앞바다', '제주도동부앞바다', '제주도서부앞바다', '제주도남부앞바다'], wrnZk = x => x.z || x; // 연안 띠 키: '제주도동부앞바다/남동연안바다'
 const wrnBands = f => Object.keys(WRN_POLY).filter(k => k.startsWith(f + '/'));
@@ -1436,11 +1436,11 @@ async function loadWrn() { try { WX.wrn = await libCall('/wrn'); WX.wrnErr = '';
 function wrnBar(w, now, off) { // 시간 바: 지금 ~ 마지막 변화 뒤까지(최소 6시간, 최대 48시간), 기상청이 정한 변화 시각에 눈금
   if (!w || w.none) return '';
   const evs = [...new Set((w.ev || []).filter(e => e.t && e.t > now).map(e => e.t))].sort((a, b) => a - b);
-  const max = Math.min(2880, Math.max(360, Math.ceil(((evs[evs.length - 1] || now) - now) / 60e3 / 30) * 30 + 60));
+  const max = Math.min(2880, Math.max(1440, Math.ceil(((evs[evs.length - 1] || now) - now) / 60e3 / 30) * 30 + 60));
   WX.wMax = max; WX.wEv = evs;
   const ticks = evs.filter(t => t - now <= max * 60e3).map(t => { const p = (t - now) / 60e3 / max * 100; return `<i style="left:${p.toFixed(1)}%"></i><em style="left:${p.toFixed(1)}%">${hm(t)}</em>`; }).join('');
   const lab = off ? `${off >= 60 ? Math.floor(off / 60) + '시간 ' : ''}${off % 60 ? off % 60 + '분 ' : ''}뒤 · ${wrnDay(now + off * 60e3)}` : '지금';
-  return `<div class="wbar"><div class="wbh"><b id="wBarL">${lab}</b>${off ? '<button data-wnow="1">지금으로</button>' : `<span>${evs.length ? '밀어서 특보 변화 미리 보기' : '예정된 특보 변화 없음'}</span>`}</div>
+  return `<div class="wbar"><div class="wbh"><span class="wbl"><button class="wplay" data-wplay="1">${WX.wPlay ? '⏸' : '▶'}</button><b id="wBarL">${lab}</b></span>${off ? '<button data-wnow="1">지금으로</button>' : `<span>${evs.length ? '밀어서 특보 변화 미리 보기' : '예정된 특보 변화 없음'}</span>`}</div>
   <div class="wbt">${ticks}</div><input type="range" id="wBar" min="0" max="${max}" step="10" value="${Math.min(off, max)}"><div class="wbs"><span>지금</span><span>+${Math.round(max / 60)}시간</span></div></div>`;
 }
 function wrnSlide(v) { // 끄는 중에는 지도·목록만 바꿔 끼움(슬라이더는 그대로 둬야 손가락이 안 떨어짐)
@@ -1450,6 +1450,14 @@ function wrnSlide(v) { // 끄는 중에는 지도·목록만 바꿔 끼움(슬�
   const tmp = document.createElement('div'); renderWrn(tmp);
   ['wrnMap', 'wrnList'].forEach(id => { const a = $(id), b = tmp.querySelector('#' + id); if (a && b) a.replaceWith(b); });
   const l = tmp.querySelector('#wBarL'); if (l && $('wBarL')) $('wBarL').textContent = l.textContent;
+}
+function wrnPlay() { // ▶ 자동 재생: 20분씩 앞으로, 끝나면 멈춤
+  if (WX.wPlay) { clearInterval(WX.wPlay); WX.wPlay = 0; renderWx(); return; }
+  if ((WX.wOff || 0) >= (WX.wMax || 1440)) WX.wOff = 0;
+  WX.wPlay = setInterval(() => { const sl = $('wBar'); if (!sl || WX.mode !== 'wrn') { clearInterval(WX.wPlay); WX.wPlay = 0; return; }
+    const pv = WX.wOff || 0, nx = Math.min(WX.wMax || 1440, pv + 20); wrnSlide(nx); if ((WX.wOff || 0) <= pv) WX.wOff = nx; sl.value = WX.wOff;
+    if (nx >= (WX.wMax || 1440)) { clearInterval(WX.wPlay); WX.wPlay = 0; renderWx(); } }, 150);
+  renderWx();
 }
 function wrnGest(m) { // 두 손가락 확대·축소, 확대 중에는 한 손가락으로 끌기. 움직이는 동안은 그림만 옮기고 손을 떼면 다시 그림
   const inner = m.querySelector('.wmin'), full = [0, 0, 1565, 1005]; let st = null;
@@ -1505,8 +1513,9 @@ function renderWrn(el) {
   wxBindLinks(el);
   el.querySelectorAll('[data-wz]').forEach(b => { b.onclick = () => { WX.wsel = WX.wsel === b.dataset.wz ? '' : b.dataset.wz; renderWx(); if (b.classList.contains('wcard')) $('wrnMap').scrollIntoView({ behavior: 'smooth', block: 'center' }); }; });
   const wm = el.querySelector('#wrnMap'); if (wm) wrnGest(wm);
-  const sl = el.querySelector('#wBar'); if (sl) { sl.oninput = () => wrnSlide(sl.value); sl.onchange = () => { renderWx(); }; }
-  const wn = el.querySelector('[data-wnow]'); if (wn) wn.onclick = () => { WX.wOff = 0; renderWx(); };
+  const sl = el.querySelector('#wBar'); if (sl) { sl.oninput = () => { if (WX.wPlay) { clearInterval(WX.wPlay); WX.wPlay = 0; } wrnSlide(sl.value); }; sl.onchange = () => { renderWx(); }; }
+  const wp = el.querySelector('[data-wplay]'); if (wp) wp.onclick = wrnPlay;
+  const wn = el.querySelector('[data-wnow]'); if (wn) wn.onclick = () => { if (WX.wPlay) { clearInterval(WX.wPlay); WX.wPlay = 0; } WX.wOff = 0; renderWx(); };
   el.querySelectorAll('[data-wtool]').forEach(b => { b.onclick = () => { const k = b.dataset.wtool; if (k === 'zoom') { WX.wV = Zm ? null : WRN_V.slice(); WX.wsel = ''; } else { WX.warea = !WX.warea; try { localStorage.setItem('vts_warea', WX.warea ? '1' : ''); } catch (_) {} } renderWx(); }; });
   const pp = el.querySelector('.wpop'); if (pp) pp.onclick = () => { WX.wsel = ''; renderWx(); };
 }
