@@ -303,6 +303,7 @@ nav button.on{color:var(--pri);border-bottom:3px solid var(--pri)}
 /* 조석 */
 .wxlinks span{cursor:pointer}.wxlinks span.off{background:#fff;border-color:var(--bd);color:#2a4a86}.wxlinks{gap:4px}.wxlinks a,.wxlinks span{font-size:11.5px;padding:8px 1px;letter-spacing:-.5px;white-space:nowrap}.wxlinks small{font-size:9.5px;letter-spacing:-.5px}
 .tdk{position:absolute;transform:translate(-50%,-50%);background:#fffffff2;border:2px solid #2f7be8;border-radius:8px;padding:1px 4px 2px;text-align:center;box-shadow:0 2px 5px #0003;white-space:nowrap;color:#16233b;line-height:1.2;cursor:pointer}
+.tdwrap{position:relative}.tdsp{position:absolute;right:8px;top:8px;z-index:4;background:rgba(255,255,255,.95);border:2px solid #1c4fbf;border-radius:12px;padding:5px 9px;box-shadow:0 2px 8px rgba(0,0,0,.18);display:flex;flex-direction:column;align-items:flex-start;pointer-events:none}.tdsp b{font-size:12px;color:#1c4fbf;font-weight:800}.tdsp b em{font-style:normal;background:#1c4fbf;color:#fff;border-radius:999px;padding:0 6px;margin-left:3px;font-size:11px}.tdsp span{font-size:11px;color:#333;font-weight:600}.tdsp.on{background:#c92a2a;border-color:#fff}.tdsp.on b,.tdsp.on span{color:#fff}
 .tdk .n{font-size:10px;font-weight:800;color:#16233b;display:block}.tdk .g{display:flex;gap:6px;justify-content:center}.tdk .g>div{display:flex;flex-direction:column;align-items:center}.tdk .g b{font-size:8.5px;font-weight:800}.tdk .g span{font-size:9.5px;font-weight:800;color:#16233b;white-space:nowrap}.tdk .g em{font-style:normal;font-weight:600;font-size:8.5px;color:#51607c}.tdk .g span.pa{opacity:.4}.tdk .g span.nx{background:#fff2c2;border-radius:3px}.tdscr{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:12px}.tdscr .wxmap{width:155%}
 .tdH{color:#d12d2d}.tdL{color:#1f5fd0}
 .tdban{border-radius:12px;padding:10px 12px;margin:0 0 10px;font-size:13px;line-height:1.5;font-weight:700;background:#eaf2ff;color:#1d3f7a;border:1.5px solid #bcd3f7}.tdban.big{background:#fff4d6;color:#7a4a00;border-color:#f3c75a}.tdban small{display:block;font-weight:600;font-size:11px;opacity:.85}
@@ -351,14 +352,18 @@ nav button.on{color:var(--pri);border-bottom:3px solid var(--pri)}
 .wrnmap .wch{width:auto!important;min-width:0!important;height:auto!important;min-height:0!important;margin:0!important;font-size:8.5px!important;line-height:1.2!important;padding:1px 4px 1px 1px!important;border-radius:999px!important}.wch{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;gap:2px;background:#fff;border:1.5px solid var(--c);border-radius:999px;padding:1px 4px 1px 1px;font:800 8.5px/1.2 inherit;color:#1b2333;white-space:nowrap;box-shadow:0 1px 4px rgba(0,0,0,.35);cursor:pointer}.wch i{font-style:normal;min-width:13px;height:13px;border-radius:50%;background:var(--c);color:#fff;font-size:8px;line-height:13px;text-align:center}.wch em{font-style:normal;color:#1c64d8;font-size:9px}.wch.off{opacity:.72;font-weight:600;color:#555;box-shadow:0 1px 2px rgba(0,0,0,.2)}
 .wpop{position:absolute;width:44%;background:#fff;border-radius:10px;box-shadow:0 4px 14px rgba(0,0,0,.35);font-size:10.5px;padding:7px 9px;color:#333;z-index:3}.wpop b{display:block;font-size:11px;border-bottom:1px solid #ddd;padding-bottom:3px;margin-bottom:3px}.wpop span{color:#8a94a6;display:inline-block;width:34px}.wpop small{display:block;color:#aab;margin-top:3px;font-size:9px}
 .wbar{margin-top:8px;padding:7px 9px 4px;background:#f3f6fb;border-radius:10px}.wbh{display:flex;justify-content:space-between;align-items:center;font-size:12px}.wbh b{color:#1c4fbf}.wbl{display:flex;align-items:center;gap:6px}.wbh .wplay{width:26px!important;height:26px!important;padding:0!important;font-size:12px!important;line-height:26px!important;text-align:center;border-radius:50%!important}.wbh span{font-size:10.5px;color:#7a8499}.wbh button{width:auto!important;min-width:0!important;height:auto!important;min-height:0!important;margin:0!important;font-size:10.5px!important;padding:3px 9px!important;border-radius:999px!important;background:#1c4fbf!important;color:#fff!important;border:0!important}
-.wbt{position:relative;height:16px;margin:4px 8px 0}.wbt i{position:absolute;bottom:0;width:2px;height:7px;background:#e8590c;transform:translateX(-50%)}.wbt em{position:absolute;bottom:7px;font-size:9px;font-style:normal;color:#e8590c;font-weight:700;transform:translateX(-50%);white-space:nowrap}
-.wbar input[type=range]{width:100%;margin:0;accent-color:#1c4fbf;height:22px}.wbs{display:flex;justify-content:space-between;font-size:9.5px;color:#8a94a6}
+.wbt{position:relative;height:22px;margin:4px 8px 0}.wbt i{position:absolute;bottom:-12px;width:3px;height:20px;background:var(--k);border-radius:2px;transform:translateX(-50%);z-index:2;box-shadow:0 0 0 1.5px #fff}.wbt em{z-index:3;display:flex;align-items:center;gap:2px;position:absolute;bottom:9px;font-size:10px;font-style:normal;color:#fff;background:var(--k);font-weight:800;padding:1px 5px;border-radius:5px;transform:translateX(-50%);white-space:nowrap}
+.wbr{position:relative;margin:0}.wevs{display:flex;flex-direction:column;gap:4px;margin-top:6px}.wbar .wev{display:flex!important;align-items:center;gap:6px;width:100%!important;min-width:0!important;height:auto!important;min-height:0!important;margin:0!important;padding:5px 8px!important;font-size:11px!important;line-height:1.3!important;text-align:left;background:#fff!important;color:#333!important;border:0!important;border-left:4px solid var(--k)!important;border-radius:7px!important;box-shadow:0 1px 3px rgba(0,0,0,.08)}.wbar .wev b{color:var(--k);font-size:12.5px;font-weight:800;white-space:nowrap}.wbar .wev span{background:var(--k);color:#fff;font-size:10px;font-weight:700;padding:1px 6px;border-radius:999px;white-space:nowrap}.cface{object-fit:contain;border-radius:50%;background:#fff6e8;flex:none}.wcalm{display:flex;align-items:center;gap:10px;margin:6px 0}.wcalm p{margin:0}.wcalm .wf4{width:64px;height:64px}
+.mywrn .wl{display:flex;align-items:center;gap:8px;margin:4px 0}.mywrn .wlx{flex:1;min-width:0}.mywrn .wf3{width:34px;height:34px;box-shadow:0 0 0 2px var(--c)}
+.wbt .wf1{width:18px;height:18px;margin-left:-4px;box-shadow:0 0 0 1.5px #fff}.wbar .wev .wf2{width:38px;height:38px;box-shadow:0 0 0 2px var(--k)}.wbar .wev.on{outline:2px solid var(--k)}.wrel{position:absolute;top:3px;height:16px;background:repeating-linear-gradient(45deg,rgba(43,138,62,.35) 0 4px,rgba(43,138,62,.15) 4px 8px);border:1.5px dashed #2b8a3e;border-radius:4px}.wbrl{position:relative;height:15px;margin:0 8px}.wrell{position:absolute;transform:translateX(-50%);font-size:9.5px;font-weight:800;color:#2b8a3e;white-space:nowrap}
+.wbar input[type=range]{position:relative;width:100%;margin:0;background:transparent;accent-color:#1c4fbf;height:22px}.wbs{display:flex;justify-content:space-between;font-size:9.5px;color:#8a94a6}
 .wprev{position:absolute;left:6px;top:6px;background:#1c4fbf;color:#fff;font-size:10.5px;font-weight:700;padding:3px 8px;border-radius:999px;z-index:2}
-.wlg{display:flex;flex-wrap:wrap;gap:3px 10px;font-size:10.5px;color:#445;margin-top:6px}.wlg i{display:inline-block;width:13px;height:9px;border-radius:2px;margin-right:3px;vertical-align:-1px}.wlg i.rl{background:none;border:1.5px dashed #2b8a3e;height:7px}.wlg i.bl{background:#4096ff;animation:wOut 2s infinite}
+.wlg{display:flex;flex-wrap:wrap;gap:3px 10px;font-size:10.5px;color:#445;margin-top:6px}.wlg i{display:inline-block;width:13px;height:9px;border-radius:2px;margin-right:3px;vertical-align:-1px}.wlg i.bd{background:rgba(59,201,219,.25);border:1px dashed #0c8599;height:7px}.wlg i.rl{background:none;border:1.5px dashed #2b8a3e;height:7px}.wlg i.bl{background:#4096ff;animation:wOut 2s infinite}
 .whint{font-size:11px;color:#6b7280;margin-top:4px}
 .wtool{display:flex;gap:6px;justify-content:flex-end;margin-top:6px}.wtool button{width:auto!important;min-width:0!important;height:auto!important;min-height:0!important;margin:0!important;font-size:10px!important;line-height:1.2!important;padding:4px 8px!important;border-radius:999px!important;background:#fff!important;color:#1c4fbf!important;border:1.5px solid #1c4fbf!important;font-weight:700;box-shadow:0 1px 4px rgba(0,0,0,.2)}.wtool button.on{background:#1c4fbf!important;color:#fff!important}
 .va{fill:none;stroke:#1a1a1a;stroke-width:2;stroke-dasharray:8 5}.vs{fill:none;stroke:#444;stroke-width:1;stroke-dasharray:3 3}.wsec{position:absolute;transform:translate(-50%,-50%);font-size:9px;font-weight:800;color:#222;background:rgba(255,255,255,.75);border:1px solid #666;border-radius:50%;width:14px;height:14px;line-height:13px;text-align:center;pointer-events:none}
-.wrnmap .wch.wb{padding:1px 4px!important;font-size:8px!important}
+.wrnmap .wch.wb{padding:1px 5px!important;font-size:7.5px!important;background:rgba(255,255,255,.88)!important;border:1.2px dashed var(--c)!important;color:#0b7285!important;font-weight:600}.wrnmap .wch.wb.on{border-style:solid!important;color:#fff!important;background:var(--c)!important}
+.wrnmap .wch.wf{font-size:10px!important;font-weight:800;padding:2px 6px 2px 2px!important;color:#14213d;border-width:2px}.wbd{fill:#3bc9db;fill-opacity:.22;stroke:#0c8599;stroke-width:1;stroke-dasharray:3 2;stroke-opacity:.7}
 
 .wsum{display:flex;gap:5px;margin-bottom:8px}.wsum span{flex:1;text-align:center;border-radius:10px;padding:5px 0;font-size:11px;font-weight:700;background:#f1f4f9;color:#334}.wsum b{display:block;font-size:16px}
 .wcard{border:1px solid #e3e8ef;border-left:5px solid var(--c);border-radius:12px;padding:7px 10px;margin-bottom:6px;cursor:pointer}.wcard .h{display:flex;align-items:center;gap:6px}.wcard .h b{flex:1;font-size:13px}.wcard .h small{color:#868e96;font-weight:600}.wcard .h i{font-style:normal;min-width:20px;height:20px;border-radius:50%;background:var(--c);color:#fff;font-size:11px;font-weight:800;display:grid;place-items:center}.wcard .h span{font-size:10.5px;font-weight:800;border:1.5px solid var(--c);color:var(--c);border-radius:999px;padding:0 7px}
@@ -624,6 +629,13 @@ function springBan(now, o = {}) {
   if (o.wx && nxt) return `<div class="sprnx">🌊 다음 대조기 ${tdRng(nxt)} · ${Math.round((nxt.s - today) / 86400e3)}일 후</div>`;
   return '';
 }
+function tdSpringBadge(now) { // ④조석 지도 위 대조기 딱지(지도를 옆으로 밀어도 제자리)
+  const sp = MY.spring || (WX.td && WX.td.spring); if (!sp || !sp.big || !sp.big.length) return '';
+  const { today, cur, nxt } = tdSpringGroups(sp, now);
+  if (cur) return `<div class="tdsp on"><b>🌊 지금 대조기</b><span>${tdRng(cur)} · 조류 빠름·수위 변화 큼</span></div>`;
+  if (nxt) { const d = Math.round((nxt.s - today) / 86400e3), wd = t => '일월화수목금토'[new Date(t).getUTCDay()]; return `<div class="tdsp"><b>🌕 다음 대조기 <em>D-${d}</em></b><span>${tdRng(nxt)} (${wd(nxt.s)}${nxt.e !== nxt.s ? '~' + wd(nxt.e) : ''})</span></div>`; }
+  return '';
+}
 function wxSpringLoad() { if (MY.spTried) return; MY.spTried = 1; loadMySpring().then(() => { if ($('wxBody')) renderWx(); }); } // 해상기상만 먼저 열어도 대조기 자료를 받음
 function tdChip(id, p, now) {
   const c = TD_CH[id], xy = TD_XY[id]; if (!c || !xy) return { l: '', m: '' };
@@ -657,7 +669,7 @@ function renderTide() {
     const q = WX.tq.trim(), resHtml = `<div id="tdRes">${tdResHtml(now)}</div>`;
     body = `${springBan(now, { wx: true })}
     <div class="card"><div class="wxh"><b>제주 주요 포구 물때</b><span style="font-size:11px;color:var(--mut)">${hm ? hm + ' 기준 ' : ''}<button id="tdRef">${WX.tbusy ? '…' : '↻'}</button></span></div>
-    <div class="tdscr" id="tdScr"><div class="wxmap" id="tdMap"><svg class="ln" viewBox="0 0 100 100" preserveAspectRatio="none">${lines}</svg>${mk}</div></div>
+    <div class="tdwrap"><div class="tdscr" id="tdScr"><div class="wxmap" id="tdMap"><svg class="ln" viewBox="0 0 100 100" preserveAspectRatio="none">${lines}</svg>${mk}</div></div>${tdSpringBadge(now)}</div>
     <div class="wxlg"><span class="tdH"><b>▲ 만조</b></span><span class="tdL"><b>▼ 간조</b></span><span>시각(수위 cm) · 노란 칸=다음 물때 · 좌우로 밀어서 보기 · 포구를 누르면 자세히</span></div></div>
     <div class="card"><div class="wxh"><b>다른 항·포구 찾기</b></div>
     <div class="tdsch"><input id="tdQ" type="search" placeholder="항·포구 이름 검색 (예: 함덕)" value="${esc(WX.tq)}"></div>
@@ -1390,7 +1402,7 @@ const WRN_Z = [ // 번호·지도 이름표 자리(바탕 그림 1565×1005 기�
   [5, '제주도남서쪽바깥먼바다', '제주도남서쪽바깥먼바다', 300, 790], [6, '제주도남동쪽바깥먼바다', '제주도남동쪽바깥먼바다', 990, 900],
   [7, '제주도북부앞바다', '북부앞바다', 770, 248], [8, '제주도동부앞바다', '동부앞바다', 1060, 345], [9, '제주도서부앞바다', '서부앞바다', 515, 405], [10, '제주도남부앞바다', '남부앞바다', 790, 520]];
 const VTS_OUT = "M917.0,181.0 752.5,181.0 724.8,223.0 707.2,223.0 694.8,202.0 604.2,225.5 643.0,295.0 643.0,322.5 591.2,415.2 636.5,528.5 760.5,528.5 885.5,492.5 924.0,468.2 979.2,370.2 979.2,331.5 917.0,295.0Z", VTS_SEC = [[1,"M604.5,225.5 695.1,202.1 707.6,223.1 725.0,223.1 752.9,181.1 782.6,181.1 782.6,295.1 643.4,295.1Z",705,245],[2,"M782.6,181.1 916.8,181.1 916.8,295.1 782.6,295.1Z",850,240],[3,"M643.2,295.1 762.7,295.1 762.7,350.6 757.2,351.5 724.8,362.3 717.4,367.0 618.5,367.0 643.2,322.7Z",692,314],[4,"M762.7,350.6 762.7,295.1 853.5,295.1 853.5,327.5 838.7,333.3 796.8,341.6 781.3,347.4Z",848,304],[5,"M853.5,295.1 917.3,295.2 979.5,331.7 979.5,370.4 901.7,370.4 889.6,344.9 853.5,327.5Z",968,352],[6,"M603.5,445.1 672.3,445.1 678.1,451.3 695.0,460.5 697.6,464.7 706.4,464.7 706.4,457.2 712.7,451.6 737.0,451.6 737.0,528.7 636.7,528.7Z",640,492],[7,"M737.0,451.6 787.2,451.6 789.2,449.8 797.4,453.1 815.1,439.3 840.3,435.1 840.3,505.7 760.7,528.7 737.0,528.7Z",822,516],[8,"M840.3,435.1 869.6,424.4 898.9,380.7 901.7,370.4 979.5,370.4 924.0,468.5 885.6,492.5 840.3,505.7Z",930,462],[9,"M618.3,367.1 696.0,367.1 688.7,373.3 691.6,382.0 688.6,385.6 684.9,382.9 645.6,415.3 673.0,445.1 603.1,445.1 591.1,415.1Z",596,482]]; // 관제구역 외곽·섹터 1~9 (고시·관제시스템 좌표 → 지도 좌표: x=667+(경도-126.163)×298.7, y=331+(33.567-위도)×360)
-const WRN_ZB = [['제주도북부앞바다/연안바다','북부연안',764,321],['제주도남부앞바다/연안바다','남부연안',781,477],['제주도동부앞바다/북동연안바다','북동연안',881,316],['제주도동부앞바다/우도연안바다','우도연안',926,351],['제주도동부앞바다/남동연안바다','남동연안',901,427],['제주도서부앞바다/가파도연안바다','가파도연안',677,503],['제주도서부앞바다/북서연안바다','북서연안',658,382],['제주도서부앞바다/남서연안바다','남서연안',660,468]];
+const WRN_ZB = [['제주도북부앞바다/연안바다','북부연안',767,337],['제주도남부앞바다/연안바다','남부연안',779,461],['제주도동부앞바다/북동연안바다','북동연안',862,325],['제주도동부앞바다/우도연안바다','우도연안',909,360],['제주도동부앞바다/남동연안바다','남동연안',882,423],['제주도서부앞바다/가파도연안바다','가파도연안',697,497],['제주도서부앞바다/북서연안바다','북서연안',676,383],['제주도서부앞바다/남서연안바다','남서연안',664,446]];
 const WRN_ZF = { '제주도북부앞바다': [800, 292], '제주도동부앞바다': [952, 395], '제주도서부앞바다': [622, 425], '제주도남부앞바다': [745, 524] }, WRN_V = [560, 262, 450, 289]; // 연안 보기 확대 범위
 const wrnHm = t => t ? hm(t) : '';
 const WRN_FR = ['제주도북부앞바다', '제주도동부앞바다', '제주도서부앞바다', '제주도남부앞바다'], wrnZk = x => x.z || x; // 연안 띠 키: '제주도동부앞바다/남동연안바다'
@@ -1433,15 +1445,39 @@ function wrnDesc(v) { // 한 줄 상태 글
   return v.k + ' 예비 · ' + v.when;
 }
 async function loadWrn() { try { WX.wrn = await libCall('/wrn'); WX.wrnErr = ''; } catch (e) { WX.wrnErr = e.message; } if (WX.mode === 'wrn' && $('wxBody')) renderWx(); }
-function wrnBar(w, now, off) { // 시간 바: 지금 ~ 마지막 변화 뒤까지(최소 6시간, 최대 72시간), 기상청이 정한 변화 시각에 눈금
+const capFx = (n, cls) => `<img class="cface ${cls}" src="img/cap-${n}.webp" alt="">`; // 카피바라 얼굴 7종: relief 안심, alert 긴장, scared 겁먹음(경보), typhoon 태풍, watch 예비특보, wait 해제 예고 지남, calm 특보 없음
+const wrnFaceN = (k, st, v, now) => st === 'rel' || st === 'out' ? 'relief' : st === 'pre' ? 'watch' : v && v.rel && st === 'on' && (wrnRelRange(v.rel, now) || [0, Infinity])[1] < now ? 'wait' : /^태풍/.test(k || '') ? 'typhoon' : /경보$/.test(k || '') ? 'scared' : 'alert';
+const capFace = (relief, cls) => capFx(relief ? 'relief' : 'alert', cls);
+function wrnRelRange(txt, now) { // '25일 새벽(03시~06시)' → [시작, 끝] (KST)
+  const m = String(txt || '').match(/(\d+)일[^(]*\((\d+)시\s*~\s*(\d+)시\)/); if (!m) return null;
+  const k = new Date(now + 9 * 3600e3); let y = k.getUTCFullYear(), mo = k.getUTCMonth(); const d = +m[1];
+  if (d < k.getUTCDate() - 15) { mo++; if (mo > 11) { mo = 0; y++; } }
+  const s = Date.UTC(y, mo, d, +m[2] - 9), e = Date.UTC(y, mo, d, +m[3] - 9); return e > s ? [s, e, m[0].replace(/\(.*/, '').trim()] : null;
+}
+function wrnBar(w, now, off) { // 시간 바: 지금 ~ 마지막 변화 뒤까지(최소 24시간, 최대 72시간). 발표된 변화 시각 = 굵은 눈금, 해제 예고 = 시간대 띠
   if (!w || w.none) return '';
-  const evs = [...new Set((w.ev || []).filter(e => e.t && e.t > now).map(e => e.t))].sort((a, b) => a - b);
-  const max = Math.min(4320, Math.max(1440, Math.ceil(((evs[evs.length - 1] || now) - now) / 60e3 / 30) * 30 + 60));
+  const fut = (w.ev || []).filter(e => e.t && e.t > now), evs = [...new Set(fut.map(e => e.t))].sort((a, b) => a - b);
+  const rels = []; [...Object.values(w.now || {}).map(v => v.rel), ...(w.ev || []).map(e => e.rel)].forEach(t => { const r = t && wrnRelRange(t, now); if (r && r[1] > now && !rels.some(q => q[0] === r[0] && q[1] === r[1])) rels.push(r); });
+  const last = Math.max(evs[evs.length - 1] || now, ...rels.map(r => r[1]));
+  const max = Math.min(4320, Math.max(1440, Math.ceil((last - now) / 60e3 / 30) * 30 + 60));
   WX.wMax = max; WX.wEv = evs;
-  const ticks = evs.filter(t => t - now <= max * 60e3).map(t => { const p = (t - now) / 60e3 / max * 100; return `<i style="left:${p.toFixed(1)}%"></i><em style="left:${p.toFixed(1)}%">${hm(t)}</em>`; }).join('');
+  const pc = t => Math.max(0, Math.min(100, (t - now) / 60e3 / max * 100)).toFixed(1);
+  const kind = t => { const a = fut.filter(e => e.t === t).map(e => e.act); return a.includes('해제') && a.length === a.filter(x => x === '해제').length ? '해제' : a.includes('변경') ? '변경' : a.includes('해제') ? '변화' : '발효'; };
+  const KC = { 해제: '#2b8a3e', 발효: '#e8590c', 변경: '#7048e8', 변화: '#e8590c' };
+  const face = (k, cls, t) => { const e = t ? fut.filter(x => x.t === t) : []; const wk = e.map(x => x.k).sort((a, b) => WRN_R[b] - WRN_R[a])[0]; return capFx(k === '해제' ? 'relief' : wrnFaceN(wk, 'in'), cls); }; // 해제 = 안심, 발효·변경 = 긴장 (전용 그림 없으면 기존 그림)
+  const lastP = [-99, -99], vis = evs.filter(t => t - now <= max * 60e3);
+  const ticks = vis.map(t => { const k = kind(t), p = +pc(t); let row = p - lastP[0] >= 22 ? 0 : p - lastP[1] >= 22 ? 1 : 0; lastP[row] = p; return `<i style="left:${p}%;--k:${KC[k]};height:${20 + row * 18}px"></i><em style="left:${p}%;--k:${KC[k]};bottom:${9 + row * 18}px">${face(k, 'wf1', t)}${hm(t)} ${k}</em>`; }).join('');
+  const twoRow = lastP[1] > -99;
+  const shortN = zs => { const n = wrnNames(zs.map(wrnZk)).map(x => x.replace(/^제주도/, '')); return n.length > 2 ? n.slice(0, 2).join(', ') + ` 외 ${n.length - 2}곳` : n.join(', '); };
+  const list = vis.map(t => { const k = kind(t), zs = fut.filter(e => e.t === t).flatMap(e => e.zs), m = Math.round((t - now) / 60e3), on = off >= m && off < m + 10;
+    return `<button class="wev${on ? ' on' : ''}" data-wjump="${m}" style="--k:${KC[k]}">${face(k, 'wf2', t)}<b>${wrnDay(t).replace(/^\d+\/\d+ /, t - now > 20 * 3600e3 ? wrnDay(t).split(' ')[0] + ' ' : '')}</b><span>${k}</span>${shortN(zs)}</button>`; }).join('')
+    + rels.map(r => { const zs = Object.entries(w.now || {}).filter(([z, v]) => v.rel && (wrnRelRange(v.rel, now) || [])[0] === r[0]).map(([z]) => z), m = Math.round((r[0] - now) / 60e3);
+    return `<button class="wev rel" data-wjump="${m}" style="--k:#2b8a3e">${face('해제', 'wf2')}<b>${r[2]} ${String(new Date(r[0] + 9 * 3600e3).getUTCHours()).padStart(2, '0')}~${String(new Date(r[1] + 9 * 3600e3).getUTCHours() || 24).padStart(2, '0')}시</b><span>해제 예고</span>${zs.length ? shortN(zs) : ''}</button>`; }).join('');
+  const bands = rels.map(r => `<div class="wrel" style="left:calc(8px + (100% - 16px) * ${(pc(r[0]) / 100).toFixed(3)});width:calc((100% - 16px) * ${(Math.max(1.5, pc(r[1]) - pc(r[0])) / 100).toFixed(3)})"></div>`).join('');
+  const rlab = rels.map(r => `<span class="wrell" style="left:${((+pc(r[0]) + +pc(r[1])) / 2).toFixed(1)}%">해제 예고 ${r[2]} ${String(new Date(r[0] + 9 * 3600e3).getUTCHours()).padStart(2, '0')}~${String(new Date(r[1] + 9 * 3600e3).getUTCHours() || 24).padStart(2, '0')}시</span>`).join('');
   const lab = off ? `${off >= 60 ? Math.floor(off / 60) + '시간 ' : ''}${off % 60 ? off % 60 + '분 ' : ''}뒤 · ${wrnDay(now + off * 60e3)}` : '지금';
-  return `<div class="wbar"><div class="wbh"><span class="wbl"><button class="wplay" data-wplay="1">${WX.wPlay ? '⏸' : '▶'}</button><b id="wBarL">${lab}</b></span>${off ? '<button data-wnow="1">지금으로</button>' : `<span>${evs.length ? '밀어서 특보 변화 미리 보기' : '예정된 특보 변화 없음'}</span>`}</div>
-  <div class="wbt">${ticks}</div><input type="range" id="wBar" min="0" max="${max}" step="10" value="${Math.min(off, max)}"><div class="wbs"><span>지금</span><span>+${Math.round(max / 60)}시간</span></div></div>`;
+  return `<div class="wbar"><div class="wbh"><span class="wbl"><button class="wplay" data-wplay="1">${WX.wPlay ? '⏸' : '▶'}</button><b id="wBarL">${lab}</b></span>${off ? '<button data-wnow="1">지금으로</button>' : `<span>${evs.length || rels.length ? '밀어서 특보 변화 미리 보기' : '예정된 특보 변화 없음'}</span>`}</div>
+  <div class="wbt" style="height:${twoRow ? 40 : 22}px">${ticks}</div><div class="wbr">${bands}<input type="range" id="wBar" min="0" max="${max}" step="10" value="${Math.min(off, max)}"></div>${rels.length ? `<div class="wbrl">${rlab}</div>` : ''}<div class="wbs"><span>지금</span><span>+${Math.round(max / 60)}시간</span></div>${list ? `<div class="wevs">${list}</div>` : ''}</div>`;
 }
 function wrnSlide(v) { // 끄는 중에는 지도·목록만 바꿔 끼움(슬라이더는 그대로 둬야 손가락이 안 떨어짐)
   const ev = WX.wEv || [], now = myNowMs(); v = +v;
@@ -1482,12 +1518,12 @@ function renderWrn(el) {
   const head = !w ? '불러오는 중…' : w.none ? '아직 받은 특보 자료가 없어요' : lag > 15 * 60e3 ? `<b style="color:#c92a2a">기상청 서버 지연 중</b> · ${wrnDay(w.chk)} 마지막 반영` : `${wrnDay(w.at)} 기상청 발표 · ${hm(w.chk)} 반영`;
   const V = WX.wV || [0, 0, 1565, 1005], Zm = V[2] < 900, inV = (x, y) => x > V[0] - 10 && x < V[0] + V[2] + 10 && y > V[1] - 10 && y < V[1] + V[3] + 10, P = (x, y) => [(x - V[0]) / V[2] * 100, (y - V[1]) / V[3] * 100], at = (x, y) => { const [a, b] = P(x, y); return `left:${a.toFixed(1)}%;top:${b.toFixed(1)}%`; };
   const NS = 'vector-effect="non-scaling-stroke"';
-  let g = ''; Object.entries(WRN_POLY).forEach(([z, p]) => { const v = r[z]; if (!v) return; g += `<path d="${p.d}" fill-rule="evenodd" ${NS} class="wz ${v.st}" style="--c:${WRN_C[v.k] || '#888'}"/>`; });
+  let g = Zm ? Object.entries(WRN_POLY).filter(([z]) => z.includes('/')).map(([z, p]) => `<path d="${p.d}" fill-rule="evenodd" ${NS} class="wbd"/>`).join('') : ''; Object.entries(WRN_POLY).forEach(([z, p]) => { const v = r[z]; if (!v) return; g += `<path d="${p.d}" fill-rule="evenodd" ${NS} class="wz ${v.st}" style="--c:${WRN_C[v.k] || '#888'}"/>`; });
   (w && w.rel || []).forEach(x => { if (x.t <= Math.max(T, now) && T - x.t < 6 * 3600e3) x.zs.forEach(z => { z = wrnZk(z); const p = WRN_POLY[z]; if (p && !r[z]) g += `<path d="${p.d}" fill-rule="evenodd" ${NS} class="wz rel"/>`; }); });
   if (WX.warea) { g += `<path d="${VTS_OUT}" ${NS} class="va"/>` + VTS_SEC.map(q => `<path d="${q[1]}" ${NS} class="vs"/>`).join(''); }
   const ZL = (Zm ? WRN_Z.map(q => WRN_ZF[q[1]] && inV(...WRN_ZF[q[1]]) ? [q[0], q[1], q[2], ...WRN_ZF[q[1]]] : q) : WRN_Z).filter(q => inV(q[3], q[4]));
-  const chips = ZL.map(([n, z, nm, x, y]) => { const v = F(z).v; return `<button class="wch${v ? '' : ' off'}" data-wz="${z}" style="${at(x, y)};--c:${v ? WRN_C[v.k] : '#9aa3b2'}"><i>${n}</i>${nm}<em>ⓘ</em></button>`; }).join('')
-    + (Zm ? WRN_ZB.map(([z, nm, x, y]) => { const v = r[z]; return `<button class="wch wb${v ? '' : ' off'}" data-wz="${z}" style="${at(x, y)};--c:${v ? WRN_C[v.k] : '#9aa3b2'}">${nm}</button>`; }).join('') : '')
+  const chips = ZL.map(([n, z, nm, x, y]) => { const v = F(z).v; return `<button class="wch${Zm && WRN_FR.includes(z) ? ' wf' : ''}${v ? '' : ' off'}" data-wz="${z}" style="${at(x, y)};--c:${v ? WRN_C[v.k] : '#9aa3b2'}"><i>${n}</i>${nm}<em>ⓘ</em></button>`; }).join('')
+    + (Zm ? WRN_ZB.map(([z, nm, x, y]) => { const v = r[z]; return `<button class="wch wb${v ? ' on' : ''}" data-wz="${z}" style="${at(x, y)};--c:${v ? WRN_C[v.k] : '#0c8599'}">〰 ${nm}</button>`; }).join('') : '')
     + (WX.warea && Zm ? VTS_SEC.map(q => `<span class="wsec" style="${at(q[2], q[3])}">${q[0]}</span>`).join('') : '');
   const tools = `<div class="wtool"><button data-wtool="zoom">${Zm ? '🗺 전체 보기' : '🔍 연안 보기'}</button><button data-wtool="area" class="${WX.warea ? 'on' : ''}">관제구역</button></div>`;
   const imgSt = V[2] < 1565 ? `width:${(1565 / V[2] * 100).toFixed(1)}%;height:${(1005 / V[3] * 100).toFixed(1)}%;left:${(-V[0] / V[2] * 100).toFixed(1)}%;top:${(-V[1] / V[3] * 100).toFixed(1)}%` : '';
@@ -1503,10 +1539,10 @@ function renderWrn(el) {
   const img = w && w.tmFc ? `https://www.weather.go.kr/w/repositary/image/wrn/img/KTKO50_${w.tmFc}_108_223` : '';
   el.innerHTML = `${wxLinks()}<div class="card"><div class="wxh"><b>제주 해역 풍랑·태풍 특보</b><span style="font-size:11px;color:var(--mut)">${head}</span></div>
   <div class="wrnmap" id="wrnMap" style="touch-action:${V[2] < 1565 ? 'none' : 'pan-y'}"><div class="wmin"><img src="img/wrn-base.webp" alt="" style="${imgSt}"><svg viewBox="${V.join(' ')}" preserveAspectRatio="none">${g}</svg>${chips}</div>${pop}${off ? `<div class="wprev">⏩ ${wrnDay(T)} 미리 보기</div>` : ''}</div>${wrnBar(w, now, off)}${tools}
-  <div class="wlg"><span><i style="background:#4096ff"></i>풍랑주의보</span><span><i style="background:#0d3496"></i>풍랑경보</span><span><i style="background:#ff788c"></i>태풍주의보</span><span><i style="background:#c81428"></i>태풍경보</span><span><i class="bl"></i>깜박임 = 곧 바뀜</span><span><i class="rl"></i>최근 6시간 안 해제</span></div>
+  <div class="wlg"><span><i style="background:#4096ff"></i>풍랑주의보</span><span><i style="background:#0d3496"></i>풍랑경보</span><span><i style="background:#ff788c"></i>태풍주의보</span><span><i style="background:#c81428"></i>태풍경보</span><span><i class="bl"></i>깜박임 = 곧 바뀜</span><span><i class="rl"></i>최근 6시간 안 해제</span>${Zm ? '<span><i class="bd"></i>〰 연안바다 구역</span>' : ''}</div>
   <div class="whint">👆 구역 이름을 누르면 특보 정보가 나와요 · 두 손가락으로 확대·축소</div></div>
   <div class="card" id="wrnList"><div class="wsum"><span><b>${cnt('on') + cnt('out') + cnt('chg')}</b>발효 중</span><span><b>${cnt('in')}</b>발효 예정</span><span><b>${cnt('out')}</b>해제 예정</span><span><b>${cnt('pre')}</b>예비</span></div>
-  ${cards || '<p class="mut" style="margin:6px 0">현재 제주 해역 풍랑·태풍 특보 없음</p>'}
+  ${cards || `<div class="wcalm">${capFx('calm', 'wf4')}<p class="mut">현재 제주 해역 풍랑·태풍 특보 없음<br><small>바다가 잔잔해요</small></p></div>`}
   ${none.length && list.length ? `<details class="wnone"><summary>특보 없음 ${none.length}곳</summary>${none.map(q => q[0] + ' ' + q[1]).join(' · ')}</details>` : ''}</div>
   ${img ? `<div class="card" id="wKma" style="display:none"><div class="wxh"><b>기상청 원본 그림</b><span style="font-size:11px;color:var(--mut)">${w.after ? wrnDay(w.after) + ' 이후 예정 상태' : ''}</span></div><img class="wkma" src="${img}.png" alt="특보 발효현황" onload="$('wKma').style.display=''" onerror="this.remove()"><img class="wkma" src="${img}b.png" alt="예비특보" onload="$('wKma').style.display=''" onerror="this.remove()"></div>` : ''}
   <div class="card wlinks"><a href="${WXLINK_1}" data-ext="1">날씨누리에서 자세히 보기 ↗</a><a href="${WXLINK_3}" data-ext="1">해양기상기후정보포털 ↗</a></div>`;
@@ -1515,6 +1551,7 @@ function renderWrn(el) {
   const wm = el.querySelector('#wrnMap'); if (wm) wrnGest(wm);
   const sl = el.querySelector('#wBar'); if (sl) { sl.oninput = () => { if (WX.wPlay) { clearInterval(WX.wPlay); WX.wPlay = 0; } wrnSlide(sl.value); }; sl.onchange = () => { renderWx(); }; }
   const wp = el.querySelector('[data-wplay]'); if (wp) wp.onclick = wrnPlay;
+  el.querySelectorAll('[data-wjump]').forEach(b => { b.onclick = () => { if (WX.wPlay) { clearInterval(WX.wPlay); WX.wPlay = 0; } WX.wOff = Math.max(0, +b.dataset.wjump); renderWx(); }; });
   const wn = el.querySelector('[data-wnow]'); if (wn) wn.onclick = () => { if (WX.wPlay) { clearInterval(WX.wPlay); WX.wPlay = 0; } WX.wOff = 0; renderWx(); };
   el.querySelectorAll('[data-wtool]').forEach(b => { b.onclick = () => { const k = b.dataset.wtool; if (k === 'zoom') { WX.wV = Zm ? null : WRN_V.slice(); WX.wsel = ''; } else { WX.warea = !WX.warea; try { localStorage.setItem('vts_warea', WX.warea ? '1' : ''); } catch (_) {} } renderWx(); }; });
   const pp = el.querySelector('.wpop'); if (pp) pp.onclick = () => { WX.wsel = ''; renderWx(); };
@@ -1530,8 +1567,8 @@ function myWrn(now) {
   const rows = Object.values(grp).sort((a, b) => WRN_R[b.v.k] - WRN_R[a.v.k] || ({ on: 0, out: 1, chg: 2, in: 3, pre: 4 })[a.v.st] - ({ on: 0, out: 1, chg: 2, in: 3, pre: 4 })[b.v.st]);
   if (!rows.length && !rel.length) return '';
   const ic = { on: '🚩', out: '🚩', chg: '🔁', in: '⏳', pre: '⚠️' }, top = rows[0] ? rows[0].v.k : '풍랑주의보', col = rows[0] ? WRN_C[top] : '#2b8a3e';
-  const line = (i, txt, zs, c) => { const nm = wrnNames(zs.map(wrnZk)); return `<div class="wl"><b style="color:${c}">${i} ${txt}</b> · ${nm.length}곳${MY.wrnOpen ? `<div class="wz2">${nm.join(', ')}</div>` : ''}</div>`; };
-  const body = rows.map(g => line(ic[g.v.st], wrnDesc(g.v).replace(/ · /, ' · '), g.zs, WRN_C[g.v.k])).join('') + rel.map(x => line('✅', x.k + ' 해제 ' + hm(x.t), x.zs, '#2b8a3e')).join('');
+  const line = (fn, txt, zs, c) => { const nm = wrnNames(zs.map(wrnZk)); return `<div class="wl">${capFx(fn, 'wf3')}<div class="wlx"><b style="color:${c}">${txt}</b> · ${nm.length}곳${MY.wrnOpen ? `<div class="wz2">${nm.join(', ')}</div>` : ''}</div></div>`; };
+  const body = rows.map(g => { const fn = wrnFaceN(g.v.k, g.v.st, g.v, now); return line(fn, wrnDesc(g.v) + (fn === 'wait' ? ' · 해제 예고 시간 지남' : ''), g.zs, WRN_C[g.v.k]); }).join('') + rel.map(x => line('relief', x.k + ' 해제 ' + hm(x.t), x.zs, '#2b8a3e')).join('');
   return `<div class="mywrn" style="--c:${col}"><div class="wh"><b>🌊 제주 해역 특보</b><button class="wgo" data-wrnmap="1">🗺 지도 보기 ›</button></div><div class="wt" data-wrnopen="1">${body}<small>${MY.wrnOpen ? '▲ 접기' : '▼ 해역 펼치기'}</small></div></div>`;
 }
 document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-wrnopen],[data-wrnmap]'); if (!t) return; if (t.dataset.wrnmap) { WX.mode = 'wrn'; goTab('wx'); if ($('wxBody')) { renderWx(); loadWrn(); } } else { MY.wrnOpen = !MY.wrnOpen; renderMy(); } });
