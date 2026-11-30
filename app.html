@@ -439,7 +439,7 @@ const inAppCard = () => `<div class="card" style="border:2px solid #e8590c">
 document.addEventListener('click', async e => {
   const b = e.target.closest('[data-act]'); if (!b) return;
   const url = location.href.split('#')[0];
-  if (b.dataset.act === 'manual') { window.open('usage.html', '_blank'); return; }
+  if (b.dataset.act === 'manual') { window.open('usage.html?v=1201', '_blank'); return; }
   if (b.dataset.act === 'copyLink') {
     let ok = false; try { await navigator.clipboard.writeText(url); ok = true; } catch (_) { try { const t = document.createElement('textarea'); t.value = url; document.body.appendChild(t); t.select(); ok = document.execCommand('copy'); t.remove(); } catch (__) {} }
     b.textContent = ok ? '✅ 복사됨 — 크롬 주소창에 붙여넣기' : '주소를 길게 눌러 복사하세요: ' + url;
@@ -954,7 +954,7 @@ async function renderSet() {
   </div>${S.msg ? `<div class="msg bad">${esc(S.msg)}</div>` : ''}`;
   $('mInfo').onclick = () => setView('info');
   $('mAdmin').onclick = () => setView('admin');
-  $('mManual').onclick = () => window.open('usage.html', '_blank');
+  $('mManual').onclick = () => window.open('usage.html?v=1201', '_blank');
 }
 
 function renderOnboard() {
@@ -977,7 +977,7 @@ function renderOnboard() {
     <div class="msg" id="oMsg" hidden></div>
   </div>`}
   <div class="menu"><button id="mManual0">📖 사용설명서 <span class="arr">›</span></button></div>`;
-  $('mManual0').onclick = () => window.open('usage.html', '_blank');
+  $('mManual0').onclick = () => window.open('usage.html?v=1201', '_blank');
   if (inApp) return; // 인앱 브라우저에서는 등록 화면을 아예 보여주지 않음
   $('oLoad').onclick = async () => {
     const team = $('oTeam').value, code = $('oCode').value.trim();
