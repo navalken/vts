@@ -1657,7 +1657,8 @@ function myWrn(now) {
   const sh = MY.d.shifts || [], onDuty = sh.some(x => now >= x.from - 2 * 3600e3 && now < x.to);
   const r = onDuty ? wrnAt(w, now) : {}, grp = {};
   Object.entries(r).forEach(([z, v]) => { const key = v.st + '|' + v.k + '|' + (v.pend ? v.pend.t + (v.pend.k || '') : v.when || ''); (grp[key] = grp[key] || { v, zs: [] }).zs.push(z); });
-  const rel = (w.rel || []).filter(x => myWrnShift(now, x.t) && !x.zs.every(z => r[wrnZk(z)]));
+  const relM = {}; (w.rel || []).forEach(x => { const q = x.k + '|' + x.t, o = relM[q]; if (o) o.zs = [...new Set([...o.zs, ...x.zs])]; else relM[q] = { ...x, zs: [...x.zs] }; }); // 같은 해제가 두 번 와도 한 줄로
+  const rel = Object.values(relM).filter(x => myWrnShift(now, x.t) && !x.zs.every(z => r[wrnZk(z)]));
   const rows = Object.values(grp).sort((a, b) => WRN_R[b.v.k] - WRN_R[a.v.k] || ({ on: 0, out: 1, chg: 2, in: 3, pre: 4 })[a.v.st] - ({ on: 0, out: 1, chg: 2, in: 3, pre: 4 })[b.v.st]);
   if (!rows.length && !rel.length) return '';
   const ic = { on: '🚩', out: '🚩', chg: '🔁', in: '⏳', pre: '⚠️' }, top = rows[0] ? rows[0].v.k : '풍랑주의보', col = rows[0] ? WRN_C[top] : '#2b8a3e';
