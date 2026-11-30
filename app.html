@@ -145,7 +145,7 @@ body.ismy main{padding:0 0 96px;max-width:560px}
 .tlh b{display:flex;align-items:center;gap:8px}.emg{position:relative;overflow:hidden;display:inline-flex;align-items:center;gap:3px;padding:2px 8px 2px 3px;border-radius:999px;border:1.5px solid #e03131;background:#fff5f5;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none;cursor:pointer;vertical-align:middle}
 .emg img{position:relative;z-index:1;width:22px;height:22px}.emg em{position:relative;z-index:1;font-style:normal;font-size:11px;font-weight:900;color:#e03131;letter-spacing:-.3px;white-space:nowrap}
 .emgf{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,#ffc9c9,#ff6b6b)}.emg.hold .emgf{width:100%;transition:width 2s linear}.emg.hold img{animation:emgSir .3s steps(1) infinite}.emg.hold em{color:#fff;text-shadow:0 0 2px #c92a2a}
-@keyframes emgSir{0%{filter:drop-shadow(0 0 5px #ff2a2a)}50%{filter:hue-rotate(200deg) drop-shadow(0 0 5px #2a6bff)}}.emg.fire{animation:emgFire .4s 3}@keyframes emgFire{50%{background:#ff6b6b}}.emgbar{position:relative;overflow:hidden;height:32px;margin:6px 0 2px;border-radius:999px;background:#fff5f5;border:1.5px dashed #e03131;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}
+@keyframes emgSir{0%{filter:drop-shadow(0 0 5px #ff2a2a)}50%{filter:hue-rotate(200deg) drop-shadow(0 0 5px #2a6bff)}}.emg.fire{animation:emgFire .4s 3}@keyframes emgFire{50%{background:#ff6b6b}}.emgbar{position:relative;overflow:hidden;height:32px;margin:0 0 8px;border-radius:999px;background:#fff5f5;border:1.5px dashed #e03131;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}
 .emgf2{position:absolute;left:0;top:0;bottom:0;width:0;background:repeating-linear-gradient(45deg,#ff8787 0 8px,#ff6b6b 8px 16px)}.emgbar.hold .emgf2{width:100%;transition:width 2s linear}
 .emgtx{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;color:#e03131;z-index:1}.emgbar.hold .emgtx{color:#fff;text-shadow:0 0 3px #c92a2a}
 .emgcap{position:absolute;left:-2px;top:-5px;width:38px;height:38px;z-index:2;object-fit:contain}.emgbar.hold .emgcap{left:calc(100% - 36px);transition:left 2s linear;animation:emgRun .25s ease-in-out infinite}
@@ -1370,7 +1370,7 @@ function myEmg(off) { if (off) return `<span class="emg off" title="근무 중�
 }
 function myEmgBind() {
   const b = $('emgBtn'); if (!b) return; let tm = 0; const bar = $('emgBar');
-  const st = t => { const e = $('emgSt'); if (e) e.textContent = t; const x = $('emgTx'); if (x) x.textContent = t === '후방주의 알림' ? '🚨 길게 눌러 주세요 (2초)' : t === '꾹… 2초' ? '💨 계속 누르고 있어요…' : t; };
+  const st = t => { const e = $('emgSt'); if (e) e.textContent = t; const x = $('emgTx'); if (x) x.textContent = t === '후방주의 알림' ? '🚨 아래 후방주의 알림을 2초 길게 눌러 주세요' : t === '꾹… 2초' ? '💨 계속 누르고 있어요…' : t; };
   const hold = on => [b, bar].forEach(x => x && x.classList.toggle('hold', on));
   const down = e => { if (tm) return; e.preventDefault(); MY.emgHold = true; hold(true); st('꾹… 2초'); try { navigator.vibrate && navigator.vibrate(30); } catch (_) { /* 진동 없음 */ }
     tm = setTimeout(async () => { tm = 0; hold(false); b.classList.add('fire'); if (bar) bar.classList.add('fire'); st('💀 보내는 중'); try { navigator.vibrate && navigator.vibrate([120, 60, 120]); } catch (_) { /* 진동 없음 */ }
@@ -1399,7 +1399,7 @@ function myTimeline(m, now) {
     }
     return `<div class="trow">${tag}${out}</div>`;
   }).join('');
-  return `<div class="card tl"><div class="tlh"><b>오늘의 근무 일정${myEmg(m.st !== 'on')}</b><span class="chip2">${myChip(duty)}</span></div>${m.st === 'on' ? '<div class="emgbar" id="emgBar"><i class="emgf2"></i><span class="emgtx" id="emgTx">🚨 길게 눌러 주세요 (2초)</span><img class="emgcap" src="img/cap-run.webp" onerror="this.onerror=null;this.src=\'img/cap-scared.webp\'" alt=""></div>' : ''}${rows}
+  return `<div class="card tl">${m.st === 'on' ? '<div class="emgbar" id="emgBar"><i class="emgf2"></i><span class="emgtx" id="emgTx">🚨 아래 후방주의 알림을 2초 길게 눌러 주세요</span><img class="emgcap" src="img/cap-run.webp" onerror="this.onerror=null;this.src=\'img/cap-scared.webp\'" alt=""></div>' : ''}<div class="tlh"><b>오늘의 근무 일정${myEmg(m.st !== 'on')}</b><span class="chip2">${myChip(duty)}</span></div>${rows}
     <div class="lgd"><span><i style="background:#2f7be8"></i>근무</span><span><i style="background:#f59e0b"></i>휴게</span><span><i style="background:#22a45d"></i>대기</span><span><i style="background:#d4d9e1"></i>지난 칸 ✕</span></div></div>`;
 }
 const KICON = { work: 'ic-desk', rest: 'ic-coffee', wait: 'ic-hourglass' };
