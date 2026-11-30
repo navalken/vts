@@ -276,6 +276,10 @@ body.islive .lvpad{padding:0 16px}
 .sc.c10 .bt{font-size:calc(var(--u)*13.5)}.sc.c9 .bt{font-size:calc(var(--u)*17)}
 .sc.c10 .bt .call{left:6.4%;width:41.6%;top:69%;height:24.5%}.sc.c10 .bt .dir{left:50%;width:44.6%;top:69%;height:24.5%}
 .sc.c9 .bt .call{left:5.2%;width:41.8%;top:67.8%;height:24.1%}.sc.c9 .bt .dir{left:48.8%;width:46.7%;top:67.8%;height:24.1%}
+.sc.alldir .bt .dir{border-radius:calc(var(--u)*14);animation:allGlow 1.6s ease-in-out infinite;background:rgba(255,80,80,.18)!important;color:#fff;text-shadow:0 0 3px #b00}
+@keyframes allGlow{0%,100%{box-shadow:0 0 0 0 rgba(255,60,60,.0),inset 0 0 0 calc(var(--u)*3) rgba(255,214,0,.9)}50%{box-shadow:0 0 calc(var(--u)*18) calc(var(--u)*6) rgba(255,60,60,.75),inset 0 0 0 calc(var(--u)*3) #fff}}
+.sc .allbdg{position:absolute;left:50%;top:calc(var(--u)*-34);transform:translateX(-50%);white-space:nowrap;font-style:normal;font-weight:900;font-size:calc(var(--u)*20);color:#fff;background:#e03131;border:calc(var(--u)*2) solid #fff;border-radius:999px;padding:calc(var(--u)*3) calc(var(--u)*12);box-shadow:0 2px 6px rgba(0,0,0,.35);animation:allBob 1.6s ease-in-out infinite;pointer-events:none;z-index:3}
+@keyframes allBob{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(calc(var(--u)*-6))}}
 .sc .bt svg{width:1.1em;height:1.1em;flex:none}
 .adm{position:relative;width:100%;aspect-ratio:1672/941;margin:2px 0 0;overflow:hidden}
 .adm img{width:100%;display:block}
@@ -1136,9 +1140,10 @@ function lvCard(b, sec, box, f, off) {
   const lead = isLead(sec), names = lvNames(b, sec), k = lvKey(sec), tel = LV_TEL[sec], cl = f.big ? 'c9' : 'c10';
   const two = names.length > 1 ? ' two' : '';
   const nm = lead ? '<div class="nm">팀장</div>' : (names.length ? names.slice(0, 3).map(n => `<div class="nm${two}">${esc(n)}</div>`).join('') : '<div class="nm none">—</div>');
-  return `<div class="sc ${cl}" data-sec="${esc(sec)}" style="${P(...box, off)};background-image:url(img/${cl}-${CKEY(k)}.png)"><div class="sh">${lead ? '팀장석' : esc(sec)}</div>
+  const all9 = sec === '팀장석9'; // 9층 팀장석 = 전체 지령 보내는 곳(눈에 띄게)
+  return `<div class="sc ${cl}${all9 ? ' alldir' : ''}" data-sec="${esc(sec)}" style="${P(...box, off)};background-image:url(img/${cl}-${CKEY(k)}.png)"><div class="sh">${lead ? '팀장석' : esc(sec)}</div>
     <img class="fc" src="img/${FACEFILE[k]}.png" alt=""><div class="tx">${nm}<div class="ph">${tel}</div></div>
-    <div class="bt"><a class="call" href="tel:${LV_PREFIX}${tel}">${ICON_TEL}<span>통화</span></a><button class="dir" data-dir="${esc(sec)}">${ICON_DOC}<span>지령입력</span></button></div></div>`;
+    <div class="bt"><a class="call" href="tel:${LV_PREFIX}${tel}">${ICON_TEL}<span>통화</span></a><button class="dir" data-dir="${esc(sec)}">${all9 ? '📢<span>전체지령</span>' : `${ICON_DOC}<span>지령입력</span>`}</button></div>${all9 ? '<i class="allbdg">📢 전체 지령은 여기!</i>' : ''}</div>`;
 }
 const WXC = [['제주', 33.5097, 126.5219], ['서귀포', 33.2541, 126.5601], ['한림', 33.4114, 126.2619], ['성산', 33.3869, 126.9367]];
 function wxText(c) { const ic = c === 0 ? 'sun' : (c === 1 || c === 2) ? 'part' : c === 3 ? 'cloud' : (c === 45 || c === 48) ? 'fog' : (c >= 51 && c <= 57) ? 'drizzle' : (c >= 61 && c <= 67) ? 'rain' : ((c >= 71 && c <= 77) || c === 85 || c === 86) ? 'snow' : (c >= 80 && c <= 82) ? 'shower' : c >= 95 ? 'thunder' : 'cloud'; return [ic, { sun: '맑음', part: c === 1 ? '대체로 맑음' : '구름조금', cloud: '흐림', fog: '안개', drizzle: '이슬비', rain: '비', snow: '눈', shower: '소나기', thunder: '뇌우' }[ic]]; }
