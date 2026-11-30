@@ -1240,7 +1240,8 @@ function myKstClock(now) { const s = new Date(now + 9 * 3600e3).toISOString(), w
 const myIsNight = now => jejuIsNight(now); // 제주 일출·일몰 기준
 
 async function loadMy() {
-  try { const t0 = Date.now(), d = await api('/my'), t1 = Date.now(); MY.off = d.now - (t0 + t1) / 2; MY.d = d; MY.err = ''; }
+  if (!MY.d) { try { const c = JSON.parse(ls.get('vts_my_d') || 'null'); if (c && c.d && Date.now() - c.at < 12 * 3600e3) { MY.d = c.d; MY.off = c.off || 0; renderMy(); } } catch (_) { /* 처음 */ } } // 지난번 값을 먼저 보여 주고 새 값으로 바꿈
+  try { const t0 = Date.now(), d = await api('/my'), t1 = Date.now(); MY.off = d.now - (t0 + t1) / 2; MY.d = d; MY.err = ''; try { ls.set('vts_my_d', JSON.stringify({ at: Date.now(), d, off: MY.off })); } catch (_) { /* 저장 공간 부족은 무시 */ } }
   catch (e) { MY.err = e.status === 401 ? '알림 등록 후 볼 수 있습니다' : (e.message || '불러오지 못했습니다'); }
   renderMy();
   loadWx();
