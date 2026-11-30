@@ -142,6 +142,11 @@ body.ismy main{padding:0 0 96px;max-width:560px}
 .tl{padding:12px 10px 12px!important}.st{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .tlh{display:flex;justify-content:space-between;align-items:center;margin-bottom:2px}
 .tlh b{font-size:18px;color:#12284a}
+.tlh b{display:flex;align-items:center;gap:8px}.emg{position:relative;overflow:hidden;display:inline-flex;align-items:center;gap:3px;padding:2px 8px 2px 3px;border-radius:999px;border:1.5px solid #e03131;background:#fff5f5;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none;cursor:pointer;vertical-align:middle}
+.emg img{position:relative;z-index:1;width:22px;height:22px}.emg em{position:relative;z-index:1;font-style:normal;font-size:11px;font-weight:900;color:#e03131;letter-spacing:-.3px;white-space:nowrap}
+.emgf{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,#ffc9c9,#ff6b6b)}.emg.hold .emgf{width:100%;transition:width 2s linear}.emg.hold img{animation:emgSir .3s steps(1) infinite}.emg.hold em{color:#fff;text-shadow:0 0 2px #c92a2a}
+@keyframes emgSir{0%{filter:drop-shadow(0 0 5px #ff2a2a)}50%{filter:hue-rotate(200deg) drop-shadow(0 0 5px #2a6bff)}}.emg.fire{animation:emgFire .4s 3}@keyframes emgFire{50%{background:#ff6b6b}}.emg.off{filter:grayscale(1);opacity:.55;border-color:#999;background:#f3f3f3;pointer-events:none}.emg.off em{color:#777}.emg.done{background:#e03131}.emg.done em{color:#fff}
+
 .chip2{font-size:12px;font-weight:800;padding:3px 9px;border-radius:99px;background:#e8f1fd;color:#1a5fb4}
 .trow{margin-top:4px}
 .trow .rt{font-size:11px;font-weight:800;color:#667085;height:16px}
@@ -1355,6 +1360,19 @@ function myHead(now, pfx) {
     <div class="mwx" id="${pfx}Wx">${wx}</div></div>`;
 }
 function myStateCard(img, title, text, btn) { return `<div class="card mstate"><img src="img/${img}.png" alt=""><h3>${title}</h3><p>${text}</p>${btn ? `<button onclick="goTab('set')">설정으로 가기</button>` : ''}</div>`; }
+function myEmg(off) { if (off) return `<span class="emg off" title="근무 중에만 쓸 수 있어요"><img src="img/ic-siren.webp" alt=""><em>후방주의 알림</em></span>`; // 💀 후방주의 알림: 근무 중이면 누구나, 2초 길게 누르면 지금 섹터에 앉아 있는 사람에게만 푸시
+  return `<span class="emg${MY.emgDone ? ' done' : ''}" id="emgBtn"><i class="emgf"></i><img src="img/ic-siren.webp" alt=""><em id="emgSt">${MY.emgDone || '후방주의 알림'}</em></span>`;
+}
+function myEmgBind() {
+  const b = $('emgBtn'); if (!b) return; let tm = 0;
+  const st = t => { const e = $('emgSt'); if (e) e.textContent = t; };
+  b.addEventListener('pointerdown', e => { if (tm) return; e.preventDefault(); MY.emgHold = true; b.classList.add('hold'); st('꾹… 2초'); try { navigator.vibrate && navigator.vibrate(30); } catch (_) { /* 진동 없음 */ }
+    tm = setTimeout(async () => { tm = 0; b.classList.remove('hold'); b.classList.add('fire'); st('💀 보내는 중'); try { navigator.vibrate && navigator.vibrate([120, 60, 120]); } catch (_) { /* 진동 없음 */ }
+      try { const r = await api('/emergency', 'POST', {}); MY.emgDone = `💀 ${r.sent}명 전송`; } catch (err) { MY.emgDone = err.status === 429 ? '1분 뒤 다시' : '전송 실패'; }
+      MY.emgHold = false; renderMy(); setTimeout(() => { MY.emgDone = ''; if (CURT === 'my') renderMy(); }, 20e3); }, 2000); });
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => b.addEventListener(ev, () => { if (!tm) return; clearTimeout(tm); tm = 0; b.classList.remove('hold'); MY.emgHold = false; st('후방주의 알림'); }));
+  b.addEventListener('contextmenu', e => e.preventDefault());
+}
 function myTimeline(m, now) {
   const { duty, cells, cur } = m, anchor = cur || m.first, nx = m.cur ? cells.find(c => c.from > now) : m.first;
   const rows = duty.rows.map((r, ri) => {
@@ -1375,7 +1393,7 @@ function myTimeline(m, now) {
     }
     return `<div class="trow">${tag}${out}</div>`;
   }).join('');
-  return `<div class="card tl"><div class="tlh"><b>오늘의 근무 일정</b><span class="chip2">${myChip(duty)}</span></div>${rows}
+  return `<div class="card tl"><div class="tlh"><b>오늘의 근무 일정${myEmg(m.st !== 'on')}</b><span class="chip2">${myChip(duty)}</span></div>${rows}
     <div class="lgd"><span><i style="background:#2f7be8"></i>근무</span><span><i style="background:#f59e0b"></i>휴게</span><span><i style="background:#22a45d"></i>대기</span><span><i style="background:#d4d9e1"></i>지난 칸 ✕</span></div></div>`;
 }
 const KICON = { work: 'ic-desk', rest: 'ic-coffee', wait: 'ic-hourglass' };
@@ -1677,6 +1695,7 @@ function renderMy() {
   const nag = m && (m.st === 'on' || m.st === 'pre' || m.st === 'later' || m.st === 'none') ? myNag(m) : '';
   el.innerHTML = `<div class="my">${myHead(now)}${myWrn(now)}${myBerth(now)}${mySpring(now)}${myMoonBand(now)}${body}${nag}${myBtns()}</div>`;
 
+  myEmgBind();
   MY.sig = mySig(now);
 }
 function myTickLoop() {
@@ -1684,7 +1703,7 @@ function myTickLoop() {
   const run = () => {
     const now = myNowMs(), c = myKstClock(now);
     const t = $('myTime'); if (t) { t.textContent = c.t; $('myDate').textContent = c.d; }
-    if (mySig(now) !== MY.sig) renderMy();
+    if (mySig(now) !== MY.sig && !MY.emgHold) renderMy();
     else {
       const m = myModel(now);
       if (m && m.duty) {
