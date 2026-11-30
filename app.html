@@ -1218,7 +1218,7 @@ function renderLive() {
   const AD = [['교육팀', '0648012770', 17.6], ['기획팀', '0648012450', 50], ['시설팀', '0648012270', 82]];
   h += `<div class="adm"><img src="${night ? 'img/adm-n.jpg' : 'img/adm.jpg'}" alt="행정실">${AD.map(a => `<a class="ab" style="left:${a[2]}%" href="tel:${a[1]}">${ICON_TEL}<span>${a[0]}</span></a>`).join('')}</div>`;
   if (b) { const wn = Object.keys(b.sectors || {}).filter(k => k.indexOf('대기') >= 0).reduce((a, k) => a.concat(b.sectors[k] || []), []).filter((n, i, ar) => ar.indexOf(n) === i); h += dozeHtml(wn); }
-  h += `<div class="lvpad"><div class="lv-head"><p class="mut">${b ? `<b>${esc(b.team)}팀 ${SHN[b.shift]}</b> · ${hhmm(b.from)}~${hhmm(b.to)} 근무` : '지금 시각의 근무표가 없습니다'}${LV.err ? ' · ⚠ ' + esc(LV.err) : ''}</p><button id="lvRef">새로고침</button></div>`;
+  h += `<div class="lvpad"><div class="lv-head"><p class="mut">${b ? `<b>${esc(b.team)}팀 ${b.allday ? '종일' : SHN[b.shift]}</b> · ${hhmm(b.from)}~${hhmm(b.to)} 근무` : '지금 시각의 근무표가 없습니다'}${LV.err ? ' · ⚠ ' + esc(LV.err) : ''}</p><button id="lvRef">새로고침</button></div>`;
   if (!b && !LV.err) h += '<div class="card"><p class="mut">근무표가 예약되면 지금 근무자가 여기에 표시됩니다. (근무표는 <b>예약할 때</b> 서버에 저장되며, 근무가 끝나면 지워집니다.)</p></div>';
   if (b) {
     const known = new Set(LV_FLOORS.flatMap(f => Object.keys(f.cards)));
@@ -1815,7 +1815,7 @@ function lvDirSheet(sec) {
   const all = isLead(sec), label = all ? '전체' : sec, code = S.code || '', DMAX = 10;
   const hdr = { 'Content-Type': 'application/json', 'X-Team-Code': code, 'X-Token': S.token || '' };
   openModal(`<h3>${esc(label)} 지령 입력</h3>
-    <p class="mut">${esc(b.team)}팀 ${SHN[b.shift]} · ${all ? '모든 섹터로 이동하는 근무자' : esc(sec) + '으로 이동하는 근무자'}의 알림에 붙습니다. 이미 나간 알림에는 붙지 않고, 근무가 끝나면 지워집니다.</p>
+    <p class="mut">${esc(b.team)}팀 ${b.allday ? "종일" : SHN[b.shift]} · ${all ? '모든 섹터로 이동하는 근무자' : esc(sec) + '으로 이동하는 근무자'}의 알림에 붙습니다. 이미 나간 알림에는 붙지 않고, 근무가 끝나면 지워집니다.</p>
     <div class="dhead"><b>올라간 지령</b><span id="lvDirCnt" class="mut"></span></div>
     <div id="lvDirList" class="dlist"><div class="mut">불러오는 중…</div></div>
     <textarea id="lvDirText" rows="4" maxlength="300" placeholder="추가할 지령 내용 (300자까지)" style="width:100%;padding:12px;font-size:16px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx)"></textarea>
@@ -1861,7 +1861,7 @@ async function startBoard() {
   if (!LV.data) { try { LV.data = await api('/live'); } catch (e) { LV.err = e.message; } }
   const b = lvBoard();
   if (!b) { el.innerHTML = '<div class="card"><p class="mut">지금 시각의 근무표가 없습니다. 근무표가 예약되면 원본 사진을 볼 수 있습니다.</p></div>'; return; }
-  el.innerHTML = `<div class="card"><p class="mut"><b>${esc(b.team)}팀 ${SHN[b.shift]}</b> · ${hhmm(b.from)}~${hhmm(b.to)} 근무표 원본</p><p class="mut" id="lvPhMsg">불러오는 중…</p>
+  el.innerHTML = `<div class="card"><p class="mut"><b>${esc(b.team)}팀 ${b.allday ? '종일' : SHN[b.shift]}</b> · ${hhmm(b.from)}~${hhmm(b.to)} 근무표 원본</p><p class="mut" id="lvPhMsg">불러오는 중…</p>
     <div id="lvPhBox" style="overflow:auto;max-height:70vh;border:1px solid var(--bd);border-radius:10px;display:none;touch-action:pan-x pan-y pinch-zoom"><img id="lvPhImg" style="width:100%;display:block" alt="근무표 원본"></div>
     <div style="display:flex;gap:8px"><button class="sec" id="lvZm">－ 축소</button><button class="sec" id="lvZp">＋ 확대</button></div>
     <button class="sec" id="lvDl" style="display:none;margin-top:8px">📥 사진 저장(다운로드)</button></div>`;
@@ -1872,7 +1872,7 @@ async function startBoard() {
   try {
     const j = await api('/photo?team=' + b.team + '&date=' + b.date + '&shift=' + b.shift);
     $('lvPhImg').src = 'data:image/jpeg;base64,' + j.img; $('lvPhBox').style.display = 'block'; $('lvPhMsg').textContent = '사진을 탭하면 확대·축소됩니다 (버튼도 가능)';
-    const dl = $('lvDl'), fname = `근무표_${b.team}팀_${b.date.slice(5)}_${SHN[b.shift] || b.shift}.jpg`; dl.style.display = 'block';
+    const dl = $('lvDl'), fname = `근무표_${b.team}팀_${b.date.slice(5)}_${b.allday ? '종일' : SHN[b.shift] || b.shift}.jpg`; dl.style.display = 'block';
     dl.onclick = async () => { // 아이폰은 공유 창(이미지 저장), 안드로이드는 바로 다운로드
       const bin = atob(j.img), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
       const blob = new Blob([u8], { type: 'image/jpeg' }), ios = /iPhone|iPad|iPod/i.test(navigator.userAgent);
