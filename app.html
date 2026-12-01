@@ -1737,7 +1737,7 @@ function mySched(now) {
   const dj = tot ? `<span class="pl">${tot}회</span> ` + SCH.DJ.filter(k => c[k]).map(k => SCH.DJN[k][0] + c[k]).join('·') : '없음'; // 한 줄: 대직 5회 주1·야3·종1
   let spr = MY.spring; if (!spr) { try { const c = JSON.parse(localStorage.getItem('vts_spring') || 'null'); spr = c && c.sp; } catch (_) { /* 없음 */ } } const sp = new Set((spr && spr.big) || []), n0 = schDn(today);
   const days = Array.from({ length: 7 }, (_, i) => { const s = schDs(n0 + i), w = new Date((n0 + i) * 864e5).getUTCDay(), k = schShift(D, s), col = schCol(D, k), isDj = SCH.DJ.includes(k), isLv = !isDj && D && D.ov && D.ov[s] && !['주간', '야간', '종일', '휴무'].includes(k), memo = schMemo(D, s);
-    return `<div class="d7${i === 0 ? ' td' : ''}" onclick="event.stopPropagation();openSched('${s}')"><div class="dt${w === 0 ? ' su' : w === 6 ? ' sa' : ''}">${+s.slice(8)}(${'일월화수목금토'[w]})</div>${k ? `<span class="s7${isDj ? ' dj' : isLv ? ' lv' : ''}" style="--k:${col};background:${col}">${esc(k)}</span>` : ''}${memo ? `<div class="m7">${esc(memo)}</div>` : sp.has(s) ? '<div class="sp7">🌊대조기</div>' : ''}</div>`; }).join('');
+    return `<div class="d7${i === 0 ? ' td' : ''}"><div class="dt${w === 0 ? ' su' : w === 6 ? ' sa' : ''}">${+s.slice(8)}(${'일월화수목금토'[w]})</div>${k ? `<span class="s7${isDj ? ' dj' : isLv ? ' lv' : ''}" style="--k:${col};background:${col}">${esc(k)}</span>` : ''}${memo ? `<div class="m7">${esc(memo)}</div>` : sp.has(s) ? '<div class="sp7">🌊대조기</div>' : ''}</div>`; }).join('');
   return `<div class="schb" onclick="openSched()"><div class="tp"><img src="img/cap-tired${lv}.webp" alt=""><div><b>📅 광고없는 착한 스케줄표</b><small>${mo}월 대직 · ${dj}</small></div><i>›</i></div><div class="wk7">${days}</div></div>`;
 }
 function renderMy() {

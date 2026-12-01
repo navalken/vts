@@ -527,8 +527,7 @@ $('grid').addEventListener('touchend', e => { const dx = e.changedTouches[0].cli
 $('prev').onclick = () => go(-1); $('next').onclick = () => go(1);
 $('today').onclick = (ev) => { const t = todayS(); VY = +t.slice(0, 4); VM = +t.slice(5, 7) - 1; SELD = ''; render(); if (!ev) return;
   try { scrollTo({ top: 0, behavior: 'smooth' }); } catch (_) {}
-  const c = document.querySelector('.c[data-d="' + t + '"]'); if (c) { c.classList.remove('flash'); void c.offsetWidth; c.classList.add('flash'); }
-  toast && toast('오늘 ' + (+t.slice(5, 7)) + '월 ' + (+t.slice(8)) + '일'); };
+  const c = document.querySelector('.c[data-d="' + t + '"]'); if (c) { c.classList.remove('flash'); void c.offsetWidth; c.classList.add('flash'); } };
 // 주소에 ?d=2026-12-15 가 붙으면 그 날짜를 바로 엶 (VTS 앱 7일 띠에서 쓸 예정)
 // 위쪽에 사용자 이름 (VTS 앱에 등록된 이름)
 (() => { let n = localStorage.getItem('vts_app_name') || ''; if (!n) { try { n = (JSON.parse(localStorage.getItem('vts_my_d') || '{}') || {}).name || ''; } catch (_) { /* 없음 */ } } if (n) $('uname').textContent = n + ' 님의'; })();
