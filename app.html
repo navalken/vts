@@ -453,7 +453,7 @@ const inAppCard = () => `<div class="card" style="border:2px solid #e8590c">
 document.addEventListener('click', async e => {
   const b = e.target.closest('[data-act]'); if (!b) return;
   const url = location.href.split('#')[0];
-  if (b.dataset.act === 'manual') { window.open('usage.html?v=1201', '_blank'); return; }
+  if (b.dataset.act === 'manual') { window.open('usage.html?v=1202', '_blank'); return; }
   if (b.dataset.act === 'copyLink') {
     let ok = false; try { await navigator.clipboard.writeText(url); ok = true; } catch (_) { try { const t = document.createElement('textarea'); t.value = url; document.body.appendChild(t); t.select(); ok = document.execCommand('copy'); t.remove(); } catch (__) {} }
     b.textContent = ok ? '✅ 복사됨 — 크롬 주소창에 붙여넣기' : '주소를 길게 눌러 복사하세요: ' + url;
@@ -496,7 +496,7 @@ function wxPoints() { // 관측(부이 b·관측소 t) + 모델(m) 합치기
 }
 function wxLinks() {
   const m = WX.mode;
-  return `<div class="wxlinks"><span data-wxm="wrn" class="${m === 'wrn' ? '' : 'off'}">①특보<small>풍랑·태풍</small></span><span data-wxm="wind" class="${m === 'wind' ? '' : 'off'}">②관제구역<small>풍향·풍속</small></span><a href="${WXLINK_4}" data-ext="1">③윈디<small>바람지도↗</small></a><span data-wxm="tide" class="${m === 'tide' ? '' : 'off'}">④조석<small>만조·간조</small></span><span data-wxm="flow" class="${m === 'flow' ? '' : 'off'}">⑤조류<small>흐름·유속</small></span></div>`;
+  return `<div class="wxlinks"><span data-wxm="wrn" class="${m === 'wrn' ? '' : 'off'}">①특보<small>풍랑·태풍</small></span><span data-wxm="wind" class="${m === 'wind' ? '' : 'off'}">②관제구역<small>풍향·풍속</small></span><span data-wxm="tide" class="${m === 'tide' ? '' : 'off'}">③조석<small>만조·간조</small></span><span data-wxm="flow" class="${m === 'flow' ? '' : 'off'}">④조류<small>흐름·유속</small></span><a href="${WXLINK_4}" data-ext="1">⑤윈디<small>바람지도↗</small></a></div>`;
 }
 function wrnReset() { WX.wf = ''; if (WX.wPlay) { clearInterval(WX.wPlay); WX.wPlay = 0; } WX.wV = null; WX.wOff = 0; WX.wsel = ''; } // 특보 지도를 기본(전체 지도·지금)으로
 function wxBindLinks(el) { el.querySelectorAll('[data-wxm]').forEach(b => { b.onclick = () => { if (WX.mode === b.dataset.wxm) return; WX.mode = b.dataset.wxm; if (WX.mode === 'wrn') wrnReset(); if (WX.mode === 'tide') { renderTide(); loadTide(false); } else { renderWx(); if (WX.mode === 'flow') { loadFlow(false); loadMyCrnt(); } else if (WX.mode === 'wrn') loadWrn(); else loadMarine(false); } }; }); }
@@ -968,7 +968,7 @@ async function renderSet() {
   </div>${S.msg ? `<div class="msg bad">${esc(S.msg)}</div>` : ''}`;
   $('mInfo').onclick = () => setView('info');
   $('mAdmin').onclick = () => setView('admin');
-  $('mManual').onclick = () => window.open('usage.html?v=1201', '_blank');
+  $('mManual').onclick = () => window.open('usage.html?v=1202', '_blank');
 }
 
 function renderOnboard() {
@@ -991,7 +991,7 @@ function renderOnboard() {
     <div class="msg" id="oMsg" hidden></div>
   </div>`}
   <div class="menu"><button id="mManual0">📖 사용설명서 <span class="arr">›</span></button></div>`;
-  $('mManual0').onclick = () => window.open('usage.html?v=1201', '_blank');
+  $('mManual0').onclick = () => window.open('usage.html?v=1202', '_blank');
   if (inApp) return; // 인앱 브라우저에서는 등록 화면을 아예 보여주지 않음
   $('oLoad').onclick = async () => {
     const team = $('oTeam').value, code = $('oCode').value.trim();
@@ -1643,7 +1643,7 @@ function renderWrn(el) {
     return `<div class="wcard ${v.st}${wf ? (hit(z) ? ' hit' : ' dim') : ''}" data-wz="${z}" style="--c:${WRN_C[v.k]}"><div class="h"><i>${n}</i><b>${z}${note ? ` <small>(${note})</small>` : ''}</b><span>${badge[v.st]}</span></div><div class="d">${wrnDesc(v)}${left != null ? ` · <em>${left < 60 ? left + '분 후' : Math.floor(left / 60) + '시간 ' + (left % 60) + '분 후'}</em>` : ''}</div><div class="g">${v.since && v.since <= T ? `<span>발효</span>${wrnDay(v.since)}` : ''}<span>발표</span>${wrnDay(w.at)}${v.pend ? `<span>${v.pend.act === '해제' ? '해제' : '시각'}</span>${wrnDay(v.pend.t)}` : ''}${v.pre ? `<span>예비</span>${v.pre}` : ''}${v.rel ? `<span>해제예고</span>${v.rel}${v.rw === 2 ? ' (지남·시간 미확정)' : ''}` : ''}</div></div>`; }).join('');
   const none = WRN_Z.filter(q => !FV(q[1]));
   const img = w && w.tmFc ? `https://www.weather.go.kr/w/repositary/image/wrn/img/KTKO50_${w.tmFc}_108_223` : '';
-  el.innerHTML = `${wxLinks()}<div class="card"><div class="wxh"><b>제주 해역 풍랑·태풍 특보</b><span id="wrnHead" style="font-size:11px;color:var(--mut)">${off ? `<b class="wprev2">${off >= 60 ? Math.floor(off / 60) + '시간 ' : ''}${off % 60 ? off % 60 + '분 ' : ''}뒤 · ${wrnDay(T)}</b>` : head}</span></div>
+  el.innerHTML = `${wxLinks()}${springBan(Date.now(), { wx: true, link: true })}<div class="card"><div class="wxh"><b style="font-size:14px;white-space:nowrap;flex:none;margin-right:6px">제주 해역 풍랑·태풍 특보</b><span id="wrnHead" style="font-size:10.5px;color:var(--mut);text-align:right">${off ? `<b class="wprev2">${off >= 60 ? Math.floor(off / 60) + '시간 ' : ''}${off % 60 ? off % 60 + '분 ' : ''}뒤 · ${wrnDay(T)}</b>` : head}</span></div>
   ${tools}<div class="wrnmap${off ? ' prev' : ''}" id="wrnMap" style="touch-action:${V[2] < 1565 ? 'none' : 'pan-y'}"><div class="wmin"><img src="img/wrn-base.webp" alt="" style="${imgSt}"><svg viewBox="${V.join(' ')}" preserveAspectRatio="none">${g}</svg>${chips}</div><button class="wbigb" data-wbig="1" aria-label="큰 지도">🔍</button><button class="wbigb tl" data-wbig="1" aria-label="큰 지도">🔍</button>${pop}</div>${wrnBar(w, now, off)}
   <div class="wlg"><b class="wlt2">📘 범례</b><span><i style="background:#4096ff"></i>풍랑주의보</span><span><i style="background:#0d3496"></i>풍랑경보</span><span><i style="background:#ff788c"></i>태풍주의보</span><span><i style="background:#c81428"></i>태풍경보</span><span><i class="bl"></i>깜박임 = 지금 ↔ 바뀔 색 (시각 확정)</span><span><i class="pr"></i>예비특보(빗금)</span><span><i class="rw"></i>해제 예고 시간대(옅게)</span><span><i class="rl"></i>최근 6시간 안 해제</span>${Zm ? '<span><i class="bd"></i>연안바다 구역</span>' : ''}</div>${Zm ? '<div class="whint">🔤 연안바다: A 북부 · B 북동 · C 우도 · D 남동 · E 남부 · F 가파도 · G 남서 · H 북서</div>' : ''}
   <div class="whint">👆 구역 이름 = 특보 정보 · 빈 곳을 누르면 큰 지도 · 두 손가락으로 확대·축소</div></div>
