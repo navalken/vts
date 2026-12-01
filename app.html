@@ -216,7 +216,7 @@ body.ismy main{padding:0 0 96px;max-width:560px}
 .schb{margin:10px 9px 0;background:linear-gradient(135deg,#2563c9,#4f8bff);border-radius:16px;padding:8px;color:#fff;box-shadow:0 3px 10px rgba(37,99,201,.3);cursor:pointer}
 .schb .tp{display:flex;align-items:center;gap:10px;padding:0 4px 8px}
 .schb .tp img{width:48px;height:48px;background:#fff;border-radius:50%;padding:2px;flex:none}
-.schb .tp b{display:block;font-size:16px;font-weight:900}.schb .tp small{font-size:13px;opacity:.95}
+.schb .tp b{display:block;font-size:16px;font-weight:900;white-space:nowrap}.schb .tp small{font-size:13px;opacity:.95;white-space:nowrap}.schb .tp>div{min-width:0;overflow:hidden}
 .schb .tp .pl{display:inline-block;background:#fff;color:#2563c9;border-radius:7px;padding:0 5px;font-weight:900;margin:0 2px}
 .schb .tp i{margin-left:auto;font-style:normal;font-size:20px;font-weight:900;background:rgba(255,255,255,.22);border-radius:50%;width:32px;height:32px;display:flex;align-items:center;justify-content:center;flex:none}
 .schb .wk7{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;background:#fff;border-radius:12px;padding:4px;color:#1d2433}
@@ -1727,13 +1727,14 @@ function schShift(D, s) { if (D && D.ov && D.ov[s]) return D.ov[s]; const o = sc
 function schCol(D, k) { const kind = SCH.GTK.find(x => k.length === 3 && k.slice(1) === x) || ''; return (D && D.col && (D.col[k] || D.col[kind])) || SCH.COL[k] || SCH.COL[kind] || '#868e96'; }
 function schMemo(D, s) { if (!D || !D.memo) return ''; const t = schDn(s), wd = new Date(t * 864e5).getUTCDay(); let out = '';
   Object.entries(D.memo).forEach(([k, arr]) => arr.forEach(x => { if (out) return; if (k === s || (x.r && t > schDn(k) && ((x.r === 'w' && new Date(schDn(k) * 864e5).getUTCDay() === wd) || (x.r === 'm' && k.slice(8) === s.slice(8)) || (x.r === 'y' && k.slice(5) === s.slice(5))))) out = x.t; })); return out; }
+const schSig = () => { try { return (localStorage.getItem('vts_sched') || '') + '|' + (localStorage.getItem('vts_sched_tn') || '') + '|' + (localStorage.getItem('vts_spring') || '').length; } catch (_) { return ''; } }; // 스케줄표가 바꾸면 달라짐
 function openSched(d) { location.href = 'sched.html?from=app' + (d ? '&d=' + d : ''); }
 function mySched(now) {
   if (!S.token) return ''; const D = schData(), today = new Date(now + 9 * 3600e3).toISOString().slice(0, 10), y = +today.slice(0, 4), mo = +today.slice(5, 7);
   if (schSlot(D, today) == null) return `<div class="schb" onclick="openSched()"><div class="tp" style="padding-bottom:0"><img src="img/cap-tired1.webp" alt=""><div><b>📅 광고없는 착한 스케줄표</b><small>눌러서 내 팀을 고르면 근무가 채워져요</small></div><i>›</i></div></div>`;
   const last = new Date(Date.UTC(y, mo, 0)).getUTCDate(), c = {}; for (let d = 1; d <= last; d++) { const k = schShift(D, today.slice(0, 8) + String(d).padStart(2, '0')); c[k] = (c[k] || 0) + 1; }
   const tot = SCH.DJ.reduce((a, k) => a + (c[k] || 0), 0), lv = tot === 0 ? 1 : tot <= 2 ? 2 : tot <= 4 ? 3 : tot <= 6 ? 4 : 5;
-  const dj = SCH.DJ.filter(k => c[k]).map(k => `${SCH.DJN[k]} <span class="pl">${c[k]}회</span>`).join(' ') || '없음';
+  const dj = tot ? `<span class="pl">${tot}회</span> ` + SCH.DJ.filter(k => c[k]).map(k => SCH.DJN[k][0] + c[k]).join('·') : '없음'; // 한 줄: 대직 5회 주1·야3·종1
   let spr = MY.spring; if (!spr) { try { const c = JSON.parse(localStorage.getItem('vts_spring') || 'null'); spr = c && c.sp; } catch (_) { /* 없음 */ } } const sp = new Set((spr && spr.big) || []), n0 = schDn(today);
   const days = Array.from({ length: 7 }, (_, i) => { const s = schDs(n0 + i), w = new Date((n0 + i) * 864e5).getUTCDay(), k = schShift(D, s), col = schCol(D, k), isDj = SCH.DJ.includes(k), isLv = !isDj && D && D.ov && D.ov[s] && !['주간', '야간', '종일', '휴무'].includes(k), memo = schMemo(D, s);
     return `<div class="d7${i === 0 ? ' td' : ''}" onclick="event.stopPropagation();openSched('${s}')"><div class="dt${w === 0 ? ' su' : w === 6 ? ' sa' : ''}">${+s.slice(8)}(${'일월화수목금토'[w]})</div>${k ? `<span class="s7${isDj ? ' dj' : isLv ? ' lv' : ''}" style="--k:${col};background:${col}">${esc(k)}</span>` : ''}${memo ? `<div class="m7">${esc(memo)}</div>` : sp.has(s) ? '<div class="sp7">🌊대조기</div>' : ''}</div>`; }).join('');
@@ -1754,14 +1755,14 @@ function renderMy() {
   el.innerHTML = `<div class="my">${myHead(now)}${myWrn(now)}${myBerth(now)}${mySpring(now)}${myMoonBand(now)}${body}${mySched(now)}${nag}${myBtns()}</div>`;
 
   myEmgBind();
-  MY.sig = mySig(now);
+  MY.sig = mySig(now); MY.schSig = schSig(); // 배너가 그린 시점의 스케줄표 저장값
 }
 function myTickLoop() {
   clearTimeout(MY.tick);
   const run = () => {
     const now = myNowMs(), c = myKstClock(now);
     const t = $('myTime'); if (t) { t.textContent = c.t; $('myDate').textContent = c.d; }
-    if (mySig(now) !== MY.sig && !MY.emgHold) renderMy();
+    if ((mySig(now) !== MY.sig || schSig() !== MY.schSig) && !MY.emgHold) renderMy(); // 스케줄표에서 대직·메모 바꾸면 1초 안에 배너 반영
     else {
       const m = myModel(now);
       if (m && m.duty) {
@@ -1776,6 +1777,10 @@ function myTickLoop() {
   };
   run();
 }
+const schRe = () => { if ($('myBody') && schSig() !== MY.schSig) renderMy(); };
+window.addEventListener('pageshow', () => { if ($('myBody')) renderMy(); }); // 스케줄표에서 뒤로가기로 돌아오면 배너 새로
+window.addEventListener('storage', e => { if (!e.key || e.key.indexOf('vts_sched') === 0) schRe(); }); // 다른 창(설치한 스케줄표)에서 저장
+window.addEventListener('focus', schRe); document.addEventListener('visibilitychange', () => { if (!document.hidden) schRe(); });
 function startMy() { stopMy(); if (!$('myBody')) return; renderMy(); loadWx(); if (S.token) { loadMy(); loadMySpring(); } myTickLoop(); MY.poll = setInterval(() => { if (!document.hidden && S.token) loadMy(); }, 60000); }
 function stopMy() { clearTimeout(MY.tick); MY.tick = null; if (MY.poll) { clearInterval(MY.poll); MY.poll = null; } }
 document.addEventListener('visibilitychange', () => { if (!document.hidden && MY.poll && S.token) loadMy(); });

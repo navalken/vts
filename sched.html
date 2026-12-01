@@ -16,10 +16,12 @@ header{background:linear-gradient(135deg,#2563c9,#4f8bff);color:#fff;padding:8px
 .hd1 .tt small{display:block;font-size:12px;opacity:.9;line-height:1}
 .hd1 .tt b{font-size:19px;font-weight:800;white-space:nowrap}
 @media (max-width:390px){.hd1{gap:5px}.hd1 .head{width:36px;height:40px}.hd1 .tt b{font-size:15px}.hd1 .tt small{font-size:10.5px}.hd1 button{padding:6px 8px;font-size:15px}.hd1 .teamb{padding:3px 7px}}
+.hd1 .instb{display:flex;flex-direction:column;align-items:center;line-height:1.1;padding:4px 7px;background:#ffd43b;color:#1d2433}.hd1 .instb small{font-size:9.5px;font-weight:800}
 .hd1 .toapp{background:rgba(255,255,255,.95);color:#2457c5;font-weight:900;font-size:14px;padding:8px 9px;flex:none}
 .hd1 .teamb{background:#fff;color:#2457c5;font-weight:800;font-size:14px;padding:4px 10px;box-shadow:0 0 0 2px #ffd43b;display:flex;flex-direction:column;align-items:center;line-height:1.15}.hd1 .teamb small{font-size:10.5px;color:#e8590c;font-weight:800}
 .hd1 button{background:rgba(255,255,255,.2);border:0;color:#fff;font-size:17px;border-radius:12px;padding:6px 10px}
 .hd2{display:flex;align-items:center;justify-content:space-between;margin-top:6px}
+.hd2 .mid{display:flex;align-items:center;gap:8px}.hd2 .todayb{width:auto;height:30px;font-size:14px;font-weight:800;padding:0 12px;border-radius:15px;background:#fff;color:#2457c5}
 .hd2 h1{margin:0;font-size:24px;font-weight:800;letter-spacing:1px}
 .hd2 button{background:rgba(255,255,255,.2);border:0;color:#fff;font-size:22px;border-radius:12px;width:44px;height:36px}
 .tired{display:flex;align-items:center;gap:10px;background:#fff;margin:8px 8px 6px;border-radius:16px;padding:6px 10px 6px 6px;box-shadow:0 1px 4px rgba(0,0,0,.07)}
@@ -116,6 +118,7 @@ header{background:linear-gradient(135deg,#2563c9,#4f8bff);color:#fff;padding:8px
 .foot{text-align:center;margin-top:4px}.foot button{background:#fff;border:0;border-radius:14px;padding:10px 40px;font-size:16px;font-weight:800;color:#495057;box-shadow:0 2px 6px rgba(0,0,0,.15)}
 #sh.dv{background:linear-gradient(160deg,#3b7be0,#4f8bff)}
 #sh.dv .shx{background:rgba(255,255,255,.25);color:#fff}
+.howto{font-size:16px;line-height:2;padding-left:22px;margin:10px 0}.howto b{color:#2457c5}
 #sh h2{margin:0;font-size:21px;font-weight:800}
 #sh h3{font-size:15px;font-weight:800;margin:14px 0 6px;color:#2457c5}
 .sub{font-size:14px;color:#4a5263;line-height:1.55;margin-top:2px}
@@ -148,8 +151,8 @@ input[type=text],input[type=date],input[type=number],textarea,select{width:100%;
 #toast span{font-size:15px;color:#4a5263}
 </style></head><body class="sA">
 <header>
-  <div class="hd1"><button id="toapp" class="toapp" style="display:none">‹ 앱</button><img class="head" id="head" alt=""><div class="tt"><small id="uname">광고없는</small><b>착한 스케줄표</b></div><button id="teamb" class="teamb"><b>👥 <span id="teamn">팀</span></b><small>팀 변경 ▾</small></button><button id="instb" style="display:none" title="바탕화면에 설치">📲</button><button id="today">오늘</button><button id="set">⚙</button></div>
-  <div class="hd2"><button id="prev">‹</button><h1 id="ttl"></h1><button id="next">›</button></div>
+  <div class="hd1"><button id="toapp" class="toapp" style="display:none">‹ 앱</button><img class="head" id="head" alt=""><div class="tt"><small id="uname">광고없는</small><b>착한 스케줄표</b></div><button id="teamb" class="teamb"><b>👥 <span id="teamn">팀</span></b><small>팀 변경 ▾</small></button><button id="instb" class="instb" style="display:none"><b>📲</b><small>바탕화면</small></button><button id="set">⚙</button></div>
+  <div class="hd2"><button id="prev">‹</button><div class="mid"><h1 id="ttl"></h1><button id="today" class="todayb">오늘</button></div><button id="next">›</button></div>
 </header>
 <div class="tired" id="tired"></div>
 <div class="lay" id="lay"></div>
@@ -316,7 +319,7 @@ function headTheme(s) {
 
 // ---------- 레이어 ----------
 const LAYERS = [['memo', '📝 메모'], ['tide', '🌊 조석'], ['team', '👥 팀'], ['wx', '🌤 날씨']];
-let LAYER = D.layer || 'memo';
+let LAYER = 'memo'; // 들어올 때는 항상 메모 레이어
 const MUL8 = ['8물', '9물', '10물', '11물', '12물', '13물', '14물', '조금', '1물', '2물', '3물', '4물', '5물', '6물', '7물']; // 8물때식(남해·제주): 음력 1·16일 = 8물
 const mulTtae = d => MUL8[(d - 1) % 15];
 const SRC = {}; const SR = s => { const p = PORTS.find(x => x[0] === (D.port || 'jeju')) || PORTS[0], k = p[0] + s; return SRC[k] || (SRC[k] = sunRiseSet(s, [p[2], p[3]])); };
@@ -360,7 +363,7 @@ function render() {
   const c = monthCount(y, m), t = djTotal(c);
   $('tired').innerHTML = `<img src="img/cap-tired${tiredLv(t)}.webp" alt=""><div><b>${m + 1}월 대직 ${t}회</b><span>${djText(c)}</span></div>`;
   $('sum').innerHTML = `<b style="color:#2457c5">${m + 1}월 근무</b><br>${['주간', '야간', '종일', ...DAJIK, ...GT, '휴무'].filter(k => c[k]).map(k => `<span class="chip${DAJIK.includes(k) ? ' djo' : GT.includes(k) ? ' gto' : ''}" style="--k:${col(k)}">${k} ${c[k]}</span>`).join('') || '팀을 먼저 골라 주세요'}${slotAt(ymd(y, m, last)) != null ? `<br><span class="note">내 팀: ${teamName(slotAt(ymd(y, m, last)))}${pay ? ` · 급여일 ${md(pay)}` : ''}</span>` : ''}`;
-  $('lg').innerHTML = LAYER === 'wx' ? '<span><b style="color:#e03131">최고</b>/<b style="color:#1c7ed6">최저</b> 기온</span><span>☔ 비 올 확률 30% 이상</span><span>🌊 최대 파고 (2m↑ 주황, 3m↑ 빨강)</span><span>💨 최대 풍속 10m/s 이상</span><span><b style="background:#4dabf7;color:#fff;border-radius:5px;padding:0 4px">풍랑주의보</b> 그날 특보 있었음 (12/1부터 기록)</span><span>예보: open-meteo</span>' : LAYER === 'tide' ? '<span><i style="background:#15aabf;width:4px;height:13px;border-radius:1px"></i>대조기</span><span><i style="background:#5c63a8;height:3px"></i>무월광기</span><span style="color:#e8590c;font-weight:800">6~8물 = 물살 셈</span><span style="color:#1c7ed6;font-weight:800">조금</span><span><b style="color:#e03131">▲만조</b> · <b style="color:#1c7ed6">▼간조</b> (앞으로 약 한 달)</span><span>다른 날 일출·일몰은 날짜를 누르면 나와요</span><span>물때: 8물때식(제주·남해)</span>' : LAYER === 'team' ? '<span>그날 근무별로 어느 팀인지 (<b style="background:#2563c9;color:#fff;border-radius:3px;padding:0 3px">1</b> = 내 팀)</span>' : '<span><i style="border:2px solid #f59f00;background:#fffbea"></i>오늘</span><span><i style="border:2px solid #2563c9"></i>누른 날</span><span><b class="tcs" style="position:static;display:inline-block;border-left:4px solid #4c2fb0">2팀부터</b> 팀 바뀐 날 · <b class="tcm" style="position:static;display:inline-block">2팀</b> 그 달 말일까지 · <b class="tcm tco" style="position:static;display:inline-block">1팀</b> 바뀌기 전</span><span>대직 = <b style="border:1.6px solid #f2803a;color:#f2803a;border-radius:6px;padding:0 3px;font-size:11px">주대</b> 테두리</span><span><i style="background:#15aabf;width:4px;height:13px;border-radius:1px"></i>대조기(왼쪽 줄)</span><span><i style="background:#343a7a"></i>무월광기</span><span>🌕 보름 · 🌑 그믐</span><span>💰 급여일</span><span>🟠 바꾼 날</span>';
+  $('lg').innerHTML = LAYER === 'wx' ? '<span><b style="color:#e03131">최고</b>/<b style="color:#1c7ed6">최저</b> 기온</span><span>☔ 비 올 확률 30% 이상</span><span>🌊 최대 파고 (2m↑ 주황, 3m↑ 빨강)</span><span>💨 최대 풍속 10m/s 이상</span><span><b style="background:#4dabf7;color:#fff;border-radius:5px;padding:0 4px">풍랑주의보</b> 그날 특보 있었음 (12/1부터 기록)</span><span>예보: open-meteo</span>' : LAYER === 'tide' ? '<span><i style="background:#15aabf;width:4px;height:13px;border-radius:1px"></i>대조기</span><span><i style="background:#5c63a8;height:3px"></i>무월광기</span><span style="color:#e8590c;font-weight:800">6~8물 = 물살 셈</span><span style="color:#1c7ed6;font-weight:800">조금</span><span><b style="color:#e03131">▲만조</b> · <b style="color:#1c7ed6">▼간조</b> (앞으로 약 한 달)</span><span>다른 날 일출·일몰은 날짜를 누르면 나와요</span><span>물때: 8물때식(제주·남해)</span>' : LAYER === 'team' ? '<span>그날 근무별로 어느 팀인지 (<b style="background:#2563c9;color:#fff;border-radius:3px;padding:0 3px">1</b> = 내 팀)</span>' : '<span><i style="border:2px solid #f59f00;background:#fffbea"></i>오늘</span><span><i style="border:2px solid #2563c9"></i>누른 날</span>' + (Object.keys(TRUN).concat(Object.keys(TPRE)).some(k => k.slice(0, 7) === ymd(y, m, 1).slice(0, 7)) ? '<span><b class="tcs" style="position:static;display:inline-block;border-left:4px solid #4c2fb0">○팀부터</b> 팀 바뀐 날 · <b class="tcm" style="position:static;display:inline-block">○팀</b> 바뀐 뒤 · <b class="tcm tco" style="position:static;display:inline-block">○팀</b> 바뀌기 전</span>' : '') + '<span>대직 = <b style="border:1.6px solid #f2803a;color:#f2803a;border-radius:6px;padding:0 3px;font-size:11px">주대</b> 테두리 · 근태 = 점선</span><span>💰 급여일</span><span>🟠 바꾼 날</span>';
 }
 const TOKEN = () => localStorage.getItem('vts_app_token') || '';
 function remList() { // 🔔 메모 → 앞으로 60일 안의 알림 시각들
@@ -484,7 +487,6 @@ function settings() {
   openSh(`<h2>⚙ 설정</h2>
   ${teamPart()}
   ${teamAdminPart()}
-  ${STANDALONE ? '' : `<h3>📲 바탕화면에 설치</h3><div class="note">설치하면 VTS 앱을 거치지 않고 바탕화면 아이콘으로 스케줄표가 바로 열려요.</div><div class="rp"><button id="instdo">📲 바탕화면에 설치하기</button></div>`}
   <h3>근무 색깔</h3>${ks.map(k => `<div class="crow"><span class="bd${bdc(k)}" style="background-color:${col(k)}">${k}</span><input type="color" data-col="${k}" value="${col(k)}"></div>`).join('')}<div class="rp"><button id="cres">기본 색으로</button></div>
   <h3>급여일</h3><div class="rp" style="align-items:center">매월 <input type="number" id="pay" min="0" max="31" value="${D.pay || 0}" style="width:80px">일 <button id="psave">저장</button></div><div class="note">주말·공휴일이면 앞당겨 표시해요. 0이면 표시 안 함.</div>
   <h3>바꾼 근무 초기화</h3><div class="rp"><button id="ovclr">대직·연가 모두 되돌리기</button></div>
@@ -506,11 +508,15 @@ $('today').onclick = () => { const t = todayS(); VY = +t.slice(0, 4); VM = +t.sl
 // 위쪽에 사용자 이름 (VTS 앱에 등록된 이름)
 (() => { let n = localStorage.getItem('vts_app_name') || ''; if (!n) { try { n = (JSON.parse(localStorage.getItem('vts_my_d') || '{}') || {}).name || ''; } catch (_) { /* 없음 */ } } if (n) $('uname').textContent = n + ' 님의'; })();
 // 바탕화면 설치
-let INST = null; window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); INST = e; const b = $('instb'); if (b) b.style.display = ''; });
+let INST = null; window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); INST = e; });
 const STANDALONE = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+if (!STANDALONE) $('instb').style.display = ''; // 바탕화면 아이콘으로 연 게 아니면 위쪽에 설치 버튼
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 async function doInstall() { if (INST) { INST.prompt(); const r = await INST.userChoice; INST = null; if (r.outcome === 'accepted') toast('<b>📲 설치했어요</b><span>바탕화면 아이콘으로 바로 열려요</span>'); return; }
-  alert(/iphone|ipad/i.test(navigator.userAgent) ? '사파리 아래 [공유] 버튼 → "홈 화면에 추가"를 누르세요.\n(아이폰은 앱과 저장 공간이 따로라 메모가 따로 저장돼요)' : '크롬 오른쪽 위 ⋮ 메뉴 → "홈 화면에 추가" 또는 "앱 설치"를 누르세요.'); }
+  const ios = /iphone|ipad/i.test(navigator.userAgent);
+  openSh(`<h2>📲 바탕화면에 스케줄표 아이콘 만들기</h2><div class="sub" style="margin-top:6px">한 번만 하면 다음부터 아이콘을 눌러 바로 열려요.</div>
+  <ol class="howto">${ios ? '<li>아래 <b>[공유 ⬆]</b> 버튼 누르기</li><li><b>"홈 화면에 추가"</b> 누르기</li><li><b>추가</b> 누르기</li>' : '<li>크롬 <b>오른쪽 위 ⋮</b> 누르기</li><li><b>"앱 설치"</b> 또는 <b>"홈 화면에 추가"</b> 누르기</li><li><b>설치</b> 누르기</li>'}</ol>
+  ${ios ? '<div class="note">아이폰은 바탕화면 앱의 메모가 따로 저장돼요.</div>' : ''}<div class="rp" style="margin-top:12px"><button id="shclose" style="width:100%">알겠어요</button></div>`); }
 const Q = new URLSearchParams(location.search).get('d');
 if (new URLSearchParams(location.search).get('from') === 'app') { $('toapp').style.display = ''; $('toapp').onclick = () => { location.href = 'app.html'; }; } // VTS 앱에서 들어왔으면 돌아가기 버튼
 $('today').onclick(); if (Q && /^\d{4}-\d{2}-\d{2}$/.test(Q)) { VY = +Q.slice(0, 4); VM = +Q.slice(5, 7) - 1; render(); }
