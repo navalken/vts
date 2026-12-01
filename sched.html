@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="theme-color" content="#2563c9"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="착한 스케줄표">
 <title>광고없는 착한 스케줄표</title>
@@ -95,7 +95,7 @@ header{background:linear-gradient(135deg,#2563c9,#4f8bff);color:#fff;padding:8px
 .lg{display:flex;flex-wrap:wrap;gap:4px 10px;padding:2px 14px 20px;font-size:12.5px;color:#4a5263}
 .lg i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:3px}
 #ov{position:fixed;inset:0;background:rgba(10,20,40,.45);display:none;z-index:20}
-#sh{position:fixed;left:3%;right:3%;top:50%;background:#fff;border-radius:22px;max-height:88vh;overflow:auto;padding:14px;z-index:21;transform:translateY(-50%) scale(.92);opacity:0;pointer-events:none;transition:all .18s;box-shadow:0 12px 40px rgba(0,0,0,.3)}
+#sh{position:fixed;left:3%;right:3%;top:50%;background:#fff;border-radius:22px;max-height:88vh;max-height:88dvh;overflow:auto;padding:14px;z-index:21;transform:translateY(-50%) scale(.92);opacity:0;pointer-events:none;transition:all .18s;box-shadow:0 12px 40px rgba(0,0,0,.3)}
 #sh.on{transform:translateY(-50%) scale(1);opacity:1;pointer-events:auto}#ov.on{display:block}
 #sh .shx{position:sticky;float:right;top:0;margin:-4px -4px 0 0;width:40px;height:40px;border-radius:50%;border:0;background:#f1f3f7;font-size:18px;color:#495057;z-index:2}
 .dvh{text-align:center;color:#fff;margin:4px 0 12px}
@@ -395,6 +395,7 @@ document.addEventListener('input', e => { if (e.target.id === 'mtm') { const el 
   else if (e.target.id === 'mtp' && e.target.value) $('mtm').value = e.target.value; });
 document.addEventListener('focusout', e => { if (e.target.id === 'mtm' && e.target.value) { const t = ptm(e.target.value); if (t) e.target.value = t; e.target.classList.toggle('bad', !t); } });
 document.addEventListener('click', e => { if (e.target.id === 'mtclk') { const p = $('mtp'); p.value = ptm($('mtm').value) || ''; try { p.showPicker(); } catch (_) { p.focus(); p.click(); } } });
+document.addEventListener('focusin', e => { const el = e.target; if (!el.matches || !el.matches('#sh input[type=text]')) return; setTimeout(() => { try { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (_) {} }, 300); });
 function toast(html) { const t = $('toast'); t.innerHTML = html; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2600); }
 $('toast').onclick = () => $('toast').classList.remove('on');
 
@@ -412,9 +413,9 @@ function dayView(s) {
   <div class="box"><div class="bh">메모 <small>🔒 이 폰에만</small></div><div class="bb">
     ${ms.map(x => `<div class="ml" style="--c:${x.c}"><span>${x.al ? '🔔 ' : ''}${x.tm ? `<b>${x.tm}</b> ` : ''}${esc(x.t)}${x.al && x.pre ? ` <small>${x.pre}분 전 알림</small>` : ''}${x.r ? ` <small>${RPN[x.r]}${x.rep ? ' · ' + md(x.k) + '부터' : ''}</small>` : ''}</span><button data-del="${x.k}|${x.i}">삭제</button></div>`).join('')}
     <div class="mtab"><button data-mm="q" class="${DS.mm !== 'a' ? 'sel' : ''}">📝 간단 메모</button><button data-mm="a" class="${DS.mm === 'a' ? 'sel' : ''}">🔔 알림 메모</button></div>
-    ${DS.mm !== 'a' ? `<div class="madd"><input type="text" id="mt" placeholder="메모 쓰고 저장 (예: 카드값)" maxlength="40"><button id="madd">저장</button></div>
+    ${DS.mm !== 'a' ? `<div class="madd"><input type="text" id="mt" autocomplete="off" autocorrect="off" enterkeyhint="done" placeholder="메모 쓰고 저장 (예: 카드값)" maxlength="40"><button id="madd">저장</button></div>
     <div class="mopt"><div class="cols">${MCOL.map(c => `<b data-c="${c}" class="${c === DS.c ? 'sel' : ''}" style="background:${c}"></b>`).join('')}</div><div class="rp">${[['', '한 번'], ['w', '매주'], ['m', '매월'], ['y', '매년']].map(([k, t]) => `<button data-r="${k}" class="${DS.r === k ? 'sel' : ''}">${t}</button>`).join('')}</div></div>`
-    : TOKEN() ? `<div class="madd"><input type="text" id="mt" placeholder="알림 내용 (예: 미용실)" maxlength="40"></div>
+    : TOKEN() ? `<div class="madd"><input type="text" id="mt" autocomplete="off" autocorrect="off" enterkeyhint="done" placeholder="알림 내용 (예: 미용실)" maxlength="40"></div>
     <div class="mtime"><span>⏰ 시간</span><input type="text" id="mtm" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="예: 0930, 2130" value="${DS.tm || ''}"><button type="button" class="clk" id="mtclk">🕘</button><input type="time" id="mtp" tabindex="-1" aria-hidden="true"></div>
     <div class="mtnote">숫자만 쓰면 돼요 · 24시간 (오후 9시 반 = 2130)</div>
     <div class="mtime"><span>🔔 알림</span><div class="rp" style="margin:0">${[[0, '정각'], [5, '5분 전'], [10, '10분 전'], [15, '15분 전']].map(([k, t]) => `<button data-pre="${k}" class="${(DS.pre || 0) === k ? 'sel' : ''}">${t}</button>`).join('')}</div></div>
