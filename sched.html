@@ -146,6 +146,7 @@ input[type=text],input[type=date],input[type=number],textarea,select{width:100%;
 .crow input{width:52px;height:34px;padding:0;border:0;background:none}
 .hist{font-size:14px;background:#f6f8fb;border-radius:10px;padding:6px 10px;margin:4px 0;display:flex;justify-content:space-between;align-items:center}
 .hist button{border:0;background:#ffe3e3;color:#c92a2a;border-radius:8px;padding:2px 8px;font-size:14px}
+#tblk{position:fixed;inset:0;z-index:29;display:none;touch-action:none}#tblk.on{display:block}
 #toast{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%) scale(.8);background:#fff;border-radius:20px;padding:14px 18px;box-shadow:0 10px 40px rgba(0,0,0,.3);z-index:30;text-align:center;opacity:0;pointer-events:none;transition:all .25s;width:min(86vw,330px)}
 #toast.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
 #toast img{width:110px;height:110px}
@@ -162,7 +163,7 @@ input[type=text],input[type=date],input[type=number],textarea,select{width:100%;
 <div id="grid"></div>
 <div class="sum" id="sum"></div>
 <div class="lg" id="lg"></div>
-<div id="ov"></div><div id="sh"></div><div id="toast"></div>
+<div id="ov"></div><div id="sh"></div><div id="toast"></div><div id="tblk"></div>
 <script>
 // ===== 광고없는 착한 스케줄표 (나중에 VTS 앱에 합치기 쉽게 한 파일) =====
 // 개인 메모·대직은 이 폰(localStorage)에만 저장. 서버로 보내지 않음.
@@ -191,6 +192,9 @@ const md = s => +s.slice(5, 7) + '/' + +s.slice(8);
 
 // ---------- 저장 ----------
 const D = (() => { let d = null; try { d = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (_) { /* 처음 */ } return d || { hist: [], ov: {}, memo: {}, col: {}, pay: 20 }; })();
+// 같은 팀으로 '변경'한 기록(의미 없음)은 정리
+const histClean = () => { const h = (D.hist || []).slice().sort((a, c) => a.f < c.f ? -1 : 1); const out = h.filter((x, i) => i === 0 || x.s !== h[i - 1].s); const ch = out.length !== (D.hist || []).length; D.hist = out; return ch; };
+if (histClean()) { try { localStorage.setItem(KEY, JSON.stringify(D)); } catch (_) { /* 무시 */ } }
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(D)); } catch (_) { alert('저장 공간이 부족해요'); } };
 const col = k => D.col[k] || D.col[GTKIND[k]] || COL0[k] || COL0[GTKIND[k]] || '#868e96';
 
@@ -404,7 +408,7 @@ document.addEventListener('focusout', e => { if (e.target.id === 'mtm' && e.targ
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.apb button'); if (b) { setAP(b.dataset.ap); const el = $('mtm'); if (el && el.value) tmNorm(el); return; }
   if (e.target.id === 'mtclk') { const p = $('mtp'); p.value = tmVal() || ''; try { p.showPicker(); } catch (_) { p.focus(); p.click(); } } });
 document.addEventListener('focusin', e => { const el = e.target; if (!el.matches || !el.matches('#sh input[type=text]')) return; setTimeout(() => { try { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (_) {} }, 300); });
-function toast(html) { const t = $('toast'); t.innerHTML = html; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2600); }
+function toast(html, block) { const t = $('toast'), k = $('tblk'); t.innerHTML = html; t.classList.add('on'); k.classList.toggle('on', !!block); clearTimeout(toastT); toastT = setTimeout(() => { t.classList.remove('on'); k.classList.remove('on'); }, 2600); }
 $('toast').onclick = () => $('toast').classList.remove('on');
 
 // ----- 날짜 눌렀을 때 -----
@@ -447,7 +451,7 @@ function dayView(s) {
 function setShift(s, k) {
   const was = D.ov[s]; if (!k || k === baseShift(s)) delete D.ov[s]; else D.ov[s] = k; save();
   if (DAJIK.includes(k) && was !== k) { const y = +s.slice(0, 4), m = +s.slice(5, 7) - 1, c = monthCount(y, m), t = djTotal(c);
-    toast(`<img src="img/cap-tired${tiredLv(t)}.webp" alt=""><b>${m + 1}월 대직 누적 ${t}회</b><span>${DAJIK.map(x => `${DJN[x]} ${c[x] || 0}회`).join(' · ')}</span>`); }
+    toast(`<img src="img/cap-tired${tiredLv(t)}.webp" alt=""><b>${m + 1}월 대직 누적 ${t}회</b><span>${DAJIK.map(x => `${DJN[x]} ${c[x] || 0}회`).join(' · ')}</span>`, 1); }
 }
 $('sh').addEventListener('click', e => {
   const b = e.target.closest('button,b'); if (!b) return; const s = DS.s;
@@ -464,8 +468,8 @@ $('sh').addEventListener('click', e => {
   else if (b.dataset.mm) { DS.mm = b.dataset.mm; DS.r = ''; dayView(s); }
   else if (b.dataset.pre !== undefined) { DS.pre = +b.dataset.pre; DS.tm = $('mtm') ? tmVal() : ''; const keep = $('mt') ? $('mt').value : ''; dayView(s); $('mt').value = keep; }
   else if (b.dataset.first !== undefined) { D.hist = [{ f: '2000-01-01', s: +b.dataset.first }]; save(); closeSh(); }
-  else if (b.id === 'tchg') { const f = $('tf').value, o = +$('tt').value; if (!f) return alert('언제부터인지 날짜를 골라 주세요'); D.hist = D.hist.filter(h => h.f !== f); D.hist.push({ f, s: o }); D.hist.sort((a, c) => a.f < c.f ? -1 : 1); save(); toast(`<b>✅ 팀 변경 저장</b><span>${md(f)}부터 ${teamName(o)} 순서로 나와요</span>`); ($('sh').querySelector('h2').textContent.includes('팀 변경') ? teamSheet : settings)(); render(); }
-  else if (b.dataset.hdel) { if (D.hist.length < 2) return; if (!confirm('이 팀 변경을 지울까요?')) return; D.hist.splice(+b.dataset.hdel, 1); save(); ($('sh').querySelector('h2').textContent.includes('팀 변경') ? teamSheet : settings)(); render(); }
+  else if (b.id === 'tchg') { const f = $('tf').value, o = +$('tt').value; if (!f) return alert('언제부터인지 날짜를 골라 주세요'); if (o === slotAt(f)) return alert('그 날짜엔 이미 ' + teamName(o, f) + '이에요. 다른 팀을 골라 주세요'); D.hist = D.hist.filter(h => h.f !== f); D.hist.push({ f, s: o }); histClean(); save(); toast(`<b>✅ 팀 변경 저장</b><span>${md(f)}부터 ${teamName(o)} 순서로 나와요</span>`); ($('sh').querySelector('h2').textContent.includes('팀 변경') ? teamSheet : settings)(); render(); }
+  else if (b.dataset.hdel) { if (D.hist.length < 2) return; if (!confirm('이 팀 변경을 지울까요?')) return; D.hist.splice(+b.dataset.hdel, 1); histClean(); save(); ($('sh').querySelector('h2').textContent.includes('팀 변경') ? teamSheet : settings)(); render(); }
   else if (b.id === 'psave') { D.pay = Math.max(0, Math.min(31, +$('pay').value || 0)); save(); settings(); render(); }
   else if (b.id === 'cres') { D.col = {}; save(); settings(); render(); }
   else if (b.id === 'ovclr') { if (confirm('바꾼 근무(대직·연가)를 모두 지우고 팀 순서대로 되돌릴까요? 메모는 남아요.')) { D.ov = {}; save(); closeSh(); } }
@@ -487,8 +491,11 @@ function firstRun() {
 }
 
 // ----- 설정 -----
+// 팀 변경: 그 날짜에 이미 속한 팀은 빼고 나머지 팀만
+function ttOpts(f) { const cur = slotAt(f); return TEAMS.filter(x => x.o !== cur).map(x => `<option value="${x.o}">${teamName(x.o, f)}</option>`).join(''); }
+document.addEventListener('change', e => { if (e.target.id === 'tf' && $('tt')) { const keep = $('tt').value; $('tt').innerHTML = ttOpts(e.target.value || todayS()); if ([...$('tt').options].some(o => o.value === keep)) $('tt').value = keep; } });
 function teamPart() { return `<h3>내 팀 · 팀 변경</h3>${D.hist.map((h, i) => `<div class="hist"><span>${i === 0 ? '처음부터' : md(h.f) + (h.f.slice(0, 4) !== todayS().slice(0, 4) ? ' (' + h.f.slice(0, 4) + ')' : '') + '부터'} → <b style="color:#2457c5">${teamName(h.s, h.f)}</b></span>${i > 0 ? `<button data-hdel="${i}">삭제</button>` : ''}</div>`).join('')}
-  <div class="rp" style="align-items:center"><input type="date" id="tf" value="${todayS()}" style="flex:1"><select id="tt" style="width:90px">${TEAMS.map(x => `<option value="${x.o}">${teamName(x.o)}</option>`).join('')}</select></div>
+  <div class="rp" style="align-items:center"><input type="date" id="tf" value="${todayS()}" style="flex:1"><select id="tt" style="width:90px">${ttOpts(todayS())}</select></div>
   <button class="btn pri" id="tchg">팀 변경 저장</button><div class="note">고른 날짜부터 새 팀 순서로 나오고, 그 전은 옛 팀 그대로예요. 대직·메모는 그대로 남아요.</div>`; }
 function teamSheet() { openSh(`<h2>👥 팀 변경</h2><div class="sub">다른 팀으로 옮기면 <b>옮기는 날짜</b>와 <b>새 팀</b>을 골라 저장하세요. 그 날부터 새 팀 순서로 바뀌고, 달력에 <b class="tcm">⇄</b> 표시가 생겨요.</div>${teamPart()}`); }
 const SLOTD = { 0: '11/29 주간', 4: '12/1 주간', 2: '12/3 주간' }; // 순서 자리 설명(2026년 기준일)
