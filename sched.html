@@ -14,6 +14,8 @@ header{background:linear-gradient(135deg,#2563c9,#4f8bff);color:#fff;padding:8px
 .hd1 .tt{flex:1;min-width:0}
 .hd1 .tt small{display:block;font-size:12px;opacity:.9;line-height:1}
 .hd1 .tt b{font-size:19px;font-weight:800;white-space:nowrap}
+@media (max-width:390px){.hd1{gap:5px}.hd1 .head{width:36px;height:40px}.hd1 .tt b{font-size:15px}.hd1 .tt small{font-size:10.5px}.hd1 button{padding:6px 8px;font-size:15px}.hd1 .teamb{padding:3px 7px}}
+.hd1 .toapp{background:rgba(255,255,255,.95);color:#2457c5;font-weight:900;font-size:14px;padding:8px 9px;flex:none}
 .hd1 .teamb{background:#fff;color:#2457c5;font-weight:800;font-size:14px;padding:4px 10px;box-shadow:0 0 0 2px #ffd43b;display:flex;flex-direction:column;align-items:center;line-height:1.15}.hd1 .teamb small{font-size:10.5px;color:#e8590c;font-weight:800}
 .hd1 button{background:rgba(255,255,255,.2);border:0;color:#fff;font-size:17px;border-radius:12px;padding:6px 10px}
 .hd2{display:flex;align-items:center;justify-content:space-between;margin-top:6px}
@@ -104,6 +106,7 @@ header{background:linear-gradient(135deg,#2563c9,#4f8bff);color:#fff;padding:8px
 .cur{display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap}.cur .bd{display:inline-block;padding:4px 12px;margin:0;font-size:17px}
 .cur .auto{margin-left:auto;background:#e9ecef;color:#495057;border:0;border-radius:20px;padding:6px 12px;font-weight:800;font-size:14px}
 .tabs{display:flex;gap:4px;background:#f1f3f5;border-radius:12px;padding:3px;margin-bottom:8px}.tabs button{flex:1;border:0;background:none;border-radius:9px;padding:6px 0;font-weight:800;font-size:14px;color:#6b7385}.tabs button.sel{background:#fff;color:#2563c9;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.gtg{display:flex;flex-direction:column;gap:6px}.gtr{display:flex;align-items:center;gap:6px}.gtl{width:70px;font-weight:800;font-size:14px}.gtr .bd{flex:1;margin:0;padding:7px 0;border-radius:20px;text-align:center;color:#fff;font-weight:800;font-size:14px;border:0}.gtr .bd.sel{outline:3px solid #111;outline-offset:1px}
 .sb .bd{display:inline-block;margin:3px;padding:7px 14px;border-radius:20px}
 .sea{font-size:14px;line-height:1.7;color:#343a40}.sea .h{color:#e03131}.sea .l{color:#1c7ed6}.sea small{color:#868e96}
 .foot{text-align:center;margin-top:4px}.foot button{background:#fff;border:0;border-radius:14px;padding:10px 40px;font-size:16px;font-weight:800;color:#495057;box-shadow:0 2px 6px rgba(0,0,0,.15)}
@@ -141,7 +144,7 @@ input[type=text],input[type=date],input[type=number],textarea,select{width:100%;
 #toast span{font-size:15px;color:#4a5263}
 </style></head><body class="sA">
 <header>
-  <div class="hd1"><img class="head" id="head" alt=""><div class="tt"><small>광고없는</small><b>착한 스케줄표</b></div><button id="teamb" class="teamb"><b>👥 <span id="teamn">팀</span></b><small>팀 변경 ▾</small></button><button id="today">오늘</button><button id="set">⚙</button></div>
+  <div class="hd1"><button id="toapp" class="toapp" style="display:none">‹ 앱</button><img class="head" id="head" alt=""><div class="tt"><small>광고없는</small><b>착한 스케줄표</b></div><button id="teamb" class="teamb"><b>👥 <span id="teamn">팀</span></b><small>팀 변경 ▾</small></button><button id="today">오늘</button><button id="set">⚙</button></div>
   <div class="hd2"><button id="prev">‹</button><h1 id="ttl"></h1><button id="next">›</button></div>
 </header>
 <div class="tired" id="tired"></div>
@@ -159,7 +162,11 @@ const PAT = ['주간', '종일', '휴무', '휴무', '야간', '휴무'], PAT0 =
 const TEAMS = [{ n: '1팀', o: 0 }, { n: '2팀', o: 4 }, { n: '3팀', o: 2 }]; // 순서 자리(o). 이름은 나중에 관리자 설정으로
 const COL0 = { 주간: '#2fa86a', 야간: '#3f4fc4', 종일: '#2f7fe0', 휴무: '#98a1b0', 주대: '#f2803a', 야대: '#e0457b', 종대: '#8a5cf0', 연가: '#12a88a', 교육: '#1098ad', 병가: '#c2255c', 특휴: '#74b816' };
 const DAJIK = ['주대', '야대', '종대'], DJN = { 주대: '주간', 야대: '야간', 종대: '종일' };
-const GT = ['연가', '교육', '병가', '특휴'], GTN = { 연가: '연가', 교육: '교육', 병가: '병가', 특휴: '특별휴가' }; // 근태
+// 근태: 연가·병가·특별휴가는 주간/야간/종일로 나눔(코드 예: 주연가·야병가·종특휴), 교육은 하나. 예전 코드(연가·병가·특휴)도 그대로 읽음
+const GTK0 = [['연가', '연가'], ['병가', '병가'], ['특휴', '특별휴가']], GTP = [['주', '주간'], ['야', '야간'], ['종', '종일']];
+const GTKIND = {}, GTN = { 연가: '연가', 교육: '교육', 병가: '병가', 특휴: '특별휴가' };
+GTK0.forEach(([k, nm]) => GTP.forEach(([p, pn]) => { GTKIND[p + k] = k; GTN[p + k] = pn + ' ' + nm; }));
+const GT = ['연가', '교육', '병가', '특휴', ...Object.keys(GTKIND)];
 const MCOL = ['#e03131', '#2563c9', '#2fb84a', '#f08c00', '#7048e8', '#4a4f5a'];
 const JEJU = [33.4996, 126.5312];
 const $ = id => document.getElementById(id), esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -176,7 +183,7 @@ const md = s => +s.slice(5, 7) + '/' + +s.slice(8);
 // ---------- 저장 ----------
 const D = (() => { let d = null; try { d = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (_) { /* 처음 */ } return d || { hist: [], ov: {}, memo: {}, col: {}, pay: 20 }; })();
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(D)); } catch (_) { alert('저장 공간이 부족해요'); } };
-const col = k => D.col[k] || COL0[k] || '#868e96';
+const col = k => D.col[k] || D.col[GTKIND[k]] || COL0[k] || COL0[GTKIND[k]] || '#868e96';
 
 // ---------- 근무 계산 ----------
 function slotAt(s) { let o = null; D.hist.forEach(h => { if (h.f <= s) o = h.s; }); return o; } // 그 날 내 팀(순서 자리)
@@ -385,7 +392,8 @@ function dayView(s) {
   </div></div>
   <div class="box"><div class="bh">근무 스케줄</div><div class="bb"><div class="cur">${sh ? `<span class="bd${bdc(sh)}" style="--k:${col(sh)};background-color:${col(sh)}">${GTN[sh] || sh}</span>` : '<span class="note">팀을 골라 주세요</span>'}<span class="note">${D.ov[s] ? `원래 ${base || '-'} → 바꿈` : base ? teamName(slotAt(s), s) + ' 순서' : ''}</span>${D.ov[s] ? `<button class="auto" data-sh="">↺ 변경 취소</button>` : ''}</div>
     <div class="tabs">${grp.map(([g]) => `<button data-tab="${g}" class="${g === tab ? 'sel' : ''}">${g}</button>`).join('')}</div>
-    <div class="sb">${grp.find(x => x[0] === tab)[1].map(k => `<button data-sh="${k}" class="bd${bdc(k)}${k === sh && D.ov[s] ? ' sel' : ''}" style="--k:${col(k)};background-color:${col(k)}">${GTN[k] || k}</button>`).join('')}</div>
+    ${tab === '근태' ? `<div class="gtg">${GTK0.map(([k, nm]) => `<div class="gtr"><span class="gtl" style="color:${col(k)}">${nm}</span>${GTP.map(([p, pn]) => `<button data-sh="${p + k}" class="bd lv${sh === p + k && D.ov[s] ? ' sel' : ''}" style="--k:${col(k)};background-color:${col(k)}">${pn}</button>`).join('')}</div>`).join('')}<div class="gtr"><span class="gtl" style="color:${col('교육')}">교육</span><button data-sh="교육" class="bd lv${sh === '교육' && D.ov[s] ? ' sel' : ''}" style="--k:${col('교육')};background-color:${col('교육')}">교육</button></div></div>` : ''}
+    <div class="sb"${tab === '근태' ? ' style="display:none"' : ''}>${grp.find(x => x[0] === tab)[1].map(k => `<button data-sh="${k}" class="bd${bdc(k)}${k === sh && D.ov[s] ? ' sel' : ''}" style="--k:${col(k)};background-color:${col(k)}">${GTN[k] || k}</button>`).join('')}</div>
   </div></div>
   <div class="box"><div class="bh">바다 · 해 · 날씨 <small>${portN(D.port || 'jeju')}</small></div><div class="bb sea">
     <div>${sea}</div><div>🌅 일출 ${sr} · 🌇 일몰 ${ss}</div>${WX10.days && WX10.days[s] ? (f => `<div>${WXI(f.c)} <b class="h">${f.hi}°</b>/<b class="l">${f.lo}°</b> · ☔${f.p}% · 💨${f.w}m/s${f.wv != null ? ' · 🌊' + f.wv + 'm' : ''}</div>`)(WX10.days[s]) : ''}${WRND[s] ? `<div>⚠️ 그날 <b style="color:${WRC[WRND[s].k]}">${WRND[s].k}</b> (${WRND[s].n}개 해역)</div>` : ''}
@@ -467,6 +475,7 @@ $('prev').onclick = () => go(-1); $('next').onclick = () => go(1);
 $('today').onclick = () => { const t = todayS(); VY = +t.slice(0, 4); VM = +t.slice(5, 7) - 1; render(); };
 // 주소에 ?d=2026-12-15 가 붙으면 그 날짜를 바로 엶 (VTS 앱 7일 띠에서 쓸 예정)
 const Q = new URLSearchParams(location.search).get('d');
+if (new URLSearchParams(location.search).get('from') === 'app') { $('toapp').style.display = ''; $('toapp').onclick = () => { location.href = 'app.html'; }; } // VTS 앱에서 들어왔으면 돌아가기 버튼
 $('today').onclick(); if (Q && /^\d{4}-\d{2}-\d{2}$/.test(Q)) { VY = +Q.slice(0, 4); VM = +Q.slice(5, 7) - 1; render(); }
 if (!D.hist.length) firstRun(); else if (Q && /^\d{4}-\d{2}-\d{2}$/.test(Q)) dayView(Q);
 ptLoadCache(D.port || 'jeju'); wxLoadCache(D.port || 'jeju'); loadSpring(); loadPort(); loadTeams(); if (LAYER === 'wx') loadWx(); if (LAYER === 'tide' || LAYER === 'wx') render();

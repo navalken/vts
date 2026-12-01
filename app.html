@@ -213,6 +213,20 @@ body.ismy main{padding:0 0 96px;max-width:560px}
 .nag .ni .nt{font-size:10.5px;font-weight:600;color:#9a8a8a;margin-left:6px;white-space:nowrap}
 .nag .ni span{white-space:pre-wrap;word-break:break-word;min-width:0}.dhead{display:flex;justify-content:space-between;align-items:center;margin:10px 0 4px}.dlist{display:flex;flex-direction:column;gap:6px;margin-bottom:10px;max-height:34vh;overflow:auto}.drow{border:1px solid var(--bd);border-radius:10px;padding:8px 10px;background:var(--bg)}.drow .dt{white-space:pre-wrap;word-break:break-word;font-size:15px;line-height:1.4}.drow .dm{display:flex;justify-content:space-between;align-items:center;margin-top:4px;font-size:12.5px;color:var(--mut)}.drow .dx{width:auto;margin:0;padding:3px 10px;font-size:13px;background:#fde8e8;color:#b42318;border:1px solid #f5bcbc;border-radius:8px}
 .mstate{margin:12px 9px 0;text-align:center;padding:18px 14px 16px}
+.schb{margin:10px 9px 0;background:linear-gradient(135deg,#2563c9,#4f8bff);border-radius:16px;padding:8px;color:#fff;box-shadow:0 3px 10px rgba(37,99,201,.3);cursor:pointer}
+.schb .tp{display:flex;align-items:center;gap:10px;padding:0 4px 8px}
+.schb .tp img{width:48px;height:48px;background:#fff;border-radius:50%;padding:2px;flex:none}
+.schb .tp b{display:block;font-size:16px;font-weight:900}.schb .tp small{font-size:13px;opacity:.95}
+.schb .tp .pl{display:inline-block;background:#fff;color:#2563c9;border-radius:7px;padding:0 5px;font-weight:900;margin:0 2px}
+.schb .tp i{margin-left:auto;font-style:normal;font-size:20px;font-weight:900;background:rgba(255,255,255,.22);border-radius:50%;width:32px;height:32px;display:flex;align-items:center;justify-content:center;flex:none}
+.schb .wk7{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;background:#fff;border-radius:12px;padding:4px;color:#1d2433}
+.schb .d7{text-align:center;border-radius:8px;padding:3px 0 4px;min-height:66px;min-width:0}
+.schb .d7.td{box-shadow:inset 0 0 0 2px #f59f00;background:#fffbea}
+.schb .d7 .dt{font-size:11.5px;font-weight:700;color:#4a5263}.schb .d7 .dt.sa{color:#2457c5}.schb .d7 .dt.su{color:#e03131}
+.schb .d7 .s7{display:block;margin:3px 3px;border-radius:7px;color:#fff;font-weight:800;font-size:12.5px;padding:2px 0;white-space:nowrap;overflow:hidden}
+.schb .d7 .s7.dj{background:#fff!important;color:var(--k);box-shadow:inset 0 0 0 1.6px var(--k)}
+.schb .d7 .s7.lv{background:#fff!important;color:var(--k);box-shadow:inset 0 0 0 1.6px var(--k);border:0;outline:1.6px dashed var(--k);outline-offset:-1.6px}
+.schb .d7 .m7{font-size:10px;color:#4a5263;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 2px}.schb .d7 .sp7{font-size:10px;font-weight:800;color:#0b7285}
 .mstate img{height:150px;width:auto;max-width:80%}
 .mstate h3{margin:8px 0 4px;font-size:19px}
 .mstate p{margin:0;color:#667085;font-size:14px;line-height:1.5}
@@ -1444,7 +1458,7 @@ function myNag(m) {
   else list.sort((a, b) => rank(a) - rank(b) || String((a.sectors || [])[0] || '').localeCompare(String((b.sectors || [])[0] || ''), 'ko', { numeric: true }) || String(a.at || '').localeCompare(String(b.at || '')));
   return `<div class="card nag"><div class="nh"><img src="img/ic-mega.png" alt=""><span>섹터별 리마인더</span><span class="nsort"><button data-nsort="sec" class="${byTime ? '' : 'on'}">섹터순</button><button data-nsort="time" class="${byTime ? 'on' : ''}">시간순</button></span></div>${list.slice(0, 10).map(x => `<div class="ni">${x.sectors && x.sectors.length ? `<b class="s${x.mine ? '' : ' o'}">${esc(x.sectors.join('·'))}</b>` : '<b>전체</b>'}<span>${esc(x.text)}${dirWho(x) ? `<small class="nt">${esc(dirWho(x))}</small>` : ''}</span></div>`).join('')}</div>`;
 }
-function mySig(now) { const m = myModel(now); if (!m) return 'x'; return [m.st, m.duty ? m.duty.from : '', m.cur ? m.cur.from : '', m.cells ? m.cells.filter(c => now >= c.to).length : '', myIsNight(now) ? 'n' : 'd', MY.err, mySpringCur(now) ? 's' : '', myMoonless(now) ? 'm' : '', myBerth(now) ? 'b' + MY.d.berth.seq : '', (MY.d && MY.d.wrn ? MY.d.wrn.seq + ':' + Math.floor(now / 60e3) : ''), MY.wrnOpen ? 'o' : ''].join('|'); }
+function mySig(now) { const m = myModel(now); if (!m) return 'x'; return [new Date(now + 9 * 3600e3).toISOString().slice(0, 10), m.st, m.duty ? m.duty.from : '', m.cur ? m.cur.from : '', m.cells ? m.cells.filter(c => now >= c.to).length : '', myIsNight(now) ? 'n' : 'd', MY.err, mySpringCur(now) ? 's' : '', myMoonless(now) ? 'm' : '', myBerth(now) ? 'b' + MY.d.berth.seq : '', (MY.d && MY.d.wrn ? MY.d.wrn.seq + ':' + Math.floor(now / 60e3) : ''), MY.wrnOpen ? 'o' : ''].join('|'); }
 // 내 근무: 대조기 구간이면 위쪽에 알림 띠(누르면 해상기상 ⑤조석). 자료는 6시간마다 새로 받고 기기에 기억
 // 제주항 선석배정표: 새 글이 올라오면 24시간 동안(또는 눌러 볼 때까지) 내 근무 위에 띠. 서버가 10분마다 도청 자료실을 확인
 // ---------- ①특보: 제주 해역 풍랑·태풍 (기상청 통보문, 서버가 1분마다 확인) ----------
@@ -1701,6 +1715,30 @@ async function loadMySpring() {
   if (MY.spAt && Date.now() - MY.spAt < 6 * 3600e3) { if (mySpringCur(Date.now())) loadMyCrnt(); return; }
   try { const r = await libCall('/tide/spring'); if (r.spring) { MY.spring = r.spring; MY.spAt = Date.now(); try { localStorage.setItem('vts_spring', JSON.stringify({ sp: r.spring, at: MY.spAt })); } catch (_) { /* 저장 실패 무시 */ } renderMy(); if (mySpringCur(Date.now())) loadMyCrnt(); } } catch (_) { /* 대조기 없이도 표시 */ }
 }
+// ===== 광고없는 착한 스케줄표 배너 (sched.html과 같은 저장값 vts_sched를 읽기만 함, 메모는 이 폰에만) =====
+const SCH = { PAT: ['주간', '종일', '휴무', '휴무', '야간', '휴무'], P0: '2026-11-29', DJ: ['주대', '야대', '종대'], DJN: { 주대: '주간', 야대: '야간', 종대: '종일' }, TO: { 1: 0, 2: 4, 3: 2 },
+  COL: { 주간: '#2fa86a', 야간: '#3f4fc4', 종일: '#2f7fe0', 휴무: '#98a1b0', 주대: '#f2803a', 야대: '#e0457b', 종대: '#8a5cf0', 연가: '#12a88a', 교육: '#1098ad', 병가: '#c2255c', 특휴: '#74b816' }, GTK: ['연가', '병가', '특휴'] };
+const schDn = s => Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10)) / 864e5, schDs = n => new Date(n * 864e5).toISOString().slice(0, 10);
+function schData() { try { return JSON.parse(localStorage.getItem('vts_sched') || 'null'); } catch (_) { return null; } }
+function schSlot(D, s) { let o = null; ((D && D.hist) || []).forEach(h => { if (h.f <= s) o = h.s; }); if (o != null) return o;
+  const t = String((S.me && S.me.team) || ls.get('vts_app_team') || '').replace(/[^0-9]/g, ''); let tn = []; try { tn = JSON.parse(localStorage.getItem('vts_sched_tn') || '[]'); } catch (_) { /* 기본 */ }
+  let o2 = null; tn.forEach(x => { if (x.f <= s) Object.entries(x.n || {}).forEach(([k, v]) => { if (String(v).replace(/[^0-9]/g, '') === t) o2 = +k; }); }); return o2 != null ? o2 : SCH.TO[t] != null ? SCH.TO[t] : null; }
+function schShift(D, s) { if (D && D.ov && D.ov[s]) return D.ov[s]; const o = schSlot(D, s); return o == null ? '' : SCH.PAT[(((schDn(s) - schDn(SCH.P0) + o) % 6) + 6) % 6]; }
+function schCol(D, k) { const kind = SCH.GTK.find(x => k.length === 3 && k.slice(1) === x) || ''; return (D && D.col && (D.col[k] || D.col[kind])) || SCH.COL[k] || SCH.COL[kind] || '#868e96'; }
+function schMemo(D, s) { if (!D || !D.memo) return ''; const t = schDn(s), wd = new Date(t * 864e5).getUTCDay(); let out = '';
+  Object.entries(D.memo).forEach(([k, arr]) => arr.forEach(x => { if (out) return; if (k === s || (x.r && t > schDn(k) && ((x.r === 'w' && new Date(schDn(k) * 864e5).getUTCDay() === wd) || (x.r === 'm' && k.slice(8) === s.slice(8)) || (x.r === 'y' && k.slice(5) === s.slice(5))))) out = x.t; })); return out; }
+function openSched(d) { location.href = 'sched.html?from=app' + (d ? '&d=' + d : ''); }
+function mySched(now) {
+  if (!S.token) return ''; const D = schData(), today = new Date(now + 9 * 3600e3).toISOString().slice(0, 10), y = +today.slice(0, 4), mo = +today.slice(5, 7);
+  if (schSlot(D, today) == null) return `<div class="schb" onclick="openSched()"><div class="tp" style="padding-bottom:0"><img src="img/cap-tired1.webp" alt=""><div><b>📅 광고없는 착한 스케줄표</b><small>눌러서 내 팀을 고르면 근무가 채워져요</small></div><i>›</i></div></div>`;
+  const last = new Date(Date.UTC(y, mo, 0)).getUTCDate(), c = {}; for (let d = 1; d <= last; d++) { const k = schShift(D, today.slice(0, 8) + String(d).padStart(2, '0')); c[k] = (c[k] || 0) + 1; }
+  const tot = SCH.DJ.reduce((a, k) => a + (c[k] || 0), 0), lv = tot === 0 ? 1 : tot <= 2 ? 2 : tot <= 4 ? 3 : tot <= 6 ? 4 : 5;
+  const dj = SCH.DJ.filter(k => c[k]).map(k => `${SCH.DJN[k]} <span class="pl">${c[k]}회</span>`).join(' ') || '없음';
+  let spr = MY.spring; if (!spr) { try { const c = JSON.parse(localStorage.getItem('vts_spring') || 'null'); spr = c && c.sp; } catch (_) { /* 없음 */ } } const sp = new Set((spr && spr.big) || []), n0 = schDn(today);
+  const days = Array.from({ length: 7 }, (_, i) => { const s = schDs(n0 + i), w = new Date((n0 + i) * 864e5).getUTCDay(), k = schShift(D, s), col = schCol(D, k), isDj = SCH.DJ.includes(k), isLv = !isDj && D && D.ov && D.ov[s] && !['주간', '야간', '종일', '휴무'].includes(k), memo = schMemo(D, s);
+    return `<div class="d7${i === 0 ? ' td' : ''}" onclick="event.stopPropagation();openSched('${s}')"><div class="dt${w === 0 ? ' su' : w === 6 ? ' sa' : ''}">${+s.slice(8)}(${'일월화수목금토'[w]})</div>${k ? `<span class="s7${isDj ? ' dj' : isLv ? ' lv' : ''}" style="--k:${col};background:${col}">${esc(k)}</span>` : ''}${memo ? `<div class="m7">${esc(memo)}</div>` : sp.has(s) ? '<div class="sp7">🌊대조기</div>' : ''}</div>`; }).join('');
+  return `<div class="schb" onclick="openSched()"><div class="tp"><img src="img/cap-tired${lv}.webp" alt=""><div><b>📅 광고없는 착한 스케줄표</b><small>${mo}월 대직 · ${dj}</small></div><i>›</i></div><div class="wk7">${days}</div></div>`;
+}
 function renderMy() {
   const el = $('myBody'); if (!el) return;
   const now = myNowMs();
@@ -1713,7 +1751,7 @@ function renderMy() {
   else if (m.st === 'none') body = myStateCard('cap-nap', '오늘은 근무가 없어요', '근무표가 올라오면 여기에 보여요.<br><small>(근무표 예약 후 이름이 시간표에 있어야 해요)</small>');
   else body = `<div class="mg">${myTimeline(m, now)}${myCount(m, now)}<div class="st">${myHero(m, now)}${myMinis(m, now)}</div></div>`;
   const nag = m && (m.st === 'on' || m.st === 'pre' || m.st === 'later' || m.st === 'none') ? myNag(m) : '';
-  el.innerHTML = `<div class="my">${myHead(now)}${myWrn(now)}${myBerth(now)}${mySpring(now)}${myMoonBand(now)}${body}${nag}${myBtns()}</div>`;
+  el.innerHTML = `<div class="my">${myHead(now)}${myWrn(now)}${myBerth(now)}${mySpring(now)}${myMoonBand(now)}${body}${mySched(now)}${nag}${myBtns()}</div>`;
 
   myEmgBind();
   MY.sig = mySig(now);
