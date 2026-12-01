@@ -107,7 +107,7 @@ header{background:linear-gradient(135deg,#2563c9,#4f8bff);color:#fff;padding:8px
 .bh small{font-weight:600;color:#868e96;font-size:12px}
 .bb{padding:10px 12px}
 .mtab{display:flex;gap:4px;background:#f1f3f5;border-radius:12px;padding:3px;margin-bottom:8px}.mtab button{flex:1;border:0;background:none;border-radius:9px;padding:6px 0;font-weight:800;font-size:14px;color:#6b7385}.mtab button.sel{background:#fff;color:#2563c9;box-shadow:0 1px 3px rgba(0,0,0,.12)}
-.mtime{display:flex;align-items:center;gap:8px;margin-top:8px}.mtime>span{min-width:58px;font-size:14px;font-weight:800;color:#495057}.mtime #mtm{width:110px;font-size:20px;font-weight:800;letter-spacing:1px;text-align:center;padding:6px 8px}.mtime .clk{width:auto;padding:6px 10px;font-size:20px;background:#fff;border:1px solid #dee2e6;border-radius:10px}.mtime #mtp{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}.mtime #mtm.bad{border-color:#e03131;color:#e03131}.mtnote{font-size:12px;color:#868e96;margin:4px 0 0 66px}.mal{display:flex;align-items:center;gap:4px;font-size:14px;font-weight:800;color:#e8590c}.mal input{width:18px;height:18px}.mal.off{color:#adb5bd}
+.mtime{display:flex;align-items:center;gap:8px;margin-top:8px}.mtime>span{min-width:58px;font-size:14px;font-weight:800;color:#495057}.apb{display:flex;border:1px solid #ced4da;border-radius:10px;overflow:hidden;flex:none}.apb button{width:auto;border:0;border-radius:0;background:#fff;color:#868e96;font-size:14px;font-weight:800;padding:8px 9px}.apb button.sel{background:#2563c9;color:#fff}.mtime #mtm{width:84px;min-width:0;font-size:20px;font-weight:800;letter-spacing:1px;text-align:center;padding:6px 8px}.mtime .clk{width:auto;padding:6px 10px;font-size:20px;background:#fff;border:1px solid #dee2e6;border-radius:10px}.mtime #mtp{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}.mtime #mtm.bad{border-color:#e03131;color:#e03131}.mtnote{font-size:12px;color:#868e96;margin:4px 0 0 66px}.mtime .clk{flex:none}.mal{display:flex;align-items:center;gap:4px;font-size:14px;font-weight:800;color:#e8590c}.mal input{width:18px;height:18px}.mal.off{color:#adb5bd}
 .madd{display:flex;gap:6px}.madd input{flex:1;border:0;border-bottom:2px solid #adb5bd;border-radius:0;padding:6px 2px}
 .madd button{background:#e03131;color:#fff;border:0;border-radius:12px;padding:0 16px;font-weight:800;font-size:15px}
 .mopt{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-top:4px}.mopt .cols{margin:6px 0}.mopt .cols b{width:24px;height:24px}.mopt .rp button{padding:4px 9px;font-size:13px}
@@ -391,10 +391,18 @@ let toastT = 0;
 function ptm(v) { const d = String(v || '').replace(/\D/g, ''); if (!d) return ''; let h, m;
   if (d.length <= 2) { h = +d; m = 0; } else if (d.length === 3) { h = +d[0]; m = +d.slice(1); } else { h = +d.slice(0, 2); m = +d.slice(2, 4); }
   if (h === 24 && m === 0) h = 0; if (h > 23 || m > 59) return ''; return String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0'); }
-document.addEventListener('input', e => { if (e.target.id === 'mtm') { const el = e.target, d = el.value.replace(/\D/g, '').slice(0, 4); const v = d.length > 2 ? d.slice(0, 2) + ':' + d.slice(2) : d; if (v !== el.value) el.value = v; el.classList.toggle('bad', d.length === 4 && !ptm(d)); }
-  else if (e.target.id === 'mtp' && e.target.value) $('mtm').value = e.target.value; });
-document.addEventListener('focusout', e => { if (e.target.id === 'mtm' && e.target.value) { const t = ptm(e.target.value); if (t) e.target.value = t; e.target.classList.toggle('bad', !t); } });
-document.addEventListener('click', e => { if (e.target.id === 'mtclk') { const p = $('mtp'); p.value = ptm($('mtm').value) || ''; try { p.showPicker(); } catch (_) { p.focus(); p.click(); } } });
+// 알림 시간: 오전/오후 + 12시간제 숫자 입력 (13 이상 치면 자동 오후)
+const AP = () => document.querySelector('.apb button.sel')?.dataset.ap || 'am';
+function setAP(a) { document.querySelectorAll('.apb button').forEach(x => x.classList.toggle('sel', x.dataset.ap === a)); }
+function hm(v) { const d = String(v || '').replace(/\D/g, ''); if (!d) return null; let h, m; if (d.length <= 2) { h = +d; m = 0; } else if (d.length === 3) { h = +d[0]; m = +d.slice(1); } else { h = +d.slice(0, 2); m = +d.slice(2, 4); } return h > 24 || m > 59 ? null : [h, m]; }
+function tmVal() { const el = $('mtm'); if (!el) return ''; const x = hm(el.value); if (!x) return ''; let [h, m] = x; if (h === 0 || h > 12) return ptm(String(h % 24).padStart(2, '0') + String(m).padStart(2, '0')); if (AP() === 'pm') { if (h < 12) h += 12; } else if (h === 12) h = 0; return String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0'); }
+function tmShow(t) { if (!t) return ['', new Date().getHours() < 12 ? 'am' : 'pm']; let [h, m] = t.split(':').map(Number); const a = h < 12 ? 'am' : 'pm'; h = h % 12 || 12; return [h + ':' + String(m).padStart(2, '0'), a]; }
+function tmNorm(el) { const x = hm(el.value); if (!x) { el.classList.toggle('bad', !!el.value); return; } const t = tmVal(); el.classList.remove('bad'); if (!t) return; const [v, a] = tmShow(t); el.value = v; setAP(a); }
+document.addEventListener('input', e => { if (e.target.id === 'mtm') { const el = e.target, d = el.value.replace(/\D/g, '').slice(0, 4); const v = d.length === 3 ? d[0] + ':' + d.slice(1) : d.length === 4 ? d.slice(0, 2) + ':' + d.slice(2) : d; if (v !== el.value) el.value = v; const x = hm(d); el.classList.toggle('bad', d.length >= 3 && !x); if (x && (x[0] > 12 || x[0] === 0) && d.length >= 3) setAP(x[0] >= 12 && x[0] < 24 ? 'pm' : 'am'); }
+  else if (e.target.id === 'mtp' && e.target.value) { const [v, a] = tmShow(e.target.value); $('mtm').value = v; setAP(a); } });
+document.addEventListener('focusout', e => { if (e.target.id === 'mtm' && e.target.value) tmNorm(e.target); });
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.apb button'); if (b) { setAP(b.dataset.ap); const el = $('mtm'); if (el && el.value) tmNorm(el); return; }
+  if (e.target.id === 'mtclk') { const p = $('mtp'); p.value = tmVal() || ''; try { p.showPicker(); } catch (_) { p.focus(); p.click(); } } });
 document.addEventListener('focusin', e => { const el = e.target; if (!el.matches || !el.matches('#sh input[type=text]')) return; setTimeout(() => { try { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (_) {} }, 300); });
 function toast(html) { const t = $('toast'); t.innerHTML = html; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2600); }
 $('toast').onclick = () => $('toast').classList.remove('on');
@@ -416,8 +424,8 @@ function dayView(s) {
     ${DS.mm !== 'a' ? `<div class="madd"><input type="text" id="mt" autocomplete="off" autocorrect="off" enterkeyhint="done" placeholder="메모 쓰고 저장 (예: 카드값)" maxlength="40"><button id="madd">저장</button></div>
     <div class="mopt"><div class="cols">${MCOL.map(c => `<b data-c="${c}" class="${c === DS.c ? 'sel' : ''}" style="background:${c}"></b>`).join('')}</div><div class="rp">${[['', '한 번'], ['w', '매주'], ['m', '매월'], ['y', '매년']].map(([k, t]) => `<button data-r="${k}" class="${DS.r === k ? 'sel' : ''}">${t}</button>`).join('')}</div></div>`
     : TOKEN() ? `<div class="madd"><input type="text" id="mt" autocomplete="off" autocorrect="off" enterkeyhint="done" placeholder="알림 내용 (예: 미용실)" maxlength="40"></div>
-    <div class="mtime"><span>⏰ 시간</span><input type="text" id="mtm" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="예: 0930, 2130" value="${DS.tm || ''}"><button type="button" class="clk" id="mtclk">🕘</button><input type="time" id="mtp" tabindex="-1" aria-hidden="true"></div>
-    <div class="mtnote">숫자만 쓰면 돼요 · 24시간 (오후 9시 반 = 2130)</div>
+    <div class="mtime"><span>⏰ 시간</span><div class="apb">${(([v, a]) => `<button type="button" data-ap="am" class="${a === 'am' ? 'sel' : ''}">오전</button><button type="button" data-ap="pm" class="${a === 'pm' ? 'sel' : ''}">오후</button></div><input type="text" id="mtm" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="9:30" value="${v}">`)(tmShow(DS.tm))}<button type="button" class="clk" id="mtclk">🕘</button><input type="time" id="mtp" tabindex="-1" aria-hidden="true"></div>
+    <div class="mtnote">숫자만 쓰면 돼요 (930 → 9:30) · 1430처럼 쓰면 자동 오후</div>
     <div class="mtime"><span>🔔 알림</span><div class="rp" style="margin:0">${[[0, '정각'], [5, '5분 전'], [10, '10분 전'], [15, '15분 전']].map(([k, t]) => `<button data-pre="${k}" class="${(DS.pre || 0) === k ? 'sel' : ''}">${t}</button>`).join('')}</div></div>
     <div class="mtime"><span>🔁 반복</span><div class="rp" style="margin:0">${[['', '한 번'], ['w', '매주'], ['m', '매월'], ['y', '매년']].map(([k, t]) => `<button data-r="${k}" class="${DS.r === k ? 'sel' : ''}">${t}</button>`).join('')}</div></div>
     <button class="btn pri" id="madd" style="background:#e8590c;border-color:#e8590c">🔔 알림 예약</button>
@@ -450,11 +458,11 @@ $('sh').addEventListener('click', e => {
   else if (b.dataset.r !== undefined) { DS.r = b.dataset.r; document.querySelectorAll('.rp button[data-r]').forEach(x => x.classList.toggle('sel', x === b)); }
   else if (b.id === 'madd') { const t = $('mt').value.trim(); if (!t) return $('mt').focus();
     if (DS.mm !== 'a') { (D.memo[s] = D.memo[s] || []).push({ t, c: DS.c, ...(DS.r ? { r: DS.r } : {}) }); save(); dayView(s); render(); return; }
-    const tm = ptm($('mtm').value), pre = DS.pre || 0; if (!tm) { alert('시간을 숫자로 넣어 주세요\n예) 0930 → 오전 9:30, 2130 → 오후 9:30'); return $('mtm').focus(); }
+    const tm = tmVal(), pre = DS.pre || 0; if (!tm) { alert('시간을 숫자로 넣어 주세요\n예) 오전 + 930 → 오전 9:30'); return $('mtm').focus(); }
     (D.memo[s] = D.memo[s] || []).push({ t, c: '#e8590c', ...(DS.r ? { r: DS.r } : {}), tm, al: 1, ...(pre ? { pre } : {}) }); DS.tm = ''; save(); dayView(s); render(); remSync();
     toast(`<b>🔔 알림 예약</b><span>${md(s)} ${tm}${pre ? ' (' + pre + '분 전)' : ''} · ${esc(t)}</span>`); }
   else if (b.dataset.mm) { DS.mm = b.dataset.mm; DS.r = ''; dayView(s); }
-  else if (b.dataset.pre !== undefined) { DS.pre = +b.dataset.pre; DS.tm = $('mtm') ? (ptm($('mtm').value) || $('mtm').value) : ''; const keep = $('mt') ? $('mt').value : ''; dayView(s); $('mt').value = keep; }
+  else if (b.dataset.pre !== undefined) { DS.pre = +b.dataset.pre; DS.tm = $('mtm') ? tmVal() : ''; const keep = $('mt') ? $('mt').value : ''; dayView(s); $('mt').value = keep; }
   else if (b.dataset.first !== undefined) { D.hist = [{ f: '2000-01-01', s: +b.dataset.first }]; save(); closeSh(); }
   else if (b.id === 'tchg') { const f = $('tf').value, o = +$('tt').value; if (!f) return alert('언제부터인지 날짜를 골라 주세요'); D.hist = D.hist.filter(h => h.f !== f); D.hist.push({ f, s: o }); D.hist.sort((a, c) => a.f < c.f ? -1 : 1); save(); toast(`<b>✅ 팀 변경 저장</b><span>${md(f)}부터 ${teamName(o)} 순서로 나와요</span>`); ($('sh').querySelector('h2').textContent.includes('팀 변경') ? teamSheet : settings)(); render(); }
   else if (b.dataset.hdel) { if (D.hist.length < 2) return; if (!confirm('이 팀 변경을 지울까요?')) return; D.hist.splice(+b.dataset.hdel, 1); save(); ($('sh').querySelector('h2').textContent.includes('팀 변경') ? teamSheet : settings)(); render(); }
