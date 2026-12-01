@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2563c9"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="착한 스케줄표">
+<title>광고없는 착한 스케줄표</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:-apple-system,"Noto Sans KR",sans-serif;background:#f1f4fa;color:#1d2433;overscroll-behavior:none;font-size:15px}
+button,input,textarea,select{font-family:inherit}
+header{background:linear-gradient(135deg,#2563c9,#4f8bff);color:#fff;padding:8px 10px 10px;position:sticky;top:0;z-index:5;box-shadow:0 2px 8px rgba(37,99,201,.25)}
+.hd1{display:flex;align-items:center;gap:8px}
+.hd1 .head{width:50px;height:54px;object-fit:contain;flex:none}
+.hd1 .tt{flex:1;min-width:0}
+.hd1 .tt small{display:block;font-size:12px;opacity:.9;line-height:1}
+.hd1 .tt b{font-size:19px;font-weight:800;white-space:nowrap}
+.hd1 button{background:rgba(255,255,255,.2);border:0;color:#fff;font-size:17px;border-radius:12px;padding:6px 10px}
+.hd2{display:flex;align-items:center;justify-content:space-between;margin-top:6px}
+.hd2 h1{margin:0;font-size:24px;font-weight:800;letter-spacing:1px}
+.hd2 button{background:rgba(255,255,255,.2);border:0;color:#fff;font-size:22px;border-radius:12px;width:44px;height:36px}
+.tired{display:flex;align-items:center;gap:10px;background:#fff;margin:8px 8px 6px;border-radius:16px;padding:6px 10px 6px 6px;box-shadow:0 1px 4px rgba(0,0,0,.07)}
+.tired img{width:54px;height:54px;flex:none}
+.tired b{display:block;font-size:17px;font-weight:800;color:#2457c5}
+.tired span{font-size:14px;color:#4a5263}
+.tired .pl{display:inline-block;color:#fff;border-radius:8px;padding:0 6px;margin:0 2px}
+.lay{display:flex;gap:6px;margin:0 8px 6px;background:#fff;border-radius:14px;padding:5px;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.lay button{flex:1;border:0;background:none;border-radius:10px;padding:7px 0;font-size:14px;font-weight:800;color:#6b7385}
+.lay button.on{background:#2563c9;color:#fff}
+.lay button.soon{opacity:.55}
+.mt{font-size:13px;font-weight:800;text-align:center;margin-top:3px;color:#495057}
+.mt.st{color:#e8590c}.mt.jg{color:#1c7ed6}
+.spt{margin:1px auto 0;width:max-content;background:#15aabf;color:#fff;font-size:9px;font-weight:800;border-radius:6px;padding:0 4px;line-height:13px}
+.hl{font-size:10px;font-weight:700;line-height:1.3;text-align:center;font-variant-numeric:tabular-nums;margin-top:1px}
+.hl .h{color:#e03131}.hl .l{color:#1c7ed6}
+.mi{font-size:9.5px;color:#6b7385;text-align:center;line-height:1.35;font-variant-numeric:tabular-nums}
+.tm{font-size:10.5px;line-height:1.45;padding:0 3px;white-space:nowrap;overflow:hidden;color:#495057;text-align:center;margin-top:1px}
+.tm b{color:var(--t);font-weight:800}.tm u{text-decoration:none;background:#2563c9;color:#fff;border-radius:3px;padding:0 2px;font-weight:800}
+.ptbar{background:#e7f5ff!important;color:#1c4a7a!important;display:flex;align-items:center;gap:6px;flex-wrap:wrap}.ptbar select{width:auto;font-size:14px;font-weight:800;padding:3px 6px;border-radius:8px}
+.soonmsg{margin:0 8px 6px;background:#fff8e1;border-radius:12px;padding:8px 12px;font-size:13px;color:#8a6d00}
+.wk{display:grid;grid-template-columns:repeat(7,1fr);background:#fff;margin:0 8px;border-radius:12px 12px 0 0;border-bottom:1px solid #dfe4ee}
+.wk div{text-align:center;padding:5px 0;font-size:14px;font-weight:700}
+.wk div:first-child{color:#e03131}.wk div:last-child{color:#2457c5}
+#grid{display:grid;grid-template-columns:repeat(7,1fr);background:#eceff5;gap:1px;margin:0 8px;border-radius:0 0 12px 12px;overflow:hidden;touch-action:pan-y}
+.c{background:#fff;min-height:88px;position:relative;padding:2px 1px 3px;overflow:hidden;display:flex;flex-direction:column}
+.c.o{opacity:.35}
+.c.t{box-shadow:inset 0 0 0 2.5px #f59f00;background:#fffbea}
+.c.sp{background:linear-gradient(#fff,#fff) padding-box,#fff}
+.c.sp::after{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;background:#15aabf}
+.c.sp .top{padding-left:5px}.c.sp .m{margin-left:5px}
+.c.mls::before{content:'';position:absolute;left:4px;right:4px;top:0;height:2px;border-radius:2px;background:#5c63a8}
+.top{display:flex;align-items:center;gap:1px;line-height:1.1;min-height:19px;padding-left:2px}
+.n{font-size:13px;font-weight:700;padding-right:3px;flex:none}
+.n.su{color:#e03131}.n.sa{color:#2457c5}
+.hn{font-size:10.5px;color:#e03131;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right;padding-right:3px;letter-spacing:-.5px;height:15px;line-height:15px}
+.hn.g{color:#7a8294}
+.ic{font-size:9.5px;float:left;padding-left:3px}
+.bd{display:block;margin:1px 3px 2px;border-radius:8px;color:#fff;text-align:center;font-size:14px;font-weight:800;padding:2px 0;position:relative;border:2px solid transparent}
+.dj{}.lv{}
+/* ===== 칸 칠하기: 근무색으로 칸을 연하게, 근무 이름은 왼쪽 위 작게 ===== */
+#grid .c.k-on,#grid .c.k-dj{background:color-mix(in srgb,var(--k) 13%,#fff)}
+#grid .bd{white-space:nowrap;flex:none;display:inline-block;background:none!important;color:var(--k);font-size:12.5px;font-weight:800;padding:0 1px;margin:0;border:0;border-radius:6px;line-height:16px}
+#grid .k-off .bd{color:#9aa1ae;font-weight:700}
+#grid .bd.dj{background:#fff!important;border:1.6px solid var(--k);padding:0 3px;box-shadow:0 1px 0 color-mix(in srgb,var(--k) 40%,#fff)}
+#grid .bd.lv{background:#fff!important;border:1.6px dashed var(--k);padding:0 3px}
+.sb .bd.dj::after,.crow .bd.dj::after{content:'대직';position:absolute;right:-4px;top:-7px;background:#1d2433;color:#fff;font-size:8.5px;font-weight:800;border-radius:6px;padding:0 3px;line-height:13px;border:1.2px solid #fff}
+.bd.ch:not(.dj)::after{content:'';position:absolute;right:-4px;top:-3px;width:7px;height:7px;border-radius:50%;background:#ff8a00;border:1.5px solid #fff}
+.m{font-size:11px;line-height:1.3;white-space:nowrap;overflow:hidden;padding:0 2px;border-left:3px solid var(--c);background:color-mix(in srgb,var(--c) 10%,#fff);margin:1px 1px 0}
+.more{font-size:11px;color:#6b7385;text-align:center}
+.sum{background:#fff;margin:8px;border-radius:14px;padding:10px 12px;font-size:14px;line-height:1.7;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.sum .chip{display:inline-block;color:#fff;background:var(--k);border:1.6px solid var(--k);border-radius:8px;padding:0 7px;margin:2px;font-weight:800}
+.sum .chip.djo{background:#fff;color:var(--k)}.sum .chip.gto{background:#fff;color:var(--k);border-style:dashed}
+.lg{display:flex;flex-wrap:wrap;gap:4px 10px;padding:2px 14px 20px;font-size:12.5px;color:#4a5263}
+.lg i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:3px}
+#ov{position:fixed;inset:0;background:rgba(10,20,40,.45);display:none;z-index:20}
+#sh{position:fixed;left:0;right:0;bottom:0;background:#fff;border-radius:20px 20px 0 0;max-height:90vh;overflow:auto;padding:14px 14px calc(20px + env(safe-area-inset-bottom));z-index:21;transform:translateY(105%);transition:transform .22s}
+#sh.on{transform:none}#ov.on{display:block}
+#sh h2{margin:0;font-size:21px;font-weight:800}
+#sh h3{font-size:15px;font-weight:800;margin:14px 0 6px;color:#2457c5}
+.sub{font-size:14px;color:#4a5263;line-height:1.55;margin-top:2px}
+.sub .r{color:#e03131}
+.sb{display:flex;flex-wrap:wrap;gap:6px}
+.sb button{border:2.5px solid transparent;color:#fff;font-size:15px;font-weight:800;border-radius:11px;padding:6px 13px}
+.sb button.sel{outline:3px solid #111;outline-offset:1px}
+.sb button.auto{background:#fff;color:#2563c9;border:2px dashed #2563c9;font-weight:400}
+.ml{display:flex;align-items:center;gap:6px;padding:7px 8px;border-left:5px solid var(--c);background:#f6f8fb;border-radius:8px;margin-bottom:5px;font-size:15px}
+.ml span{flex:1;word-break:break-all}.ml small{color:#6b7385;font-size:14px}
+.ml button{border:0;background:#ffe3e3;color:#c92a2a;border-radius:8px;padding:3px 9px;font-size:15px}
+input[type=text],input[type=date],input[type=number],textarea,select{width:100%;font-size:16px;padding:8px 10px;border:1.5px solid #cfd6e3;border-radius:11px;background:#fff}
+.cols{display:flex;gap:8px;margin:8px 0;flex-wrap:wrap}
+.cols b{width:30px;height:30px;border-radius:50%;display:inline-block;border:3px solid #fff;box-shadow:0 0 0 1.5px #cfd6e3}
+.cols b.sel{box-shadow:0 0 0 3px #111}
+.rp{display:flex;gap:6px;margin:6px 0;flex-wrap:wrap}
+.rp button,.btn{border:1.5px solid #cfd6e3;background:#fff;border-radius:10px;padding:6px 12px;font-size:14px;font-weight:700}
+.rp button.sel{background:#2563c9;color:#fff;border-color:#2563c9}
+.btn.pri{background:#2563c9;color:#fff;border-color:#2563c9;width:100%;padding:10px;font-size:16px;margin-top:6px}
+.note{font-size:13px;color:#6b7385;line-height:1.5}
+.crow{display:flex;align-items:center;gap:8px;margin:4px 0}
+.crow span{color:#fff;border-radius:8px;padding:2px 10px;font-weight:800;min-width:58px;text-align:center;margin:0}
+.crow input{width:52px;height:34px;padding:0;border:0;background:none}
+.hist{font-size:14px;background:#f6f8fb;border-radius:10px;padding:6px 10px;margin:4px 0;display:flex;justify-content:space-between;align-items:center}
+.hist button{border:0;background:#ffe3e3;color:#c92a2a;border-radius:8px;padding:2px 8px;font-size:14px}
+#toast{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%) scale(.8);background:#fff;border-radius:20px;padding:14px 18px;box-shadow:0 10px 40px rgba(0,0,0,.3);z-index:30;text-align:center;opacity:0;pointer-events:none;transition:all .25s;width:min(86vw,330px)}
+#toast.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+#toast img{width:110px;height:110px}
+#toast b{display:block;font-size:19px;font-weight:800;color:#2457c5;margin-top:2px}
+#toast span{font-size:15px;color:#4a5263}
+</style></head><body class="sA">
+<header>
+  <div class="hd1"><img class="head" id="head" alt=""><div class="tt"><small>광고없는</small><b>착한 스케줄표</b></div><button id="today">오늘</button><button id="set">⚙</button></div>
+  <div class="hd2"><button id="prev">‹</button><h1 id="ttl"></h1><button id="next">›</button></div>
+</header>
+<div class="tired" id="tired"></div>
+<div class="lay" id="lay"></div>
+<div class="wk"><div>일</div><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div>토</div></div>
+<div id="grid"></div>
+<div class="sum" id="sum"></div>
+<div class="lg" id="lg"></div>
+<div id="ov"></div><div id="sh"></div><div id="toast"></div>
+<script>
+// ===== 광고없는 착한 스케줄표 (나중에 VTS 앱에 합치기 쉽게 한 파일) =====
+// 개인 메모·대직은 이 폰(localStorage)에만 저장. 서버로 보내지 않음.
+const KEY = 'vts_sched', WORKER = 'https://vts-push.navalken100.workers.dev';
+const PAT = ['주간', '종일', '휴무', '휴무', '야간', '휴무'], PAT0 = '2026-11-29'; // 6일 순서, 기준일(1팀 주간)
+const TEAMS = [{ n: '1팀', o: 0 }, { n: '2팀', o: 4 }, { n: '3팀', o: 2 }]; // 순서 자리(o). 이름은 나중에 관리자 설정으로
+const COL0 = { 주간: '#2fa86a', 야간: '#3f4fc4', 종일: '#2f7fe0', 휴무: '#98a1b0', 주대: '#f2803a', 야대: '#e0457b', 종대: '#8a5cf0', 연가: '#12a88a', 교육: '#1098ad', 병가: '#c2255c', 특휴: '#74b816' };
+const DAJIK = ['주대', '야대', '종대'], DJN = { 주대: '주간', 야대: '야간', 종대: '종일' };
+const GT = ['연가', '교육', '병가', '특휴'], GTN = { 연가: '연가', 교육: '교육', 병가: '병가', 특휴: '특별휴가' }; // 근태
+const MCOL = ['#e03131', '#2563c9', '#2fb84a', '#f08c00', '#7048e8', '#4a4f5a'];
+const JEJU = [33.4996, 126.5312];
+const $ = id => document.getElementById(id), esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const WD = '일월화수목금토';
+
+// ---------- 날짜 도우미 (날짜 = 'YYYY-MM-DD', 날 번호 = 1970-01-01부터 날 수) ----------
+const dn = s => Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10)) / 864e5;
+const ds = n => new Date(n * 864e5).toISOString().slice(0, 10);
+const ymd = (y, m, d) => ds(Date.UTC(y, m, d) / 864e5);
+const wdOf = s => new Date(dn(s) * 864e5).getUTCDay();
+const todayS = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
+const md = s => +s.slice(5, 7) + '/' + +s.slice(8);
+
+// ---------- 저장 ----------
+const D = (() => { let d = null; try { d = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (_) { /* 처음 */ } return d || { hist: [], ov: {}, memo: {}, col: {}, pay: 20 }; })();
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(D)); } catch (_) { alert('저장 공간이 부족해요'); } };
+const col = k => D.col[k] || COL0[k] || '#868e96';
+
+// ---------- 근무 계산 ----------
+function slotAt(s) { let o = null; D.hist.forEach(h => { if (h.f <= s) o = h.s; }); return o; } // 그 날 내 팀(순서 자리)
+function baseShift(s) { const o = slotAt(s); if (o == null) return ''; return PAT[(((dn(s) - dn(PAT0) + o) % 6) + 6) % 6]; }
+const shift = s => D.ov[s] || baseShift(s);
+const teamName = o => (TEAMS.find(t => t.o === o) || {}).n || '?';
+
+// ---------- 음력 (한국 음력 dangi, 안 되면 chinese) ----------
+const LUN = (() => { let f; try { f = new Intl.DateTimeFormat('en-u-ca-dangi', { month: 'numeric', day: 'numeric', timeZone: 'UTC' }); if (f.resolvedOptions().calendar !== 'dangi') throw 0; } catch (_) { f = new Intl.DateTimeFormat('en-u-ca-chinese', { month: 'numeric', day: 'numeric', timeZone: 'UTC' }); } return f; })();
+const LCACHE = {};
+function lunar(s) { if (LCACHE[s]) return LCACHE[s]; const p = LUN.formatToParts(new Date(dn(s) * 864e5 + 43200e3)); let m = '', d = ''; p.forEach(x => { if (x.type === 'month') m = x.value; if (x.type === 'day') d = x.value; }); const leap = /bis|leap/i.test(m); return (LCACHE[s] = { m: parseInt(m, 10), d: parseInt(d, 10), leap }); }
+
+// ---------- 공휴일 (대체공휴일 규칙 포함) ----------
+const LUNH = { // 우주항공청 음력 기준: [설날, 부처님오신날, 추석]
+  2026: ['02-17', '05-24', '09-25'], 2027: ['02-07', '05-13', '09-15'], 2028: ['01-27', '05-02', '10-03'], 2029: ['02-13', '05-20', '09-22'], 2030: ['02-03', '05-09', '09-12'],
+  2031: ['01-23', '05-28', '10-01'], 2032: ['02-11', '05-16', '09-19'], 2033: ['01-31', '05-06', '09-08'], 2034: ['02-19', '05-25', '09-27'], 2035: ['02-08', '05-15', '09-16'] };
+const ELECT = { '2026-06-03': '지방선거', '2028-04-12': '국회의원선거' };
+const HCACHE = {};
+function lunarFind(y, m, d, from, to) { for (let n = dn(ymd(y, from[0], from[1])); n <= dn(ymd(y, to[0], to[1])); n++) { const l = lunar(ds(n)); if (l.m === m && l.d === d && !l.leap) return ds(n).slice(5); } return null; }
+function holidays(y) {
+  if (HCACHE[y]) return HCACHE[y];
+  const H = {}, add = (s, n) => { (H[s] = H[s] || []).push(n); };
+  const L = LUNH[y] || [lunarFind(y, 1, 1, [0, 15], [1, 25]), lunarFind(y, 4, 8, [3, 15], [5, 15]), lunarFind(y, 8, 15, [8, 1], [9, 15])];
+  const ev = []; // [날짜들, 이름, 대체 규칙]  A=설·추석(일요일·겹침), B=토·일·겹침, 0=없음
+  const p = (mmdd, n, r) => ev.push([[y + '-' + mmdd], n, r]);
+  p('01-01', '신정', 0);
+  if (L[0]) { const c = dn(y + '-' + L[0]); ev.push([[ds(c - 1), ds(c), ds(c + 1)], '설날', 'A']); }
+  p('03-01', '삼일절', 'B'); p('05-05', '어린이날', 'B'); if (L[1]) p(L[1], '부처님오신날', 'B'); p('06-06', '현충일', 0); p('08-15', '광복절', 'B');
+  if (L[2]) { const c = dn(y + '-' + L[2]); ev.push([[ds(c - 1), ds(c), ds(c + 1)], '추석', 'A']); }
+  p('10-03', '개천절', 'B'); p('10-09', '한글날', 'B'); p('12-25', '성탄절', 'B');
+  ev.forEach(e => e[0].forEach(s => add(s, e[1])));
+  Object.entries(ELECT).forEach(([s, n]) => { if (+s.slice(0, 4) === y) add(s, n); });
+  const isOff = s => { const w = wdOf(s); return w === 0 || w === 6 || !!H[s]; };
+  ev.forEach(([days, , r]) => {
+    if (!r) return; let need = 0;
+    days.forEach(s => { const w = wdOf(s); if ((r === 'A' && w === 0) || (r === 'B' && (w === 0 || w === 6)) || H[s].length > 1) need++; });
+    let n = dn(days[days.length - 1]);
+    while (need > 0) { n++; const s = ds(n); if (!isOff(s)) { add(s, '대체공휴일'); need--; } }
+  });
+  return (HCACHE[y] = H);
+}
+const holi = s => holidays(+s.slice(0, 4))[s] || null;
+const isRed = s => wdOf(s) === 0 || !!holi(s);
+// 기념일(빨간 날 아님)
+const KDAY = { '04-05': '식목일', '05-08': '어버이날', '05-15': '스승의날', '06-25': '6·25', '07-17': '제헌절', '10-01': '국군의날' };
+const LDAY = { '1-15': '정월대보름', '5-5': '단오', '7-7': '칠석' };
+function kday(s) { const a = []; if (KDAY[s.slice(5)]) a.push(KDAY[s.slice(5)]); const l = lunar(s); if (!l.leap && LDAY[l.m + '-' + l.d]) a.push(LDAY[l.m + '-' + l.d]); return a; }
+
+// ---------- 해·달 (천문 계산, 인터넷 없이) ----------
+const RAD = Math.PI / 180;
+function sunLon(jd) { const T = (jd - 2451545) / 36525, L0 = 280.46646 + 36000.76983 * T + 0.0003032 * T * T, M = (357.52911 + 35999.05029 * T - 0.0001537 * T * T) * RAD;
+  const C = (1.914602 - 0.004817 * T - 0.000014 * T * T) * Math.sin(M) + (0.019993 - 0.000101 * T) * Math.sin(2 * M) + 0.000289 * Math.sin(3 * M), Om = (125.04 - 1934.136 * T) * RAD;
+  return ((L0 + C - 0.00569 - 0.00478 * Math.sin(Om)) % 360 + 360) % 360; }
+const TERMS = ['춘분', '청명', '곡우', '입하', '소만', '망종', '하지', '소서', '대서', '입추', '처서', '백로', '추분', '한로', '상강', '입동', '소설', '대설', '동지', '소한', '대한', '입춘', '우수', '경칩'];
+function term(s) { const j = dn(s) + 2440587.5 - 9 / 24, a = Math.floor(sunLon(j) / 15), b = Math.floor(sunLon(j + 1) / 15); return a !== b ? TERMS[b % 24] : ''; } // 한국 시각 그날 0시~24시 사이에 15° 넘으면 절기
+function moonJDE(k, full) { // Meeus 49장: 삭(새달)·망(보름) 시각
+  const T = k / 1236.85, E = 1 - 0.002516 * T - 0.0000074 * T * T, s = Math.sin;
+  const M = (2.5534 + 29.1053567 * k - 0.0000014 * T * T) * RAD, Mp = (201.5643 + 385.81693528 * k + 0.0107582 * T * T) * RAD, F = (160.7108 + 390.67050284 * k - 0.0016118 * T * T) * RAD, Om = (124.7746 - 1.56375588 * k + 0.0020672 * T * T) * RAD;
+  const c = full ? [-0.40614, 0.17302, 0.01614, 0.01043, 0.00734, -0.00515, 0.00209] : [-0.4072, 0.17241, 0.01608, 0.01039, 0.00739, -0.00514, 0.00208];
+  return 2451550.09766 + 29.530588861 * k + 0.00015437 * T * T + c[0] * s(Mp) + c[1] * E * s(M) + c[2] * s(2 * Mp) + c[3] * s(2 * F) + c[4] * E * s(Mp - M) + c[5] * E * s(Mp + M) + c[6] * E * E * s(2 * M)
+    - 0.00111 * s(Mp - 2 * F) - 0.00057 * s(Mp + 2 * F) + 0.00056 * E * s(2 * Mp + M) - 0.00042 * s(3 * Mp) + 0.00042 * E * s(M + 2 * F) + 0.00038 * E * s(M - 2 * F) - 0.00024 * E * s(2 * Mp - M) - 0.00017 * s(Om) - 69 / 86400;
+}
+const jdDay = jd => Math.floor(jd - 2440587.5 + 9 / 24); // 한국 날짜의 날 번호
+function moons(n0, n1) { const out = { nw: new Set(), fl: new Set() }, k0 = Math.floor((n0 - 10962) / 29.530588861) - 1; for (let k = k0; k <= k0 + Math.ceil((n1 - n0) / 29.5) + 2; k++) { out.nw.add(jdDay(moonJDE(k, 0))); out.fl.add(jdDay(moonJDE(k + 0.5, 1))); } return out; }
+function sunRiseSet(s, ll) { // 일출·일몰 (해 윗부분 기준). ll = [위도, 경도], 없으면 제주시
+  const [lat, lon] = ll || JEJU, n = Math.round(dn(s) + 2440588 - 2451545), J = n - lon / 360, M = (357.5291 + 0.98560028 * J) % 360 * RAD;
+  const C = 1.9148 * Math.sin(M) + 0.02 * Math.sin(2 * M) + 0.0003 * Math.sin(3 * M), L = ((M / RAD + C + 180 + 102.9372) % 360) * RAD;
+  const Jt = 2451545 + J + 0.0053 * Math.sin(M) - 0.0069 * Math.sin(2 * L), dec = Math.asin(Math.sin(L) * Math.sin(23.4397 * RAD));
+  const w = Math.acos((Math.sin(-0.833 * RAD) - Math.sin(lat * RAD) * Math.sin(dec)) / (Math.cos(lat * RAD) * Math.cos(dec))) / RAD;
+  const hm = jd => { const t = new Date((jd - 2440587.5) * 864e5 + 9 * 3600e3); return String(t.getUTCHours()).padStart(2, '0') + ':' + String(t.getUTCMinutes()).padStart(2, '0'); };
+  return [hm(Jt - w / 360), hm(Jt + w / 360)];
+}
+
+// ---------- 급여일 (주말·공휴일이면 앞당김) ----------
+function payDay(y, m) { if (!D.pay) return ''; let n = dn(ymd(y, m, Math.min(D.pay, new Date(Date.UTC(y, m + 1, 0)).getUTCDate()))); while (isRed(ds(n)) || wdOf(ds(n)) === 6) n--; return ds(n); }
+
+// ---------- 대조기 (VTS 앱에 등록돼 있으면 서버에서, 아니면 앱이 저장해 둔 것) ----------
+let SPRING = new Set(), TIDE = {}; // TIDE[날짜] = [[H/L, 'HH:MM', 높이cm], ...] 제주항
+function setSpring(sp) { SPRING = new Set(sp.big || []); [...(sp.d || []), ...(sp.x || [])].forEach(x => { if (x.e) TIDE[x.d] = x.e; }); }
+try { const c = JSON.parse(localStorage.getItem('vts_spring') || 'null'); if (c && c.sp) setSpring(c.sp); } catch (_) { /* 없음 */ }
+try { Object.assign(TIDE, JSON.parse(localStorage.getItem('vts_sched_tide') || '{}')); } catch (_) { /* 없음 */ }
+const PORTS = [['jeju', '제주항', 33.527, 126.543], ['seogwipo', '서귀포항', 33.24, 126.565], ['moseulpo', '모슬포항', 33.215, 126.253], ['seongsan', '성산포항', 33.474, 126.931], ['chuja', '추자도', 33.956, 126.301], ['hwasun', '화순항', 33.23, 126.34], ['hallim', '한림항', 33.414, 126.265], ['aewol', '애월항', 33.462, 126.31], ['gimnyeong', '김녕항', 33.557, 126.759], ['sehwa', '세화항', 33.526, 126.859], ['sinchang', '신창항', 33.338, 126.17], ['mara', '마라도', 33.115, 126.267]];
+const portN = id => (PORTS.find(x => x[0] === id) || PORTS[0])[1];
+let PT = { id: '', ref: '', refN: '', days: {} }; // 고른 포구의 한 달 만조·간조
+function ptLoadCache(id) { try { const c = JSON.parse(localStorage.getItem('vts_sched_pt_' + id) || 'null'); if (c) { PT = c; return c; } } catch (_) { /* 없음 */ } PT = { id, ref: '', refN: '', days: {} }; return null; }
+async function loadPort(force) {
+  const id = D.port || 'jeju', c = ptLoadCache(id), tk = localStorage.getItem('vts_app_token');
+  if (!tk || (!force && c && Date.now() - c.at < 12 * 3600e3)) return;
+  try { const r = await fetch(WORKER + '/tide/month?id=' + id, { headers: { 'X-Token': tk } }); const j = await r.json(); if (!j.days) return;
+    const days = { ...(c ? c.days : {}) }, cut = ds(dn(todayS()) - 62); j.days.forEach(x => { days[x.d] = x.e; }); Object.keys(days).forEach(k => { if (k < cut) delete days[k]; });
+    PT = { id, ref: j.ref, refN: j.refN, days, at: Date.now() }; try { localStorage.setItem('vts_sched_pt_' + id, JSON.stringify(PT)); } catch (_) { /* 무시 */ } if (LAYER === 'tide') render(); } catch (_) { /* 조석 없이 */ }
+}
+const tideOf = s => (PT.days && PT.days[s]) || ((D.port || 'jeju') === 'jeju' ? TIDE[s] : null);
+async function loadSpring() { const tk = localStorage.getItem('vts_app_token'); if (!tk) return; try { const r = await fetch(WORKER + '/tide/spring', { headers: { 'X-Token': tk } }); const j = await r.json(); if (j.spring && j.spring.big) { setSpring(j.spring); try { const keep = {}, cut = ds(dn(todayS()) - 62); Object.keys(TIDE).filter(k => k >= cut).forEach(k => { keep[k] = TIDE[k]; }); localStorage.setItem('vts_sched_tide', JSON.stringify(keep)); } catch (_) { /* 무시 */ } try { localStorage.setItem('vts_spring', JSON.stringify({ sp: j.spring, at: Date.now() })); } catch (_) { /* 무시 */ } render(); } } catch (_) { /* 대조기 없이 */ } }
+
+// ---------- 위쪽 카피바라 (VTS 앱과 같은 기간표) ----------
+function headTheme(s) {
+  const y = +s.slice(0, 4), m = s.slice(5), mo = +m.slice(0, 2), dd = +m.slice(3), H = holidays(y), L = LUNH[y];
+  const DAY = { '02-13': 'valentine', '02-14': 'valentine', '03-01': 'samil', '03-13': 'white', '03-14': 'white', '06-06': 'memorial', '06-25': 'korwar', '08-15': 'liberation', '10-01': 'armed', '10-03': 'gaecheon', '10-09': 'hangul', '11-10': 'pepero', '11-11': 'pepero', '12-24': 'winter4', '12-25': 'winter4' };
+  if (DAY[m]) return DAY[m];
+  const sameName = (c, nm) => { let a = c, b = c; while (H[ds(a - 1)] && (H[ds(a - 1)].includes(nm) || H[ds(a - 1)].includes('대체공휴일'))) a--; while (H[ds(b + 1)] && (H[ds(b + 1)].includes(nm) || H[ds(b + 1)].includes('대체공휴일'))) b++; return [a, b]; };
+  const n = dn(s);
+  if (L) { const bd = dn(y + '-' + L[1]); if (n <= bd && n >= bd - 6) return 'buddha'; }
+  if (mo === 10 && dd >= 25) return dd % 2 ? 'halloween1' : 'halloween2';
+  if (L) { const c = dn(y + '-' + L[2]), [a, b] = sameName(c, '추석'); if (n >= a && n <= b) return n < c ? 'chuseok2' : 'chuseok1'; }
+  const se = L ? sameName(dn(y + '-' + L[0]), '설날')[1] : dn(y + '-01-31');
+  if (n <= se) return 'hanbok';
+  if (mo <= 3) return 'spring1'; if (mo <= 5) return 'spring2'; if (mo <= 8) return 'summer'; if (mo <= 11) return 'autumn';
+  return 'winter' + ((dd - 1) % 6 + 1);
+}
+
+// ---------- 레이어 ----------
+const LAYERS = [['memo', '📝 메모'], ['tide', '🌊 조석'], ['team', '👥 팀'], ['wx', '🌤 날씨']];
+let LAYER = D.layer || 'memo';
+const MUL8 = ['8물', '9물', '10물', '11물', '12물', '13물', '14물', '조금', '1물', '2물', '3물', '4물', '5물', '6물', '7물']; // 8물때식(남해·제주): 음력 1·16일 = 8물
+const mulTtae = d => MUL8[(d - 1) % 15];
+const SRC = {}; const SR = s => { const p = PORTS.find(x => x[0] === (D.port || 'jeju')) || PORTS[0], k = p[0] + s; return SRC[k] || (SRC[k] = sunRiseSet(s, [p[2], p[3]])); };
+function drawLayers() { $('lay').innerHTML = LAYERS.map(([k, t]) => `<button data-l="${k}" class="${k === LAYER ? 'on' : ''}${k === 'wx' ? ' soon' : ''}">${t}</button>`).join(''); }
+$('lay').onclick = e => { const b = e.target.closest('button'); if (!b) return; LAYER = b.dataset.l; D.layer = LAYER; save(); render(); if (LAYER === 'tide') loadPort(); };
+
+// ---------- 화면 ----------
+let VY, VM;
+function monthCount(y, m) { const c = {}; const last = new Date(Date.UTC(y, m + 1, 0)).getUTCDate(); for (let d = 1; d <= last; d++) { const k = shift(ymd(y, m, d)); if (k) c[k] = (c[k] || 0) + 1; } return c; }
+const bdc = k => DAJIK.includes(k) ? ' dj' : GT.includes(k) ? ' lv' : '';
+const djTotal = c => DAJIK.reduce((a, k) => a + (c[k] || 0), 0);
+const tiredLv = t => t === 0 ? 1 : t <= 2 ? 2 : t <= 4 ? 3 : t <= 6 ? 4 : 5;
+const djText = c => DAJIK.filter(k => c[k]).map(k => `${DJN[k]} <span class="pl" style="background:${col(k)}">${c[k]}회</span>`).join(' ') || '없음';
+function render() {
+  const y = VY, m = VM, tS = todayS();
+  $('ttl').textContent = y + '. ' + String(m + 1).padStart(2, '0');
+  $('head').src = 'img/cap-head-' + headTheme(tS) + '.webp'; $('head').onerror = function () { this.onerror = null; this.src = 'img/cap-head.png'; };
+  const first = new Date(Date.UTC(y, m, 1)).getUTCDay(), last = new Date(Date.UTC(y, m + 1, 0)).getUTCDate(), rows = Math.ceil((first + last) / 7);
+  const n0 = dn(ymd(y, m, 1)) - first, n1 = n0 + rows * 7 - 1, MN = moons(n0 - 5, n1 + 5), pay = payDay(y, m);
+  const ml = n => [...MN.nw].some(x => Math.abs(x - n) <= 3);
+  let h = '';
+  for (let n = n0; n <= n1; n++) {
+    const s = ds(n), out = +s.slice(5, 7) !== m + 1, w = wdOf(s), hol = holi(s), kd = kday(s), tm = term(s), sh = shift(s), ms = memos(s), l = lunar(s);
+    const label = hol ? hol.map(x => x === '대체공휴일' ? '대체휴일' : x).join('·') : (kd[0] || tm || (l.d === 1 || l.d === 15 ? `음 ${l.m}.${l.d}` : ''));
+    const ic = s === pay ? '💰' : '';
+    let body = '';
+    if (LAYER === 'tide') { const mt = mulTtae(l.d), te = tideOf(s) || [];
+      body = `<div class="mt${/^[678]물/.test(mt) ? ' st' : mt === '조금' ? ' jg' : ''}">${mt}${MN.fl.has(n) ? '🌕' : MN.nw.has(n) ? '🌑' : ''}</div>${SPRING.has(s) ? '<div class="spt">대조기</div>' : ''}${te.length ? `<div class="hl">${te.map(x => `<div class="${x[0] === 'H' ? 'h' : 'l'}">${x[0] === 'H' ? '▲' : '▼'}${x[1]}</div>`).join('')}</div>` : ''}`; }
+    else if (LAYER === 'team') { const by = {}, my = slotAt(s); TEAMS.forEach(t => { const k = PAT[(((n - dn(PAT0) + t.o) % 6) + 6) % 6]; (by[k] = by[k] || []).push(t); });
+      body = ['주간', '종일', '야간', '휴무'].filter(k => by[k]).map(k => `<div class="tm" style="--t:${col(k)}"><b>${k}</b> ${by[k].map(t => t.o === my ? `<u>${t.n.replace('팀', '')}</u>` : t.n.replace('팀', '')).join('·')}팀</div>`).join(''); }
+    else if (LAYER === 'memo') body = `<div class="hn${hol ? '' : ' g'}">${ic ? `<span class="ic">${ic}</span>` : ''}${esc(label)}</div>${ms.slice(0, 3).map(x => `<div class="m" style="--c:${x.c}">${esc(x.t)}</div>`).join('')}${ms.length > 3 ? `<div class="more">+${ms.length - 3}</div>` : ''}`;
+    h += `<div style="--k:${sh ? col(sh) : '#fff'}" class="c${sh ? ' k-' + (DAJIK.includes(sh) || GT.includes(sh) ? 'dj' : sh === '휴무' ? 'off' : 'on') : ''}${out ? ' o' : ''}${s === tS ? ' t' : ''}${LAYER === 'tide' && SPRING.has(s) ? ' sp' : ''}${LAYER === 'tide' && ml(n) ? ' mls' : ''}" data-d="${s}"><div class="top">${sh ? `<span class="bd${bdc(sh)}${D.ov[s] ? ' ch' : ''}" style="background-color:${col(sh)}">${sh}</span>` : ''}<span style="flex:1"></span><span class="n${w === 0 || hol ? ' su' : w === 6 ? ' sa' : ''}">${+s.slice(8)}</span></div>${body}</div>`;
+  }
+  $('grid').innerHTML = h; drawLayers();
+  const sm = $('soonmsg'); if (sm) sm.remove(); if (LAYER === 'tide') { const pid = D.port || 'jeju'; $('lay').insertAdjacentHTML('afterend', `<div class="soonmsg ptbar" id="soonmsg">📍 <select id="ptsel">${PORTS.map(([k, n]) => `<option value="${k}"${k === pid ? ' selected' : ''}>${n}</option>`).join('')}</select> <span>🌅${SR(tS)[0]} 🌇${SR(tS)[1]} <small>(오늘)</small></span>${PT.refN && PT.ref !== pid ? `<span style="width:100%;font-size:12px">만조·간조는 예보지점이 없어 가까운 <b>${PT.refN}</b> 값</span>` : ''}</div>`); $('ptsel').onchange = e => { D.port = e.target.value; save(); ptLoadCache(D.port); render(); loadPort(true); }; }
+  else if (LAYER === 'wx') $('lay').insertAdjacentHTML('afterend', '<div class="soonmsg" id="soonmsg">🌤 날씨(10일 예보·지난 특보 기록)는 다음 업데이트에서 열려요. 서버 작업이 필요해요.</div>');
+  const c = monthCount(y, m), t = djTotal(c);
+  $('tired').innerHTML = `<img src="img/cap-tired${tiredLv(t)}.webp" alt=""><div><b>${m + 1}월 대직 ${t}회</b><span>${djText(c)}</span></div>`;
+  $('sum').innerHTML = `<b style="color:#2457c5">${m + 1}월 근무</b><br>${['주간', '야간', '종일', ...DAJIK, ...GT, '휴무'].filter(k => c[k]).map(k => `<span class="chip${DAJIK.includes(k) ? ' djo' : GT.includes(k) ? ' gto' : ''}" style="--k:${col(k)}">${k} ${c[k]}</span>`).join('') || '팀을 먼저 골라 주세요'}${slotAt(ymd(y, m, last)) != null ? `<br><span class="note">내 팀: ${teamName(slotAt(ymd(y, m, last)))}${pay ? ` · 급여일 ${md(pay)}` : ''}</span>` : ''}`;
+  $('lg').innerHTML = LAYER === 'tide' ? '<span><i style="background:#15aabf;width:4px;height:13px;border-radius:1px"></i>대조기</span><span><i style="background:#5c63a8;height:3px"></i>무월광기</span><span style="color:#e8590c;font-weight:800">6~8물 = 물살 셈</span><span style="color:#1c7ed6;font-weight:800">조금</span><span><b style="color:#e03131">▲만조</b> · <b style="color:#1c7ed6">▼간조</b> (앞으로 약 한 달)</span><span>다른 날 일출·일몰은 날짜를 누르면 나와요</span><span>물때: 8물때식(제주·남해)</span>' : LAYER === 'team' ? '<span>그날 근무별로 어느 팀인지 (<b style="background:#2563c9;color:#fff;border-radius:3px;padding:0 3px">1</b> = 내 팀)</span>' : '<span>대직 = <b style="border:1.6px solid #f2803a;color:#f2803a;border-radius:6px;padding:0 3px;font-size:11px">주대</b> 테두리</span><span><i style="background:#15aabf;width:4px;height:13px;border-radius:1px"></i>대조기(왼쪽 줄)</span><span><i style="background:#343a7a"></i>무월광기</span><span>🌕 보름 · 🌑 그믐</span><span>💰 급여일</span><span>🟠 바꾼 날</span>';
+}
+function memos(s) { // 그 날 메모(반복 메모 포함)
+  const out = [], t = dn(s), wd = wdOf(s), dd = +s.slice(8), mmdd = s.slice(5);
+  Object.entries(D.memo).forEach(([k, arr]) => arr.forEach((x, i) => {
+    if (k === s) out.push({ ...x, k, i });
+    else if (x.r && t > dn(k) && ((x.r === 'w' && wdOf(k) === wd) || (x.r === 'm' && +k.slice(8) === dd) || (x.r === 'y' && k.slice(5) === mmdd))) out.push({ ...x, k, i, rep: 1 });
+  })); return out;
+}
+function go(dm) { const d = new Date(Date.UTC(VY, VM + dm, 1)); VY = d.getUTCFullYear(); VM = d.getUTCMonth(); render(); }
+function openSh(html) { $('sh').innerHTML = html; $('sh').classList.add('on'); $('ov').classList.add('on'); }
+function closeSh() { $('sh').classList.remove('on'); $('ov').classList.remove('on'); render(); }
+$('ov').onclick = () => { if (D.hist.length) closeSh(); };
+let toastT = 0;
+function toast(html) { const t = $('toast'); t.innerHTML = html; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2600); }
+$('toast').onclick = () => $('toast').classList.remove('on');
+
+// ----- 날짜 눌렀을 때 -----
+const RPN = { w: '매주', m: '매월', y: '매년' };
+let DS = { s: '', c: MCOL[0], r: '' };
+function dayView(s) {
+  if (DS.s !== s) DS.tab = ''; DS.s = s; const sh = shift(s), base = baseShift(s), ms = memos(s), l = lunar(s), hol = holi(s), kd = kday(s), tm = term(s), [sr, ss] = SR(s), n = dn(s), MN = moons(n - 35, n + 35);
+  const info = [`음력 ${l.leap ? '윤' : ''}${l.m}월 ${l.d}일 · ${mulTtae(l.d)}`, ...(hol ? hol.map(x => `<span class="r">${x}</span>`) : []), ...kd, tm, SPRING.has(s) ? '🌊 대조기' : '', [...MN.nw].some(x => Math.abs(x - n) <= 3) ? '🌑 무월광기' : '', MN.fl.has(n) ? '🌕 보름달' : '', s === payDay(+s.slice(0, 4), +s.slice(5, 7) - 1) ? '💰 급여일' : ''].filter(Boolean);
+  const grp = [['대직', DAJIK], ['근태', GT], ['근무', ['주간', '야간', '종일', '휴무']]], tab = DS.tab || (GT.includes(sh) && D.ov[s] ? '근태' : '대직');
+  openSh(`<h2>${+s.slice(5, 7)}월 ${+s.slice(8)}일 (${WD[wdOf(s)]})</h2><div class="sub">${info.join(' · ')}<br>🌅 일출 ${sr} · 🌇 일몰 ${ss} (${portN(D.port || 'jeju')})${tideOf(s) ? `<br>🌊 ${portN(D.port || 'jeju')} 만조 <b style="color:#e03131">${tideOf(s).filter(x => x[0] === 'H').map(x => x[1] + '(' + x[2] + ')').join(' · ')}</b> · 간조 <b style="color:#1c7ed6">${tideOf(s).filter(x => x[0] === 'L').map(x => x[1] + '(' + x[2] + ')').join(' · ')}</b> <small>cm</small>` : ''}</div>
+  <h3>근무 ${D.ov[s] ? `<small class="note">· 원래 ${base || '-'}</small>` : base ? `<small class="note">· ${teamName(slotAt(s))} 순서</small>` : ''}</h3>
+  <div class="rp">${grp.map(([g]) => `<button data-tab="${g}" class="${g === tab ? 'sel' : ''}">${g}</button>`).join('')}</div><div class="sb">${grp.find(x => x[0] === tab)[1].map(k => `<button data-sh="${k}" class="bd${bdc(k)}${k === sh && D.ov[s] ? ' sel' : ''}" style="display:inline-block;margin:3px;padding:6px 13px;background-color:${col(k)}">${GTN[k] || k}</button>`).join('')}${D.ov[s] ? `<button class="auto" data-sh="">↺ 변경 취소 (${base || '-'})</button>` : ''}</div>
+  <h3>메모</h3>${ms.map(x => `<div class="ml" style="--c:${x.c}"><span>${esc(x.t)}${x.r ? ` <small>${RPN[x.r]}${x.rep ? ' · ' + md(x.k) + '부터' : ''}</small>` : ''}</span><button data-del="${x.k}|${x.i}">삭제</button></div>`).join('') || '<div class="note">메모 없음</div>'}
+  <h3>메모 추가</h3><input type="text" id="mt" placeholder="예) 카드값 정산, 미용실 10:30" maxlength="40">
+  <div class="cols">${MCOL.map(c => `<b data-c="${c}" class="${c === DS.c ? 'sel' : ''}" style="background:${c}"></b>`).join('')}</div>
+  <div class="rp">${[['', '한 번'], ['w', '매주'], ['m', '매월'], ['y', '매년']].map(([k, t]) => `<button data-r="${k}" class="${DS.r === k ? 'sel' : ''}">${t}</button>`).join('')}</div>
+  <button class="btn pri" id="madd">메모 저장</button><div class="note" style="margin-top:8px">🔒 메모는 이 폰에만 저장돼요. 다른 사람은 볼 수 없어요.</div>`);
+  $('mt').onkeydown = e => { if (e.key === 'Enter') $('madd').click(); };
+}
+function setShift(s, k) {
+  const was = D.ov[s]; if (!k || k === baseShift(s)) delete D.ov[s]; else D.ov[s] = k; save();
+  if (DAJIK.includes(k) && was !== k) { const y = +s.slice(0, 4), m = +s.slice(5, 7) - 1, c = monthCount(y, m), t = djTotal(c);
+    toast(`<img src="img/cap-tired${tiredLv(t)}.webp" alt=""><b>${m + 1}월 대직 누적 ${t}회</b><span>${DAJIK.map(x => `${DJN[x]} ${c[x] || 0}회`).join(' · ')}</span>`); }
+}
+$('sh').addEventListener('click', e => {
+  const b = e.target.closest('button,b'); if (!b) return; const s = DS.s;
+  if (b.dataset.tab) { DS.tab = b.dataset.tab; dayView(s); }
+  else if (b.dataset.sh !== undefined) { setShift(s, b.dataset.sh); dayView(s); render(); }
+  else if (b.dataset.del) { const [k, i] = b.dataset.del.split('|'); if (!confirm('이 메모를 지울까요?' + (D.memo[k][i].r ? '\n(반복 메모라 모든 날짜에서 지워져요)' : ''))) return; D.memo[k].splice(+i, 1); if (!D.memo[k].length) delete D.memo[k]; save(); dayView(s); render(); }
+  else if (b.dataset.c) { DS.c = b.dataset.c; document.querySelectorAll('.cols b').forEach(x => x.classList.toggle('sel', x === b)); }
+  else if (b.dataset.r !== undefined) { DS.r = b.dataset.r; document.querySelectorAll('.rp button[data-r]').forEach(x => x.classList.toggle('sel', x === b)); }
+  else if (b.id === 'madd') { const t = $('mt').value.trim(); if (!t) return $('mt').focus(); (D.memo[s] = D.memo[s] || []).push({ t, c: DS.c, ...(DS.r ? { r: DS.r } : {}) }); save(); dayView(s); render(); }
+  else if (b.dataset.first !== undefined) { D.hist = [{ f: '2000-01-01', s: +b.dataset.first }]; save(); closeSh(); }
+  else if (b.id === 'tchg') { const f = $('tf').value, o = +$('tt').value; if (!f) return alert('언제부터인지 날짜를 골라 주세요'); D.hist = D.hist.filter(h => h.f !== f); D.hist.push({ f, s: o }); D.hist.sort((a, c) => a.f < c.f ? -1 : 1); save(); settings(); render(); }
+  else if (b.dataset.hdel) { if (D.hist.length < 2) return; if (!confirm('이 팀 변경을 지울까요?')) return; D.hist.splice(+b.dataset.hdel, 1); save(); settings(); render(); }
+  else if (b.id === 'psave') { D.pay = Math.max(0, Math.min(31, +$('pay').value || 0)); save(); settings(); render(); }
+  else if (b.id === 'cres') { D.col = {}; save(); settings(); render(); }
+  else if (b.id === 'ovclr') { if (confirm('바꾼 근무(대직·연가)를 모두 지우고 팀 순서대로 되돌릴까요? 메모는 남아요.')) { D.ov = {}; save(); closeSh(); } }
+  else if (b.id === 'exp') { const t = JSON.stringify(D); const done = () => alert('백업 글자를 복사했어요.\n카톡 "나에게 보내기" 등에 붙여넣어 두세요.'); if (navigator.clipboard) navigator.clipboard.writeText(t).then(done, () => prompt('아래 글자를 복사해 두세요', t)); else prompt('아래 글자를 복사해 두세요', t); }
+  else if (b.id === 'imp') { try { const d = JSON.parse($('impt').value.trim()); if (!d.hist || !d.ov || !d.memo) throw 0; if (!confirm('지금 스케줄표를 백업 내용으로 바꿀까요?')) return; Object.keys(D).forEach(k => delete D[k]); Object.assign(D, d); save(); closeSh(); } catch (_) { alert('백업 글자가 올바르지 않아요'); } }
+  else if (b.id === 'shclose') closeSh();
+});
+$('sh').addEventListener('input', e => { const k = e.target.dataset && e.target.dataset.col; if (k) { D.col[k] = e.target.value; save(); const sp = e.target.previousElementSibling; if (sp) sp.style.background = e.target.value; } });
+let moved = false;
+$('grid').addEventListener('click', e => { const c = e.target.closest('.c'); if (!c || moved) return; if (!D.hist.length) return firstRun(); dayView(c.dataset.d); });
+
+// ----- 처음: 팀 고르기 -----
+function firstRun() {
+  const t = (localStorage.getItem('vts_app_team') || '').replace(/[^0-9]/g, ''), sug = TEAMS.find(x => x.n === t + '팀');
+  openSh(`<h2>👋 반가워요!</h2><div class="sub">내 팀을 골라 주세요. 근무 순서가 자동으로 채워져요.${sug ? `<br>VTS 앱에는 <b>${sug.n}</b>으로 등록돼 있어요.` : ''}</div><h3>내 팀</h3><div class="sb">${TEAMS.map(x => `<button data-first="${x.o}" style="background:${sug && sug.o === x.o ? '#2563c9' : '#6b7280'}">${x.n}</button>`).join('')}</div><div class="note" style="margin-top:10px">나중에 ⚙ 설정 → 팀 변경에서 바꿀 수 있어요.</div>`);
+}
+
+// ----- 설정 -----
+function settings() {
+  const ks = Object.keys(COL0);
+  openSh(`<h2>⚙ 설정</h2>
+  <h3>내 팀 · 팀 변경</h3>${D.hist.map((h, i) => `<div class="hist"><span>${i === 0 ? '처음부터' : md(h.f) + (h.f.slice(0, 4) !== todayS().slice(0, 4) ? ' (' + h.f.slice(0, 4) + ')' : '') + '부터'} → <b style="color:#2457c5">${teamName(h.s)}</b></span>${i > 0 ? `<button data-hdel="${i}">삭제</button>` : ''}</div>`).join('')}
+  <div class="rp" style="align-items:center"><input type="date" id="tf" value="${todayS()}" style="flex:1"><select id="tt" style="width:90px">${TEAMS.map(x => `<option value="${x.o}">${x.n}</option>`).join('')}</select></div>
+  <button class="btn pri" id="tchg">팀 변경 저장</button><div class="note">고른 날짜부터 새 팀 순서로 나오고, 그 전은 옛 팀 그대로예요. 대직·메모는 그대로 남아요.</div>
+  <h3>근무 색깔</h3>${ks.map(k => `<div class="crow"><span class="bd${bdc(k)}" style="background-color:${col(k)}">${k}</span><input type="color" data-col="${k}" value="${col(k)}"></div>`).join('')}<div class="rp"><button id="cres">기본 색으로</button></div>
+  <h3>급여일</h3><div class="rp" style="align-items:center">매월 <input type="number" id="pay" min="0" max="31" value="${D.pay || 0}" style="width:80px">일 <button id="psave">저장</button></div><div class="note">주말·공휴일이면 앞당겨 표시해요. 0이면 표시 안 함.</div>
+  <h3>바꾼 근무 초기화</h3><div class="rp"><button id="ovclr">대직·연가 모두 되돌리기</button></div>
+  <h3>백업 (폰 바꿀 때)</h3><div class="note">근무 변경·메모는 <b>이 폰에만</b> 저장돼요. 서버에 안 올라가서 아무도 못 봐요. 대신 폰을 바꾸거나 앱 데이터를 지우면 사라지니 가끔 백업해 두세요.</div>
+  <div class="rp"><button id="exp">📋 백업 글자 복사</button></div><textarea id="impt" rows="3" placeholder="여기에 백업 글자를 붙여넣고 ↓"></textarea><div class="rp"><button id="imp">📥 백업 불러오기</button></div>
+  <div class="rp" style="margin-top:14px"><button id="shclose" style="width:100%">닫기</button></div>`);
+}
+$('set').onclick = () => D.hist.length ? settings() : firstRun();
+
+// ----- 달 넘기기 -----
+let sx = 0, sy = 0;
+$('grid').addEventListener('touchstart', e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; moved = false; }, { passive: true });
+$('grid').addEventListener('touchend', e => { const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy; if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) { moved = true; go(dx < 0 ? 1 : -1); setTimeout(() => { moved = false; }, 350); } });
+$('prev').onclick = () => go(-1); $('next').onclick = () => go(1);
+$('today').onclick = () => { const t = todayS(); VY = +t.slice(0, 4); VM = +t.slice(5, 7) - 1; render(); };
+// 주소에 ?d=2026-12-15 가 붙으면 그 날짜를 바로 엶 (VTS 앱 7일 띠에서 쓸 예정)
+const Q = new URLSearchParams(location.search).get('d');
+$('today').onclick(); if (Q && /^\d{4}-\d{2}-\d{2}$/.test(Q)) { VY = +Q.slice(0, 4); VM = +Q.slice(5, 7) - 1; render(); }
+if (!D.hist.length) firstRun(); else if (Q && /^\d{4}-\d{2}-\d{2}$/.test(Q)) dayView(Q);
+ptLoadCache(D.port || 'jeju'); loadSpring(); loadPort(); if (LAYER === 'tide') render();
+</script></body></html>
