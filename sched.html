@@ -14,7 +14,7 @@ header{background:linear-gradient(135deg,#2563c9,#4f8bff);color:#fff;padding:8px
 .hd1 .tt{flex:1;min-width:0}
 .hd1 .tt small{display:block;font-size:12px;opacity:.9;line-height:1}
 .hd1 .tt b{font-size:19px;font-weight:800;white-space:nowrap}
-.hd1 .teamb{background:#fff;color:#2457c5;font-weight:800;font-size:14px;padding:6px 9px;box-shadow:0 0 0 2px #ffd43b}
+.hd1 .teamb{background:#fff;color:#2457c5;font-weight:800;font-size:14px;padding:4px 10px;box-shadow:0 0 0 2px #ffd43b;display:flex;flex-direction:column;align-items:center;line-height:1.15}.hd1 .teamb small{font-size:10.5px;color:#e8590c;font-weight:800}
 .hd1 button{background:rgba(255,255,255,.2);border:0;color:#fff;font-size:17px;border-radius:12px;padding:6px 10px}
 .hd2{display:flex;align-items:center;justify-content:space-between;margin-top:6px}
 .hd2 h1{margin:0;font-size:24px;font-weight:800;letter-spacing:1px}
@@ -28,6 +28,10 @@ header{background:linear-gradient(135deg,#2563c9,#4f8bff);color:#fff;padding:8px
 .lay button{flex:1;border:0;background:none;border-radius:10px;padding:7px 0;font-size:14px;font-weight:800;color:#6b7385}
 .lay button.on{background:#2563c9;color:#fff}
 .lay button.soon{opacity:.55}
+.wxi{text-align:center;font-size:20px;line-height:1.2;margin-top:1px}
+.wxt{text-align:center;font-size:11.5px;font-weight:800;color:#868e96}.wxt .hi{color:#e03131}.wxt .lo{color:#1c7ed6}
+.wxs{text-align:center;font-size:10px;font-weight:700;color:#495057;line-height:1.35}.wxs.warn{color:#e8590c}.wxs.bad{color:#e03131}
+.wrb{margin:2px 3px 0;border-radius:6px;color:#fff;font-size:9.5px;font-weight:800;text-align:center;line-height:15px;white-space:nowrap;overflow:hidden}
 .mt{font-size:13px;font-weight:800;text-align:center;margin-top:3px;color:#495057}
 .mt.st{color:#e8590c}.mt.jg{color:#1c7ed6}
 .spt{margin:1px auto 0;width:max-content;background:#15aabf;color:#fff;font-size:9px;font-weight:800;border-radius:6px;padding:0 4px;line-height:13px}
@@ -137,7 +141,7 @@ input[type=text],input[type=date],input[type=number],textarea,select{width:100%;
 #toast span{font-size:15px;color:#4a5263}
 </style></head><body class="sA">
 <header>
-  <div class="hd1"><img class="head" id="head" alt=""><div class="tt"><small>광고없는</small><b>착한 스케줄표</b></div><button id="teamb" class="teamb">👥 <span id="teamn">팀</span> ▾</button><button id="today">오늘</button><button id="set">⚙</button></div>
+  <div class="hd1"><img class="head" id="head" alt=""><div class="tt"><small>광고없는</small><b>착한 스케줄표</b></div><button id="teamb" class="teamb"><b>👥 <span id="teamn">팀</span></b><small>팀 변경 ▾</small></button><button id="today">오늘</button><button id="set">⚙</button></div>
   <div class="hd2"><button id="prev">‹</button><h1 id="ttl"></h1><button id="next">›</button></div>
 </header>
 <div class="tired" id="tired"></div>
@@ -178,7 +182,10 @@ const col = k => D.col[k] || COL0[k] || '#868e96';
 function slotAt(s) { let o = null; D.hist.forEach(h => { if (h.f <= s) o = h.s; }); return o; } // 그 날 내 팀(순서 자리)
 function baseShift(s) { const o = slotAt(s); if (o == null) return ''; return PAT[(((dn(s) - dn(PAT0) + o) % 6) + 6) % 6]; }
 const shift = s => D.ov[s] || baseShift(s);
-const teamName = o => (TEAMS.find(t => t.o === o) || {}).n || '?';
+let TNAMES = (() => { try { return JSON.parse(localStorage.getItem('vts_sched_tn') || '[]'); } catch (_) { return []; } })(), TEDIT = false; // [{f:'YYYY-MM-DD', n:{'0':'1팀','4':'2팀','2':'3팀'}}] 관리자가 정한 팀 이름
+function nameAt(o, s) { let n = null; TNAMES.forEach(x => { if (x.f <= s && x.n && x.n[o]) n = x.n[o]; }); return n || (TEAMS.find(t => t.o === o) || {}).n || '?'; }
+const teamName = (o, s) => nameAt(o, s || todayS());
+async function loadTeams() { const tk = localStorage.getItem('vts_app_token'); if (!tk) return; try { const r = await fetch(WORKER + '/cal/teams', { headers: { 'X-Token': tk } }); const j = await r.json(); if (!j.list) return; TNAMES = j.list; TEDIT = !!j.edit; try { localStorage.setItem('vts_sched_tn', JSON.stringify(TNAMES)); } catch (_) { /* 무시 */ } render(); } catch (_) { /* 기본 이름 */ } }
 
 // ---------- 음력 (한국 음력 dangi, 안 되면 chinese) ----------
 const LUN = (() => { let f; try { f = new Intl.DateTimeFormat('en-u-ca-dangi', { month: 'numeric', day: 'numeric', timeZone: 'UTC' }); if (f.resolvedOptions().calendar !== 'dangi') throw 0; } catch (_) { f = new Intl.DateTimeFormat('en-u-ca-chinese', { month: 'numeric', day: 'numeric', timeZone: 'UTC' }); } return f; })();
@@ -266,6 +273,17 @@ async function loadPort(force) {
     PT = { id, ref: j.ref, refN: j.refN, days, at: Date.now() }; try { localStorage.setItem('vts_sched_pt_' + id, JSON.stringify(PT)); } catch (_) { /* 무시 */ } if (LAYER === 'tide') render(); } catch (_) { /* 조석 없이 */ }
 }
 function spRanges() { const d = [...SPRING].sort(), g = []; d.forEach(x => { const l = g[g.length - 1]; if (l && dn(x) - dn(l[1]) === 1) l[1] = x; else g.push([x, x]); }); return g.length ? '🌊 대조기 ' + g.map(([a, b]) => md(a) + (a === b ? '' : '~' + md(b))).join(', ') + ' (제주항 기준)' : ''; }
+// ---------- 날씨 레이어: 10일 예보(open-meteo, 지점별) + 특보 있었던 날 ----------
+let WX10 = {}, WRND = (() => { try { return JSON.parse(localStorage.getItem('vts_sched_wrnd') || '{}'); } catch (_) { return {}; } })();
+function wxLoadCache(id) { try { const c = JSON.parse(localStorage.getItem('vts_sched_wx_' + id) || 'null'); WX10 = c || {}; } catch (_) { WX10 = {}; } }
+async function loadWx(force) {
+  const id = D.port || 'jeju', tk = localStorage.getItem('vts_app_token'); wxLoadCache(id); if (!tk) return;
+  if (force || !WX10.at || Date.now() - WX10.at > 2 * 3600e3) { try { const j = await (await fetch(WORKER + '/wx10?id=' + id, { headers: { 'X-Token': tk } })).json(); if (j.days) { WX10 = { at: Date.now(), id, days: Object.fromEntries(j.days.map(x => [x.d, x])) }; try { localStorage.setItem('vts_sched_wx_' + id, JSON.stringify(WX10)); } catch (_) { /* 무시 */ } } } catch (_) { /* 예보 없이 */ } }
+  try { const j = await (await fetch(WORKER + '/wrn/days', { headers: { 'X-Token': tk } })).json(); if (j.days) { WRND = j.days; try { localStorage.setItem('vts_sched_wrnd', JSON.stringify(WRND)); } catch (_) { /* 무시 */ } } } catch (_) { /* 기록 없이 */ }
+  if (LAYER === 'wx') render();
+}
+const WXI = c => c === 0 ? '☀️' : c <= 2 ? '🌤️' : c === 3 ? '☁️' : c <= 48 ? '🌫️' : c <= 57 ? '🌦️' : c <= 67 ? '🌧️' : c <= 77 ? '🌨️' : c <= 82 ? '🌧️' : c <= 86 ? '🌨️' : '⛈️';
+const WRC = { 풍랑주의보: '#4dabf7', 풍랑경보: '#1c3faa', 태풍주의보: '#e64980', 태풍경보: '#c92a2a' };
 const tideOf = s => (PT.days && PT.days[s]) || ((D.port || 'jeju') === 'jeju' ? TIDE[s] : null);
 async function loadSpring() { const tk = localStorage.getItem('vts_app_token'); if (!tk) { SPMSG = '대조기: VTS 앱 등록이 필요해요'; return; } try { const r = await fetch(WORKER + '/tide/spring', { headers: { 'X-Token': tk } }); const j = await r.json(); SPMSG = j.error ? '대조기: ' + j.error : !j.spring ? '대조기: 서버 자료 없음' : (j.spring.big || []).length ? '' : '대조기: 계산된 날 없음'; if (LAYER === 'tide') render(); if (j.spring && j.spring.big) { setSpring(j.spring); try { const keep = {}, cut = ds(dn(todayS()) - 62); Object.keys(TIDE).filter(k => k >= cut).forEach(k => { keep[k] = TIDE[k]; }); localStorage.setItem('vts_sched_tide', JSON.stringify(keep)); } catch (_) { /* 무시 */ } try { localStorage.setItem('vts_spring', JSON.stringify({ sp: j.spring, at: Date.now() })); } catch (_) { /* 무시 */ } render(); } } catch (e) { SPMSG = '대조기: 불러오기 실패 (' + e.message + ')'; if (LAYER === 'tide') render(); } }
 
@@ -291,8 +309,8 @@ let LAYER = D.layer || 'memo';
 const MUL8 = ['8물', '9물', '10물', '11물', '12물', '13물', '14물', '조금', '1물', '2물', '3물', '4물', '5물', '6물', '7물']; // 8물때식(남해·제주): 음력 1·16일 = 8물
 const mulTtae = d => MUL8[(d - 1) % 15];
 const SRC = {}; const SR = s => { const p = PORTS.find(x => x[0] === (D.port || 'jeju')) || PORTS[0], k = p[0] + s; return SRC[k] || (SRC[k] = sunRiseSet(s, [p[2], p[3]])); };
-function drawLayers() { $('lay').innerHTML = LAYERS.map(([k, t]) => `<button data-l="${k}" class="${k === LAYER ? 'on' : ''}${k === 'wx' ? ' soon' : ''}">${t}</button>`).join(''); }
-$('lay').onclick = e => { const b = e.target.closest('button'); if (!b) return; LAYER = b.dataset.l; D.layer = LAYER; save(); render(); if (LAYER === 'tide') loadPort(); };
+function drawLayers() { $('lay').innerHTML = LAYERS.map(([k, t]) => `<button data-l="${k}" class="${k === LAYER ? 'on' : ''}">${t}</button>`).join(''); }
+$('lay').onclick = e => { const b = e.target.closest('button'); if (!b) return; LAYER = b.dataset.l; D.layer = LAYER; save(); render(); if (LAYER === 'tide') loadPort(); if (LAYER === 'wx') loadWx(); };
 
 // ---------- 화면 ----------
 let VY, VM, SELD = ''; // SELD: 마지막으로 누른 날짜
@@ -304,9 +322,9 @@ const djText = c => DAJIK.filter(k => c[k]).map(k => `${DJN[k]} <span class="pl"
 function render() {
   const y = VY, m = VM, tS = todayS();
   $('ttl').textContent = y + '. ' + String(m + 1).padStart(2, '0'); $('teamn').textContent = slotAt(tS) != null ? teamName(slotAt(tS)) : '팀 고르기';
-  const TCH = {}; D.hist.forEach((h, i) => { if (i > 0) TCH[h.f] = teamName(h.s); });
-  const TRUN = {}; D.hist.forEach((h, i) => { if (i === 0) return; const e = ds(dn(h.f.slice(0, 8) + '01') + new Date(Date.UTC(+h.f.slice(0, 4), +h.f.slice(5, 7), 0)).getUTCDate() - 1); for (let x = dn(h.f); x <= dn(e); x++) TRUN[ds(x)] = teamName(h.s); }); // 바뀐 날~그 달 말일
-  const TPRE = {}; D.hist.forEach((h, i) => { if (i === 0) return; const old = teamName(slotAt(ds(dn(h.f) - 1))); for (let x = dn(h.f.slice(0, 8) + '01'); x < dn(h.f); x++) if (!TRUN[ds(x)]) TPRE[ds(x)] = old; }); // 그 달 1일~바뀌기 전날: 이전 팀
+  const TCH = {}; D.hist.forEach((h, i) => { if (i > 0) TCH[h.f] = teamName(h.s, h.f); });
+  const TRUN = {}; D.hist.forEach((h, i) => { if (i === 0) return; const e = ds(dn(h.f.slice(0, 8) + '01') + new Date(Date.UTC(+h.f.slice(0, 4), +h.f.slice(5, 7), 0)).getUTCDate() - 1); for (let x = dn(h.f); x <= dn(e); x++) TRUN[ds(x)] = teamName(h.s, ds(x)); }); // 바뀐 날~그 달 말일
+  const TPRE = {}; D.hist.forEach((h, i) => { if (i === 0) return; const old = teamName(slotAt(ds(dn(h.f) - 1)), ds(dn(h.f) - 1)); for (let x = dn(h.f.slice(0, 8) + '01'); x < dn(h.f); x++) if (!TRUN[ds(x)]) TPRE[ds(x)] = old; }); // 그 달 1일~바뀌기 전날: 이전 팀
   $('head').src = 'img/cap-head-' + headTheme(tS) + '.webp'; $('head').onerror = function () { this.onerror = null; this.src = 'img/cap-head.png'; };
   const first = new Date(Date.UTC(y, m, 1)).getUTCDay(), last = new Date(Date.UTC(y, m + 1, 0)).getUTCDate(), rows = Math.ceil((first + last) / 7);
   const n0 = dn(ymd(y, m, 1)) - first, n1 = n0 + rows * 7 - 1, MN = moons(n0 - 5, n1 + 5), pay = payDay(y, m);
@@ -320,17 +338,18 @@ function render() {
     if (LAYER === 'tide') { const mt = mulTtae(l.d), te = tideOf(s) || [];
       body = `<div class="mt${/^[678]물/.test(mt) ? ' st' : mt === '조금' ? ' jg' : ''}">${mt}${MN.fl.has(n) ? '🌕' : MN.nw.has(n) ? '🌑' : ''}</div>${SPRING.has(s) ? '<div class="spt">대조기</div>' : ''}${te.length ? `<div class="hl">${te.map(x => `<div class="${x[0] === 'H' ? 'h' : 'l'}">${x[0] === 'H' ? '▲' : '▼'}${x[1]}</div>`).join('')}</div>` : ''}`; }
     else if (LAYER === 'team') { const by = {}, my = slotAt(s); TEAMS.forEach(t => { const k = PAT[(((n - dn(PAT0) + t.o) % 6) + 6) % 6]; (by[k] = by[k] || []).push(t); });
-      body = ['주간', '종일', '야간', '휴무'].filter(k => by[k]).map(k => `<div class="tm" style="--t:${col(k)}"><b>${k}</b> ${by[k].map(t => t.o === my ? `<u>${t.n.replace('팀', '')}</u>` : t.n.replace('팀', '')).join('·')}팀</div>`).join(''); }
+      body = ['주간', '종일', '야간', '휴무'].filter(k => by[k]).map(k => `<div class="tm" style="--t:${col(k)}"><b>${k}</b> ${by[k].map(t => { const nm = nameAt(t.o, s).replace('팀', ''); return t.o === my ? `<u>${nm}</u>` : nm; }).join('·')}팀</div>`).join(''); }
+    else if (LAYER === 'wx') { const f = WX10.days && WX10.days[s], wr = WRND[s];
+      body = (wr ? `<div class="wrb" style="background:${WRC[wr.k] || '#4dabf7'}">${wr.k}</div>` : '') + (f ? `<div class="wxi">${WXI(f.c)}</div><div class="wxt"><b class="hi">${f.hi}°</b>/<b class="lo">${f.lo}°</b></div>${f.p >= 30 ? `<div class="wxs">☔${f.p}%</div>` : ''}${f.wv != null ? `<div class="wxs${f.wv >= 3 ? ' bad' : f.wv >= 2 ? ' warn' : ''}">🌊${f.wv}m</div>` : ''}${f.w >= 10 ? `<div class="wxs bad">💨${f.w}m/s</div>` : ''}` : ''); }
     else if (LAYER === 'memo') body = `<div class="hn${hol ? '' : ' g'}">${ic ? `<span class="ic">${ic}</span>` : ''}${esc(label)}</div>${ms.slice(0, 3).map(x => `<div class="m" style="--c:${x.c}">${esc(x.t)}</div>`).join('')}${ms.length > 3 ? `<div class="more">+${ms.length - 3}</div>` : ''}`;
     h += `<div style="--k:${sh ? col(sh) : '#fff'}" class="c${sh ? ' k-' + (DAJIK.includes(sh) || GT.includes(sh) ? 'dj' : sh === '휴무' ? 'off' : 'on') : ''}${out ? ' o' : ''}${s === tS ? ' t' : ''}${s === SELD ? ' pick' : ''}${TCH[s] ? ' tcd' : TRUN[s] ? ' tcr' : ''}${LAYER === 'tide' && SPRING.has(s) ? ' sp' : ''}${LAYER === 'tide' && ml(n) ? ' mls' : ''}" data-d="${s}"><div class="top">${sh ? `<span class="bd${bdc(sh)}${D.ov[s] ? ' ch' : ''}" style="background-color:${col(sh)}">${sh}</span>` : ''}<span style="flex:1"></span><span class="n${w === 0 || hol ? ' su' : w === 6 ? ' sa' : ''}">${+s.slice(8)}</span></div>${body}${TCH[s] ? `<span class="tcs">${TCH[s]}부터</span>` : TRUN[s] ? `<span class="tcm">${TRUN[s]}</span>` : TPRE[s] ? `<span class="tcm tco">${TPRE[s]}</span>` : ''}</div>`;
   }
   $('grid').innerHTML = h; drawLayers();
-  const sm = $('soonmsg'); if (sm) sm.remove(); if (LAYER === 'tide') { const pid = D.port || 'jeju'; $('lay').insertAdjacentHTML('afterend', `<div class="soonmsg ptbar" id="soonmsg">📍 <select id="ptsel">${PORTS.map(([k, n]) => `<option value="${k}"${k === pid ? ' selected' : ''}>${n}</option>`).join('')}</select> <span>🌅${SR(tS)[0]} 🌇${SR(tS)[1]} <small>(오늘)</small></span><span style="width:100%;font-size:12px">${spRanges() || SPMSG || '대조기 없음'}</span>${PT.refN && PT.ref !== pid ? `<span style="width:100%;font-size:12px">만조·간조는 예보지점이 없어 가까운 <b>${PT.refN}</b> 값</span>` : ''}</div>`); $('ptsel').onchange = e => { D.port = e.target.value; save(); ptLoadCache(D.port); render(); loadPort(true); }; }
-  else if (LAYER === 'wx') $('lay').insertAdjacentHTML('afterend', '<div class="soonmsg" id="soonmsg">🌤 날씨(10일 예보·지난 특보 기록)는 다음 업데이트에서 열려요. 서버 작업이 필요해요.</div>');
+  const sm = $('soonmsg'); if (sm) sm.remove(); if (LAYER === 'tide' || LAYER === 'wx') { const pid = D.port || 'jeju'; $('lay').insertAdjacentHTML('afterend', `<div class="soonmsg ptbar" id="soonmsg">📍 <select id="ptsel">${PORTS.map(([k, n]) => `<option value="${k}"${k === pid ? ' selected' : ''}>${n}</option>`).join('')}</select> <span>🌅${SR(tS)[0]} 🌇${SR(tS)[1]} <small>(오늘)</small></span><span style="width:100%;font-size:12px">${LAYER === 'wx' ? '앞으로 10일 날씨 예보 · 지난 날은 특보 있었던 날 표시' : spRanges() || SPMSG || '대조기 없음'}</span>${LAYER === 'tide' && PT.refN && PT.ref !== pid ? `<span style="width:100%;font-size:12px">만조·간조는 예보지점이 없어 가까운 <b>${PT.refN}</b> 값</span>` : ''}</div>`); $('ptsel').onchange = e => { D.port = e.target.value; save(); ptLoadCache(D.port); wxLoadCache(D.port); render(); loadPort(true); loadWx(true); }; }
   const c = monthCount(y, m), t = djTotal(c);
   $('tired').innerHTML = `<img src="img/cap-tired${tiredLv(t)}.webp" alt=""><div><b>${m + 1}월 대직 ${t}회</b><span>${djText(c)}</span></div>`;
   $('sum').innerHTML = `<b style="color:#2457c5">${m + 1}월 근무</b><br>${['주간', '야간', '종일', ...DAJIK, ...GT, '휴무'].filter(k => c[k]).map(k => `<span class="chip${DAJIK.includes(k) ? ' djo' : GT.includes(k) ? ' gto' : ''}" style="--k:${col(k)}">${k} ${c[k]}</span>`).join('') || '팀을 먼저 골라 주세요'}${slotAt(ymd(y, m, last)) != null ? `<br><span class="note">내 팀: ${teamName(slotAt(ymd(y, m, last)))}${pay ? ` · 급여일 ${md(pay)}` : ''}</span>` : ''}`;
-  $('lg').innerHTML = LAYER === 'tide' ? '<span><i style="background:#15aabf;width:4px;height:13px;border-radius:1px"></i>대조기</span><span><i style="background:#5c63a8;height:3px"></i>무월광기</span><span style="color:#e8590c;font-weight:800">6~8물 = 물살 셈</span><span style="color:#1c7ed6;font-weight:800">조금</span><span><b style="color:#e03131">▲만조</b> · <b style="color:#1c7ed6">▼간조</b> (앞으로 약 한 달)</span><span>다른 날 일출·일몰은 날짜를 누르면 나와요</span><span>물때: 8물때식(제주·남해)</span>' : LAYER === 'team' ? '<span>그날 근무별로 어느 팀인지 (<b style="background:#2563c9;color:#fff;border-radius:3px;padding:0 3px">1</b> = 내 팀)</span>' : '<span><i style="border:2px solid #f59f00;background:#fffbea"></i>오늘</span><span><i style="border:2px solid #2563c9"></i>누른 날</span><span><b class="tcs" style="position:static;display:inline-block;border-left:4px solid #4c2fb0">2팀부터</b> 팀 바뀐 날 · <b class="tcm" style="position:static;display:inline-block">2팀</b> 그 달 말일까지 · <b class="tcm tco" style="position:static;display:inline-block">1팀</b> 바뀌기 전</span><span>대직 = <b style="border:1.6px solid #f2803a;color:#f2803a;border-radius:6px;padding:0 3px;font-size:11px">주대</b> 테두리</span><span><i style="background:#15aabf;width:4px;height:13px;border-radius:1px"></i>대조기(왼쪽 줄)</span><span><i style="background:#343a7a"></i>무월광기</span><span>🌕 보름 · 🌑 그믐</span><span>💰 급여일</span><span>🟠 바꾼 날</span>';
+  $('lg').innerHTML = LAYER === 'wx' ? '<span><b style="color:#e03131">최고</b>/<b style="color:#1c7ed6">최저</b> 기온</span><span>☔ 비 올 확률 30% 이상</span><span>🌊 최대 파고 (2m↑ 주황, 3m↑ 빨강)</span><span>💨 최대 풍속 10m/s 이상</span><span><b style="background:#4dabf7;color:#fff;border-radius:5px;padding:0 4px">풍랑주의보</b> 그날 특보 있었음 (12/1부터 기록)</span><span>예보: open-meteo</span>' : LAYER === 'tide' ? '<span><i style="background:#15aabf;width:4px;height:13px;border-radius:1px"></i>대조기</span><span><i style="background:#5c63a8;height:3px"></i>무월광기</span><span style="color:#e8590c;font-weight:800">6~8물 = 물살 셈</span><span style="color:#1c7ed6;font-weight:800">조금</span><span><b style="color:#e03131">▲만조</b> · <b style="color:#1c7ed6">▼간조</b> (앞으로 약 한 달)</span><span>다른 날 일출·일몰은 날짜를 누르면 나와요</span><span>물때: 8물때식(제주·남해)</span>' : LAYER === 'team' ? '<span>그날 근무별로 어느 팀인지 (<b style="background:#2563c9;color:#fff;border-radius:3px;padding:0 3px">1</b> = 내 팀)</span>' : '<span><i style="border:2px solid #f59f00;background:#fffbea"></i>오늘</span><span><i style="border:2px solid #2563c9"></i>누른 날</span><span><b class="tcs" style="position:static;display:inline-block;border-left:4px solid #4c2fb0">2팀부터</b> 팀 바뀐 날 · <b class="tcm" style="position:static;display:inline-block">2팀</b> 그 달 말일까지 · <b class="tcm tco" style="position:static;display:inline-block">1팀</b> 바뀌기 전</span><span>대직 = <b style="border:1.6px solid #f2803a;color:#f2803a;border-radius:6px;padding:0 3px;font-size:11px">주대</b> 테두리</span><span><i style="background:#15aabf;width:4px;height:13px;border-radius:1px"></i>대조기(왼쪽 줄)</span><span><i style="background:#343a7a"></i>무월광기</span><span>🌕 보름 · 🌑 그믐</span><span>💰 급여일</span><span>🟠 바꾼 날</span>';
 }
 function memos(s) { // 그 날 메모(반복 메모 포함)
   const out = [], t = dn(s), wd = wdOf(s), dd = +s.slice(8), mmdd = s.slice(5);
@@ -364,12 +383,12 @@ function dayView(s) {
     <div class="madd"><input type="text" id="mt" placeholder="메모 쓰기 (예: 미용실 10:30)" maxlength="40"><button id="madd">저장</button></div>
     <div class="mopt"><div class="cols">${MCOL.map(c => `<b data-c="${c}" class="${c === DS.c ? 'sel' : ''}" style="background:${c}"></b>`).join('')}</div><div class="rp">${[['', '한 번'], ['w', '매주'], ['m', '매월'], ['y', '매년']].map(([k, t]) => `<button data-r="${k}" class="${DS.r === k ? 'sel' : ''}">${t}</button>`).join('')}</div></div>
   </div></div>
-  <div class="box"><div class="bh">근무 스케줄</div><div class="bb"><div class="cur">${sh ? `<span class="bd${bdc(sh)}" style="--k:${col(sh)};background-color:${col(sh)}">${GTN[sh] || sh}</span>` : '<span class="note">팀을 골라 주세요</span>'}<span class="note">${D.ov[s] ? `원래 ${base || '-'} → 바꿈` : base ? teamName(slotAt(s)) + ' 순서' : ''}</span>${D.ov[s] ? `<button class="auto" data-sh="">↺ 변경 취소</button>` : ''}</div>
+  <div class="box"><div class="bh">근무 스케줄</div><div class="bb"><div class="cur">${sh ? `<span class="bd${bdc(sh)}" style="--k:${col(sh)};background-color:${col(sh)}">${GTN[sh] || sh}</span>` : '<span class="note">팀을 골라 주세요</span>'}<span class="note">${D.ov[s] ? `원래 ${base || '-'} → 바꿈` : base ? teamName(slotAt(s), s) + ' 순서' : ''}</span>${D.ov[s] ? `<button class="auto" data-sh="">↺ 변경 취소</button>` : ''}</div>
     <div class="tabs">${grp.map(([g]) => `<button data-tab="${g}" class="${g === tab ? 'sel' : ''}">${g}</button>`).join('')}</div>
     <div class="sb">${grp.find(x => x[0] === tab)[1].map(k => `<button data-sh="${k}" class="bd${bdc(k)}${k === sh && D.ov[s] ? ' sel' : ''}" style="--k:${col(k)};background-color:${col(k)}">${GTN[k] || k}</button>`).join('')}</div>
   </div></div>
-  <div class="box"><div class="bh">바다 · 해 <small>${portN(D.port || 'jeju')}</small></div><div class="bb sea">
-    <div>${sea}</div><div>🌅 일출 ${sr} · 🌇 일몰 ${ss}</div>
+  <div class="box"><div class="bh">바다 · 해 · 날씨 <small>${portN(D.port || 'jeju')}</small></div><div class="bb sea">
+    <div>${sea}</div><div>🌅 일출 ${sr} · 🌇 일몰 ${ss}</div>${WX10.days && WX10.days[s] ? (f => `<div>${WXI(f.c)} <b class="h">${f.hi}°</b>/<b class="l">${f.lo}°</b> · ☔${f.p}% · 💨${f.w}m/s${f.wv != null ? ' · 🌊' + f.wv + 'm' : ''}</div>`)(WX10.days[s]) : ''}${WRND[s] ? `<div>⚠️ 그날 <b style="color:${WRC[WRND[s].k]}">${WRND[s].k}</b> (${WRND[s].n}개 해역)</div>` : ''}
     ${te ? `<div><b class="h">만조</b> ${te.filter(x => x[0] === 'H').map(x => x[1] + ' <small>' + x[2] + '</small>').join(' · ')}</div><div><b class="l">간조</b> ${te.filter(x => x[0] === 'L').map(x => x[1] + ' <small>' + x[2] + '</small>').join(' · ')} <small>(cm)</small></div>` : '<div class="note">만조·간조 자료 없음 (약 한 달 앞까지만)</div>'}
   </div></div>
   <div class="foot"><button id="shclose">닫기</button></div>`, 'dv');
@@ -396,6 +415,8 @@ $('sh').addEventListener('click', e => {
   else if (b.id === 'ovclr') { if (confirm('바꾼 근무(대직·연가)를 모두 지우고 팀 순서대로 되돌릴까요? 메모는 남아요.')) { D.ov = {}; save(); closeSh(); } }
   else if (b.id === 'exp') { const t = JSON.stringify(D); const done = () => alert('백업 글자를 복사했어요.\n카톡 "나에게 보내기" 등에 붙여넣어 두세요.'); if (navigator.clipboard) navigator.clipboard.writeText(t).then(done, () => prompt('아래 글자를 복사해 두세요', t)); else prompt('아래 글자를 복사해 두세요', t); }
   else if (b.id === 'imp') { try { const d = JSON.parse($('impt').value.trim()); if (!d.hist || !d.ov || !d.memo) throw 0; if (!confirm('지금 스케줄표를 백업 내용으로 바꿀까요?')) return; Object.keys(D).forEach(k => delete D[k]); Object.assign(D, d); save(); closeSh(); } catch (_) { alert('백업 글자가 올바르지 않아요'); } }
+  else if (b.id === 'tnsave') { const f = $('tnf').value; if (!f) return alert('적용 날짜를 골라 주세요'); const n = {}; TEAMS.forEach(t => { n[t.o] = ($('tn' + t.o).value || '').trim() || t.n; }); if (new Set(Object.values(n)).size < 3) return alert('세 조의 이름이 서로 달라야 해요'); if (!confirm(f + '부터 팀 이름을 바꿀까요? 모든 사람에게 적용돼요.')) return; teamAdminSave([...TNAMES.filter(x => x.f !== f), { f, n }]); }
+  else if (b.dataset.tndel) { if (!confirm('이 팀 이름 기록을 지울까요? 모든 사람에게 적용돼요.')) return; teamAdminSave(TNAMES.filter((x, i) => i !== +b.dataset.tndel)); }
   else if (b.id === 'shclose' || b.id === 'shx') closeSh();
 });
 $('sh').addEventListener('input', e => { const k = e.target.dataset && e.target.dataset.col; if (k) { D.col[k] = e.target.value; save(); const sp = e.target.previousElementSibling; if (sp) sp.style.background = e.target.value; } });
@@ -404,19 +425,30 @@ $('grid').addEventListener('click', e => { const c = e.target.closest('.c'); if 
 
 // ----- 처음: 팀 고르기 -----
 function firstRun() {
-  const t = (localStorage.getItem('vts_app_team') || '').replace(/[^0-9]/g, ''), sug = TEAMS.find(x => x.n === t + '팀');
-  openSh(`<h2>👋 반가워요!</h2><div class="sub">내 팀을 골라 주세요. 근무 순서가 자동으로 채워져요.${sug ? `<br>VTS 앱에는 <b>${sug.n}</b>으로 등록돼 있어요.` : ''}</div><h3>내 팀</h3><div class="sb">${TEAMS.map(x => `<button data-first="${x.o}" style="background:${sug && sug.o === x.o ? '#2563c9' : '#6b7280'}">${x.n}</button>`).join('')}</div><div class="note" style="margin-top:10px">나중에 ⚙ 설정 → 팀 변경에서 바꿀 수 있어요.</div>`);
+  const t = (localStorage.getItem('vts_app_team') || '').replace(/[^0-9]/g, ''), sug0 = TEAMS.find(x => teamName(x.o) === t + '팀'), sug = sug0 ? { o: sug0.o, n: teamName(sug0.o) } : null;
+  openSh(`<h2>👋 반가워요!</h2><div class="sub">내 팀을 골라 주세요. 근무 순서가 자동으로 채워져요.${sug ? `<br>VTS 앱에는 <b>${sug.n}</b>으로 등록돼 있어요.` : ''}</div><h3>내 팀</h3><div class="sb">${TEAMS.map(x => `<button data-first="${x.o}" style="background:${sug && sug.o === x.o ? '#2563c9' : '#6b7280'}">${teamName(x.o)}</button>`).join('')}</div><div class="note" style="margin-top:10px">나중에 ⚙ 설정 → 팀 변경에서 바꿀 수 있어요.</div>`);
 }
 
 // ----- 설정 -----
-function teamPart() { return `<h3>내 팀 · 팀 변경</h3>${D.hist.map((h, i) => `<div class="hist"><span>${i === 0 ? '처음부터' : md(h.f) + (h.f.slice(0, 4) !== todayS().slice(0, 4) ? ' (' + h.f.slice(0, 4) + ')' : '') + '부터'} → <b style="color:#2457c5">${teamName(h.s)}</b></span>${i > 0 ? `<button data-hdel="${i}">삭제</button>` : ''}</div>`).join('')}
-  <div class="rp" style="align-items:center"><input type="date" id="tf" value="${todayS()}" style="flex:1"><select id="tt" style="width:90px">${TEAMS.map(x => `<option value="${x.o}">${x.n}</option>`).join('')}</select></div>
+function teamPart() { return `<h3>내 팀 · 팀 변경</h3>${D.hist.map((h, i) => `<div class="hist"><span>${i === 0 ? '처음부터' : md(h.f) + (h.f.slice(0, 4) !== todayS().slice(0, 4) ? ' (' + h.f.slice(0, 4) + ')' : '') + '부터'} → <b style="color:#2457c5">${teamName(h.s, h.f)}</b></span>${i > 0 ? `<button data-hdel="${i}">삭제</button>` : ''}</div>`).join('')}
+  <div class="rp" style="align-items:center"><input type="date" id="tf" value="${todayS()}" style="flex:1"><select id="tt" style="width:90px">${TEAMS.map(x => `<option value="${x.o}">${teamName(x.o)}</option>`).join('')}</select></div>
   <button class="btn pri" id="tchg">팀 변경 저장</button><div class="note">고른 날짜부터 새 팀 순서로 나오고, 그 전은 옛 팀 그대로예요. 대직·메모는 그대로 남아요.</div>`; }
 function teamSheet() { openSh(`<h2>👥 팀 변경</h2><div class="sub">다른 팀으로 옮기면 <b>옮기는 날짜</b>와 <b>새 팀</b>을 골라 저장하세요. 그 날부터 새 팀 순서로 바뀌고, 달력에 <b class="tcm">⇄</b> 표시가 생겨요.</div>${teamPart()}`); }
+const SLOTD = { 0: '11/29 주간', 4: '12/1 주간', 2: '12/3 주간' }; // 순서 자리 설명(2026년 기준일)
+function teamAdminPart() {
+  if (!TEDIT) return '';
+  return `<h3>👑 팀 이름 정하기 <small class="note">(총괄관리자만 보여요)</small></h3><div class="note">팀장 바뀜 등으로 팀 이름이 바뀌면, 적용 날짜와 순서 자리별 새 이름을 저장하세요. 모든 사람 스케줄표에 그날부터 새 이름이 나와요. 각자 고른 팀 순서는 그대로예요.</div>
+  ${TNAMES.map((x, i) => `<div class="hist"><span>${x.f}부터 · ${TEAMS.map(t => SLOTD[t.o].split(' ')[0] + '조=' + esc(x.n[t.o] || t.n)).join(' · ')}</span><button data-tndel="${i}">삭제</button></div>`).join('') || '<div class="note">아직 바꾼 기록 없음 (기본: 1팀·2팀·3팀)</div>'}
+  <div class="rp" style="align-items:center"><span>적용 날짜</span><input type="date" id="tnf" value="${todayS()}" style="flex:1"></div>
+  ${TEAMS.map(t => `<div class="rp" style="align-items:center"><span style="min-width:120px">${SLOTD[t.o]} 하던 조</span><input type="text" id="tn${t.o}" value="${esc(teamName(t.o))}" maxlength="8" style="flex:1"></div>`).join('')}
+  <button class="btn pri" id="tnsave">팀 이름 저장 (전체 적용)</button>`;
+}
+async function teamAdminSave(list) { const tk = localStorage.getItem('vts_app_token'); try { const r = await fetch(WORKER + '/cal/teams', { method: 'POST', headers: { 'X-Token': tk, 'Content-Type': 'application/json' }, body: JSON.stringify({ list }) }); const j = await r.json(); if (!j.ok) throw new Error(j.error || '저장 실패'); TNAMES = j.list; try { localStorage.setItem('vts_sched_tn', JSON.stringify(TNAMES)); } catch (_) { /* 무시 */ } toast('<b>✅ 팀 이름 저장</b><span>모든 사람 스케줄표에 적용돼요</span>'); settings(); render(); } catch (e) { alert('저장하지 못했어요: ' + e.message); } }
 function settings() {
   const ks = Object.keys(COL0);
   openSh(`<h2>⚙ 설정</h2>
   ${teamPart()}
+  ${teamAdminPart()}
   <h3>근무 색깔</h3>${ks.map(k => `<div class="crow"><span class="bd${bdc(k)}" style="background-color:${col(k)}">${k}</span><input type="color" data-col="${k}" value="${col(k)}"></div>`).join('')}<div class="rp"><button id="cres">기본 색으로</button></div>
   <h3>급여일</h3><div class="rp" style="align-items:center">매월 <input type="number" id="pay" min="0" max="31" value="${D.pay || 0}" style="width:80px">일 <button id="psave">저장</button></div><div class="note">주말·공휴일이면 앞당겨 표시해요. 0이면 표시 안 함.</div>
   <h3>바꾼 근무 초기화</h3><div class="rp"><button id="ovclr">대직·연가 모두 되돌리기</button></div>
@@ -437,5 +469,5 @@ $('today').onclick = () => { const t = todayS(); VY = +t.slice(0, 4); VM = +t.sl
 const Q = new URLSearchParams(location.search).get('d');
 $('today').onclick(); if (Q && /^\d{4}-\d{2}-\d{2}$/.test(Q)) { VY = +Q.slice(0, 4); VM = +Q.slice(5, 7) - 1; render(); }
 if (!D.hist.length) firstRun(); else if (Q && /^\d{4}-\d{2}-\d{2}$/.test(Q)) dayView(Q);
-ptLoadCache(D.port || 'jeju'); loadSpring(); loadPort(); if (LAYER === 'tide') render();
+ptLoadCache(D.port || 'jeju'); wxLoadCache(D.port || 'jeju'); loadSpring(); loadPort(); loadTeams(); if (LAYER === 'wx') loadWx(); if (LAYER === 'tide' || LAYER === 'wx') render();
 </script></body></html>
