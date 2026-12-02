@@ -138,6 +138,7 @@ input[type=text],input[type=date],input[type=number],textarea,select{width:100%;
 .cols b.sel{box-shadow:0 0 0 3px #111}
 .rp{display:flex;gap:6px;margin:6px 0;flex-wrap:wrap}
 .rp button,.btn{border:1.5px solid #cfd6e3;background:#fff;border-radius:10px;padding:6px 12px;font-size:14px;font-weight:700}
+.rpn{display:inline-flex;align-items:center;gap:3px;border:1.5px solid #cfd6e3;border-radius:10px;padding:2px 8px;font-size:14px;font-weight:700;background:#fff}.rpn.sel{border-color:#2563c9;background:#e7f0ff;color:#2563c9}.rpni{width:3.2em!important;padding:3px 4px!important;font-size:15px!important;text-align:center;border:1px solid #cfd6e3;border-radius:6px}
 .rp button.sel{background:#2563c9;color:#fff;border-color:#2563c9}
 .btn.pri{background:#2563c9;color:#fff;border-color:#2563c9;width:100%;padding:10px;font-size:16px;margin-top:6px}
 .note{font-size:13px;color:#6b7385;line-height:1.5}
@@ -147,6 +148,7 @@ input[type=text],input[type=date],input[type=number],textarea,select{width:100%;
 .hist{font-size:14px;background:#f6f8fb;border-radius:10px;padding:6px 10px;margin:4px 0;display:flex;justify-content:space-between;align-items:center}
 .hist button{border:0;background:#ffe3e3;color:#c92a2a;border-radius:8px;padding:2px 8px;font-size:14px}
 #tblk{position:fixed;inset:0;z-index:29;display:none;touch-action:none}#tblk.on{display:block}
+.was{font-size:12px;line-height:1.15;margin:1px 0 1px 4px;color:#868e96;font-weight:800}.was s{text-decoration:line-through #e03131 2px}
 #toast{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%) scale(.8);background:#fff;border-radius:20px;padding:14px 18px;box-shadow:0 10px 40px rgba(0,0,0,.3);z-index:30;text-align:center;opacity:0;pointer-events:none;transition:all .25s;width:min(86vw,330px)}
 #toast.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
 #toast img{width:110px;height:110px}
@@ -362,7 +364,7 @@ function render() {
     else if (LAYER === 'wx') { const f = WX10.days && WX10.days[s], wr = WRND[s];
       body = (wr ? `<div class="wrb" style="background:${WRC[wr.k] || '#4dabf7'}">${wr.k}</div>` : '') + (f ? `<div class="wxi">${WXI(f.c)}</div><div class="wxt"><b class="hi">${f.hi}°</b>/<b class="lo">${f.lo}°</b></div>${f.p >= 30 ? `<div class="wxs">☔${f.p}%</div>` : ''}${f.wv != null ? `<div class="wxs${f.wv >= 3 ? ' bad' : f.wv >= 2 ? ' warn' : ''}">🌊${f.wv}m</div>` : ''}${f.w >= 10 ? `<div class="wxs bad">💨${f.w}m/s</div>` : ''}` : ''); }
     else if (LAYER === 'memo') body = `<div class="hn${hol ? '' : ' g'}">${ic ? `<span class="ic">${ic}</span>` : ''}${esc(label)}</div>${ms.slice(0, 3).map(x => `<div class="m" style="--c:${x.c}">${x.al ? '🔔' : ''}${x.tm ? `<b class="mtt">${x.tm}</b> ` : ''}${esc(x.t)}</div>`).join('')}${ms.length > 3 ? `<div class="more">+${ms.length - 3}</div>` : ''}`;
-    h += `<div style="--k:${sh ? col(sh) : '#fff'}" class="c${sh ? ' k-' + (DAJIK.includes(sh) || GT.includes(sh) ? 'dj' : sh === '휴무' ? 'off' : 'on') : ''}${out ? ' o' : ''}${s === tS ? ' t' : ''}${s === SELD ? ' pick' : ''}${TCH[s] ? ' tcd' : TRUN[s] ? ' tcr' : ''}${LAYER === 'tide' && SPRING.has(s) ? ' sp' : ''}${LAYER === 'tide' && ml(n) ? ' mls' : ''}" data-d="${s}"><div class="top">${sh ? `<span class="bd${bdc(sh)}${D.ov[s] ? ' ch' : ''}" style="background-color:${col(sh)}">${sh}</span>` : ''}<span style="flex:1"></span><span class="n${w === 0 || hol ? ' su' : w === 6 ? ' sa' : ''}">${+s.slice(8)}</span></div>${body}${TCH[s] ? `<span class="tcs">${TCH[s]}부터</span>` : TRUN[s] ? `<span class="tcm">${TRUN[s]}</span>` : TPRE[s] ? `<span class="tcm tco">${TPRE[s]}</span>` : ''}</div>`;
+    h += `<div style="--k:${sh ? col(sh) : '#fff'}" class="c${sh ? ' k-' + (DAJIK.includes(sh) || GT.includes(sh) ? 'dj' : sh === '휴무' ? 'off' : 'on') : ''}${out ? ' o' : ''}${s === tS ? ' t' : ''}${s === SELD ? ' pick' : ''}${TCH[s] ? ' tcd' : TRUN[s] ? ' tcr' : ''}${LAYER === 'tide' && SPRING.has(s) ? ' sp' : ''}${LAYER === 'tide' && ml(n) ? ' mls' : ''}" data-d="${s}"><div class="top">${sh ? `<span class="bd${bdc(sh)}${D.ov[s] ? ' ch' : ''}" style="background-color:${col(sh)}">${sh}</span>` : ''}<span style="flex:1"></span><span class="n${w === 0 || hol ? ' su' : w === 6 ? ' sa' : ''}">${+s.slice(8)}</span></div>${(() => { const b0 = D.ov[s] ? baseShift(s) : ''; return b0 && b0 !== '휴무' && b0 !== sh ? `<div class="was"><s>${b0}</s></div>` : ''; })()}${body}${TCH[s] ? `<span class="tcs">${TCH[s]}부터</span>` : TRUN[s] ? `<span class="tcm">${TRUN[s]}</span>` : TPRE[s] ? `<span class="tcm tco">${TPRE[s]}</span>` : ''}</div>`;
   }
   $('grid').innerHTML = h; drawLayers();
   const sm = $('soonmsg'); if (sm) sm.remove(); if (LAYER === 'tide' || LAYER === 'wx') { const pid = D.port || 'jeju'; $('lay').insertAdjacentHTML('afterend', `<div class="soonmsg ptbar" id="soonmsg">📍 <select id="ptsel">${PORTS.map(([k, n]) => `<option value="${k}"${k === pid ? ' selected' : ''}>${n}</option>`).join('')}</select> <span>🌅${SR(tS)[0]} 🌇${SR(tS)[1]} <small>(오늘)</small></span><span style="width:100%;font-size:12px">${LAYER === 'wx' ? '앞으로 10일 날씨 예보 · 지난 날은 특보 있었던 날 표시' : spRanges() || SPMSG || '대조기 없음'}</span>${LAYER === 'tide' && PT.refN && PT.ref !== pid ? `<span style="width:100%;font-size:12px">만조·간조는 예보지점이 없어 가까운 <b>${PT.refN}</b> 값</span>` : ''}</div>`); $('ptsel').onchange = e => { D.port = e.target.value; save(); ptLoadCache(D.port); wxLoadCache(D.port); render(); loadPort(true); loadWx(true); }; }
@@ -382,7 +384,7 @@ function memos(s) { // 그 날 메모(반복 메모 포함)
   const out = [], t = dn(s), wd = wdOf(s), dd = +s.slice(8), mmdd = s.slice(5);
   Object.entries(D.memo).forEach(([k, arr]) => arr.forEach((x, i) => {
     if (k === s) out.push({ ...x, k, i });
-    else if (x.r && t > dn(k) && ((x.r === 'w' && wdOf(k) === wd) || (x.r === 'm' && +k.slice(8) === dd) || (x.r === 'y' && k.slice(5) === mmdd))) out.push({ ...x, k, i, rep: 1 });
+    else if (x.r && t > dn(k) && ((x.r === 'w' && wdOf(k) === wd) || (/^m\d*$/.test(x.r) && +k.slice(8) === dd && ((+s.slice(0, 4) - +k.slice(0, 4)) * 12 + (+s.slice(5, 7) - +k.slice(5, 7))) % (+x.r.slice(1) || 1) === 0) || (x.r === 'y' && k.slice(5) === mmdd))) out.push({ ...x, k, i, rep: 1 });
   })); return out;
 }
 function go(dm) { const d = new Date(Date.UTC(VY, VM + dm, 1)); VY = d.getUTCFullYear(); VM = d.getUTCMonth(); render(); }
@@ -408,11 +410,14 @@ document.addEventListener('focusout', e => { if (e.target.id === 'mtm' && e.targ
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.apb button'); if (b) { setAP(b.dataset.ap); const el = $('mtm'); if (el && el.value) tmNorm(el); return; }
   if (e.target.id === 'mtclk') { const p = $('mtp'); p.value = tmVal() || ''; try { p.showPicker(); } catch (_) { p.focus(); p.click(); } } });
 document.addEventListener('focusin', e => { const el = e.target; if (!el.matches || !el.matches('#sh input[type=text]')) return; setTimeout(() => { try { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (_) {} }, 300); });
+document.addEventListener('input', e => { if (!e.target.classList || !e.target.classList.contains('rpni')) return; const n = Math.min(36, Math.max(0, parseInt(e.target.value, 10) || 0)); const box = e.target.closest('.rp');
+  if (n >= 1) { DS.r = n === 1 ? 'm' : 'm' + n; box.querySelectorAll('button[data-r]').forEach(x => x.classList.toggle('sel', x.dataset.r === DS.r)); e.target.parentNode.classList.toggle('sel', !box.querySelector('button[data-r].sel')); }
+  else { e.target.parentNode.classList.remove('sel'); } });
 function toast(html, block) { const t = $('toast'), k = $('tblk'); t.innerHTML = html; t.classList.add('on'); k.classList.toggle('on', !!block); clearTimeout(toastT); toastT = setTimeout(() => { t.classList.remove('on'); k.classList.remove('on'); }, 2600); }
 $('toast').onclick = () => $('toast').classList.remove('on');
 
 // ----- 날짜 눌렀을 때 -----
-const RPN = { w: '매주', m: '매월', y: '매년' };
+const RPN = { w: '매주', m: '매월', y: '매년' }, rpName = r => RPN[r] || (/^m\d+$/.test(r) ? r.slice(1) + '개월마다' : '');
 let DS = { s: '', c: MCOL[0], r: '' };
 function dayView(s) {
   if (DS.s !== s) { DS.mm = 'q'; DS.pre = 0; DS.tm = ''; DS.r = ''; }
@@ -423,15 +428,15 @@ function dayView(s) {
   const sea = [`${mulTtae(l.d)}`, SPRING.has(s) ? '🌊 대조기' : '', MN.fl.has(n) ? '🌕 보름' : MN.nw.has(n) ? '🌑 그믐' : '', [...MN.nw].some(x => Math.abs(x - n) <= 3) ? '무월광기' : ''].filter(Boolean).join(' · ');
   openSh(`<div class="dvh"><b>${s}</b><span>(음) ${l.leap ? '윤' : ''}${l.m}월 ${l.d}일 · ${WD[wdOf(s)]}요일</span>${tags ? `<div>${tags}</div>` : ''}</div>
   <div class="box"><div class="bh">메모 <small>🔒 이 폰에만</small></div><div class="bb">
-    ${ms.map(x => `<div class="ml" style="--c:${x.c}"><span>${x.al ? '🔔 ' : ''}${x.tm ? `<b>${x.tm}</b> ` : ''}${esc(x.t)}${x.al && x.pre ? ` <small>${x.pre}분 전 알림</small>` : ''}${x.r ? ` <small>${RPN[x.r]}${x.rep ? ' · ' + md(x.k) + '부터' : ''}</small>` : ''}</span><button data-del="${x.k}|${x.i}">삭제</button></div>`).join('')}
+    ${ms.map(x => `<div class="ml" style="--c:${x.c}"><span>${x.al ? '🔔 ' : ''}${x.tm ? `<b>${x.tm}</b> ` : ''}${esc(x.t)}${x.al && x.pre ? ` <small>${x.pre}분 전 알림</small>` : ''}${x.r ? ` <small>${rpName(x.r)}${x.rep ? ' · ' + md(x.k) + '부터' : ''}</small>` : ''}</span><button data-del="${x.k}|${x.i}">삭제</button></div>`).join('')}
     <div class="mtab"><button data-mm="q" class="${DS.mm !== 'a' ? 'sel' : ''}">📝 간단 메모</button><button data-mm="a" class="${DS.mm === 'a' ? 'sel' : ''}">🔔 알림 메모</button></div>
     ${DS.mm !== 'a' ? `<div class="madd"><input type="text" id="mt" autocomplete="off" autocorrect="off" enterkeyhint="done" placeholder="메모 쓰고 저장 (예: 카드값)" maxlength="40"><button id="madd">저장</button></div>
-    <div class="mopt"><div class="cols">${MCOL.map(c => `<b data-c="${c}" class="${c === DS.c ? 'sel' : ''}" style="background:${c}"></b>`).join('')}</div><div class="rp">${[['', '한 번'], ['w', '매주'], ['m', '매월'], ['y', '매년']].map(([k, t]) => `<button data-r="${k}" class="${DS.r === k ? 'sel' : ''}">${t}</button>`).join('')}</div></div>`
+    <div class="mopt"><div class="cols">${MCOL.map(c => `<b data-c="${c}" class="${c === DS.c ? 'sel' : ''}" style="background:${c}"></b>`).join('')}</div><div class="rp">${[['', '한 번'], ['w', '매주'], ['m', '매월'], ['m2', '2개월'], ['m3', '3개월'], ['m6', '6개월'], ['y', '매년']].map(([k, t]) => `<button data-r="${k}" class="${DS.r === k ? 'sel' : ''}">${t}</button>`).join('')}<span class="rpn${/^m\d+$/.test(DS.r || '') && !['m2', 'm3', 'm6'].includes(DS.r) ? ' sel' : ''}">직접 <input type="number" class="rpni" inputmode="numeric" min="1" max="36" placeholder="4" value="${/^m\d+$/.test(DS.r || '') && !['m2', 'm3', 'm6'].includes(DS.r) ? DS.r.slice(1) : ''}">개월</span></div></div>`
     : TOKEN() ? `<div class="madd"><input type="text" id="mt" autocomplete="off" autocorrect="off" enterkeyhint="done" placeholder="알림 내용 (예: 미용실)" maxlength="40"></div>
     <div class="mtime"><span>⏰ 시간</span><div class="apb">${(([v, a]) => `<button type="button" data-ap="am" class="${a === 'am' ? 'sel' : ''}">오전</button><button type="button" data-ap="pm" class="${a === 'pm' ? 'sel' : ''}">오후</button></div><input type="text" id="mtm" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="9:30" value="${v}">`)(tmShow(DS.tm))}<button type="button" class="clk" id="mtclk">🕘</button><input type="time" id="mtp" tabindex="-1" aria-hidden="true"></div>
     <div class="mtnote">숫자만 쓰면 돼요 (930 → 9:30) · 1430처럼 쓰면 자동 오후</div>
     <div class="mtime"><span>🔔 알림</span><div class="rp" style="margin:0">${[[0, '정각'], [5, '5분 전'], [10, '10분 전'], [15, '15분 전']].map(([k, t]) => `<button data-pre="${k}" class="${(DS.pre || 0) === k ? 'sel' : ''}">${t}</button>`).join('')}</div></div>
-    <div class="mtime"><span>🔁 반복</span><div class="rp" style="margin:0">${[['', '한 번'], ['w', '매주'], ['m', '매월'], ['y', '매년']].map(([k, t]) => `<button data-r="${k}" class="${DS.r === k ? 'sel' : ''}">${t}</button>`).join('')}</div></div>
+    <div class="mtime"><span>🔁 반복</span><div class="rp" style="margin:0">${[['', '한 번'], ['w', '매주'], ['m', '매월'], ['m2', '2개월'], ['m3', '3개월'], ['m6', '6개월'], ['y', '매년']].map(([k, t]) => `<button data-r="${k}" class="${DS.r === k ? 'sel' : ''}">${t}</button>`).join('')}<span class="rpn${/^m\d+$/.test(DS.r || '') && !['m2', 'm3', 'm6'].includes(DS.r) ? ' sel' : ''}">직접 <input type="number" class="rpni" inputmode="numeric" min="1" max="36" placeholder="4" value="${/^m\d+$/.test(DS.r || '') && !['m2', 'm3', 'm6'].includes(DS.r) ? DS.r.slice(1) : ''}">개월</span></div></div>
     <button class="btn pri" id="madd" style="background:#e8590c;border-color:#e8590c">🔔 알림 예약</button>
     <div class="note" style="font-size:11.5px;margin-top:6px">알림 메모만 시간·글자가 서버로 가서 그 시각에 푸시가 와요(보내면 바로 지움). 간단 메모는 이 폰에만.</div>`
     : '<div class="note">🔔 알림 메모는 VTS 앱 등록(알림 켜기)이 필요해요.</div>'}
@@ -455,7 +460,7 @@ $('sh').addEventListener('click', e => {
   else if (b.dataset.sh !== undefined) { setShift(s, b.dataset.sh); closeSh(); }
   else if (b.dataset.del) { const [k, i] = b.dataset.del.split('|'); if (!confirm('이 메모를 지울까요?' + (D.memo[k][i].r ? '\n(반복 메모라 모든 날짜에서 지워져요)' : ''))) return; const wasAl = D.memo[k][i].al; D.memo[k].splice(+i, 1); if (!D.memo[k].length) delete D.memo[k]; save(); dayView(s); render(); if (wasAl) remSync(); }
   else if (b.dataset.c) { DS.c = b.dataset.c; document.querySelectorAll('.cols b').forEach(x => x.classList.toggle('sel', x === b)); }
-  else if (b.dataset.r !== undefined) { DS.r = b.dataset.r; document.querySelectorAll('.rp button[data-r]').forEach(x => x.classList.toggle('sel', x === b)); }
+  else if (b.dataset.r !== undefined) { DS.r = b.dataset.r; document.querySelectorAll('.rp button[data-r]').forEach(x => x.classList.toggle('sel', x === b)); document.querySelectorAll('.rpn').forEach(x => { x.classList.remove('sel'); const i = x.querySelector('input'); if (i) i.value = ''; }); }
   else if (b.id === 'madd') { const t = $('mt').value.trim(); if (!t) return $('mt').focus();
     if (DS.mm !== 'a') { (D.memo[s] = D.memo[s] || []).push({ t, c: DS.c, ...(DS.r ? { r: DS.r } : {}) }); save(); dayView(s); render(); return; }
     const tm = tmVal(), pre = DS.pre || 0; if (!tm) { alert('시간을 숫자로 넣어 주세요\n예) 오전 + 930 → 오전 9:30'); return $('mtm').focus(); }
