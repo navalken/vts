@@ -494,13 +494,16 @@ function teamPart() { return `<h3>내 팀 · 팀 변경</h3>${D.hist.map((h, i) 
   <div class="rp" style="align-items:center"><input type="date" id="tf" value="${todayS()}" style="flex:1"><select id="tt" style="width:90px">${ttOpts(todayS())}</select></div>
   <button class="btn pri" id="tchg">팀 변경 저장</button><div class="note">고른 날짜부터 새 팀 순서로 나오고, 그 전은 옛 팀 그대로예요. 대직·메모는 그대로 남아요.</div>`; }
 function teamSheet() { openSh(`<h2>👥 팀 변경</h2><div class="sub">다른 팀으로 옮기면 <b>옮기는 날짜</b>와 <b>새 팀</b>을 골라 저장하세요. 그 날부터 새 팀 순서로 바뀌고, 달력에 <b class="tcm">⇄</b> 표시가 생겨요.</div>${teamPart()}`); }
-const SLOTD = { 0: '11/29 주간', 4: '12/1 주간', 2: '12/3 주간' }; // 순서 자리 설명(2026년 기준일)
+// 순서 자리 설명: 날짜 대신 '지금 이름 + 오늘 근무'로 (시간이 지나도 알아보기 쉽게)
+const slotSh = (o, d) => PAT[(((dn(d) - dn(PAT0) + o) % 6) + 6) % 6];
+const prevDs = d => ds(dn(d) - 1);
+const slotLbl = o => `지금 <b>${esc(teamName(o))}</b> <small style="color:#868e96">· 오늘 ${slotSh(o, todayS())}</small>`;
 function teamAdminPart() {
   if (!TEDIT) return '';
-  return `<h3>👑 팀 이름 정하기 <small class="note">(총괄관리자만 보여요)</small></h3><div class="note">팀장 바뀜 등으로 팀 이름이 바뀌면, 적용 날짜와 순서 자리별 새 이름을 저장하세요. 모든 사람 스케줄표에 그날부터 새 이름이 나와요. 각자 고른 팀 순서는 그대로예요.</div>
-  ${TNAMES.map((x, i) => `<div class="hist"><span>${x.f}부터 · ${TEAMS.map(t => SLOTD[t.o].split(' ')[0] + '조=' + esc(x.n[t.o] || t.n)).join(' · ')}</span><button data-tndel="${i}">삭제</button></div>`).join('') || '<div class="note">아직 바꾼 기록 없음 (기본: 1팀·2팀·3팀)</div>'}
+  return `<h3>👑 팀 이름 정하기 <small class="note">(총괄관리자만 보여요)</small></h3><div class="note">팀장 바뀜 등으로 팀 이름이 바뀌면, 적용 날짜를 고르고, 지금 팀 이름 옆 칸에 그날부터 쓸 새 이름을 넣어 저장하세요. 모든 사람 스케줄표에 그날부터 새 이름이 나와요. 각자 고른 팀 순서는 그대로예요.</div>
+  ${TNAMES.map((x, i) => `<div class="hist"><span>${x.f}부터 · ${TEAMS.map(t => esc(teamName(t.o, prevDs(x.f))) + '→' + esc(x.n[t.o] || t.n)).join(' · ')}</span><button data-tndel="${i}">삭제</button></div>`).join('') || '<div class="note">아직 바꾼 기록 없음 (기본: 1팀·2팀·3팀)</div>'}
   <div class="rp" style="align-items:center"><span>적용 날짜</span><input type="date" id="tnf" value="${todayS()}" style="flex:1"></div>
-  ${TEAMS.map(t => `<div class="rp" style="align-items:center"><span style="min-width:120px">${SLOTD[t.o]} 하던 조</span><input type="text" id="tn${t.o}" value="${esc(teamName(t.o))}" maxlength="8" style="flex:1"></div>`).join('')}
+  ${TEAMS.map(t => `<div class="rp" style="align-items:center"><span style="min-width:128px">${slotLbl(t.o)}</span><input type="text" id="tn${t.o}" value="${esc(teamName(t.o))}" maxlength="8" style="flex:1"></div>`).join('')}
   <button class="btn pri" id="tnsave">팀 이름 저장 (전체 적용)</button>`;
 }
 async function teamAdminSave(list) { const tk = localStorage.getItem('vts_app_token'); try { const r = await fetch(WORKER + '/cal/teams', { method: 'POST', headers: { 'X-Token': tk, 'Content-Type': 'application/json' }, body: JSON.stringify({ list }) }); const j = await r.json(); if (!j.ok) throw new Error(j.error || '저장 실패'); TNAMES = j.list; try { localStorage.setItem('vts_sched_tn', JSON.stringify(TNAMES)); } catch (_) { /* 무시 */ } toast('<b>✅ 팀 이름 저장</b><span>모든 사람 스케줄표에 적용돼요</span>'); settings(); render(); } catch (e) { alert('저장하지 못했어요: ' + e.message); } }
