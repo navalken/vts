@@ -218,6 +218,8 @@ body.ismy main{padding:0 0 96px;max-width:560px}
 .schb .tp img{width:48px;height:48px;background:#fff;border-radius:50%;padding:2px;flex:none}
 .schb .tp b{display:block;font-size:16px;font-weight:900;white-space:nowrap}.schb .tp small{font-size:13px;opacity:.95;white-space:nowrap}.schb .tp>div{min-width:0;overflow:hidden}
 .schb .tp .pl{display:inline-block;background:#fff;color:#2563c9;border-radius:7px;padding:0 5px;font-weight:900;margin:0 2px}
+.schb .cpile{position:relative;width:34px;flex:none;margin-left:auto;align-self:flex-end;margin-bottom:4px}.schb .cpile b{position:absolute;left:0;width:34px;height:11px;border-radius:50%;background:radial-gradient(ellipse at 50% 35%,#ffe58a 0 45%,#f5b700 46% 70%,#d99100 71%);box-shadow:0 1.5px 0 #b97800}
+.schb .cpile+i{margin-left:6px}
 .schb .tp i{margin-left:auto;font-style:normal;font-size:20px;font-weight:900;background:rgba(255,255,255,.22);border-radius:50%;width:32px;height:32px;display:flex;align-items:center;justify-content:center;flex:none}
 .schb .wk7{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;background:#fff;border-radius:12px;padding:4px;color:#1d2433}
 .schb .d7{text-align:center;border-radius:8px;padding:3px 0 4px;min-height:66px;min-width:0}
@@ -907,7 +909,7 @@ async function api(path, method = 'GET', body) {
 }
 async function loadMe() {
   if (!S.token) { S.me = null; return; }
-  try { S.me = (await api('/me')).person; if (S.me) { ls.set('vts_app_team', S.me.team); ls.set('vts_app_name', S.me.name); } }
+  try { S.me = (await api('/me')).person; if (S.me) { ls.set('vts_app_team', S.me.team); ls.set('vts_app_name', S.me.name); ls.set('vts_app_mv', S.me.mv ? JSON.stringify(S.me.mv) : ''); } }
   catch (e) { if (e.status === 401) { S.me = null; S.msg = '이 기기의 등록이 만료되었습니다. 다시 등록해 주세요.'; S.token = ''; ls.del('vts_app_token'); } else throw e; }
 }
 async function loadPeople() { const j = await api('/people'); S.people = j.people; S.me = j.me; S.attempts = j.attempts || []; }
@@ -1738,7 +1740,7 @@ function mySched(now) {
   let spr = MY.spring; if (!spr) { try { const c = JSON.parse(localStorage.getItem('vts_spring') || 'null'); spr = c && c.sp; } catch (_) { /* 없음 */ } } const sp = new Set((spr && spr.big) || []), n0 = schDn(today);
   const days = Array.from({ length: 7 }, (_, i) => { const s = schDs(n0 + i), w = new Date((n0 + i) * 864e5).getUTCDay(), k = schShift(D, s), col = schCol(D, k), isDj = SCH.DJ.includes(k), isLv = !isDj && D && D.ov && D.ov[s] && !['주간', '야간', '종일', '휴무'].includes(k), memo = schMemo(D, s);
     return `<div class="d7${i === 0 ? ' td' : ''}"><div class="dt${w === 0 ? ' su' : w === 6 ? ' sa' : ''}">${+s.slice(8)}(${'일월화수목금토'[w]})</div>${k ? `<span class="s7${isDj ? ' dj' : isLv ? ' lv' : ''}" style="--k:${col};background:${col}">${esc(k)}</span>` : ''}${memo ? `<div class="m7">${esc(memo)}</div>` : sp.has(s) ? '<div class="sp7">🌊대조기</div>' : ''}</div>`; }).join('');
-  return `<div class="schb" onclick="openSched()"><div class="tp"><img src="img/cap-tired${lv}.webp" alt=""><div><b>📅 광고없는 착한 스케줄표</b><small>${mo}월 대직 · ${dj}</small></div><i>›</i></div><div class="wk7">${days}</div></div>`;
+  return `<div class="schb" onclick="openSched()"><div class="tp"><img src="img/cap-tired${lv}.webp" alt=""><div><b>📅 광고없는 착한 스케줄표</b><small>${mo}월 대직 · ${dj}</small></div>${tot ? `<div class="cpile" title="대직 ${tot}회" style="height:${Math.min(tot, 10) * 5 + 12}px">${Array.from({ length: Math.min(tot, 10) }, (_, i) => `<b style="bottom:${i * 5}px"></b>`).join('')}</div>` : ''}<i>›</i></div><div class="wk7">${days}</div></div>`;
 }
 function renderMy() {
   const el = $('myBody'); if (!el) return;
@@ -2011,6 +2013,8 @@ function openEdit(p) {
   openModal(`<h3>${esc(p.name)} 수정</h3>
     <label>이름</label><input id="eName" value="${esc(p.name)}" maxlength="20">
     <label>팀</label><select id="eTeam">${['1', '2', '3'].map(t => `<option value="${t}" ${p.team === t ? 'selected' : ''}>${t}팀</option>`).join('')}</select>
+    <div id="eMvBox" hidden><label>언제부터 옮기나요? (오늘이면 바로, 나중 날짜면 그날 자동으로)</label><input type="date" id="eMvF" value="${new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10)}"></div>
+    ${p.mv && !p.mv.done ? `<div class="msg" style="display:block">📅 예약됨: <b>${p.mv.f.slice(5).replace('-', '/')}부터 ${p.mv.t}팀</b> <button class="sec" id="eMvDel" style="width:auto;padding:4px 10px;margin:4px 0 0">예약 취소</button></div>` : ''}
     <label>상태</label><select id="eStatus"><option ${p.status === '재직' ? 'selected' : ''}>재직</option><option ${p.status === '휴직' ? 'selected' : ''}>휴직</option></select>
     <label>보직 (팀장 최대 2명, 부팀장 최대 3명)</label><select id="ePos">${[['', '팀원'], ['팀장', '팀장'], ['부팀장', '부팀장']].map(o => `<option value="${o[0]}" ${(p.pos || '') === o[0] ? 'selected' : ''}>${o[1]}</option>`).join('')}</select>
     <label>전화번호</label><input id="ePhone" type="tel" inputmode="tel" value="${esc(p.phone)}">
@@ -2022,7 +2026,11 @@ function openEdit(p) {
   const done = () => { closeModal(); renderAdmin(); };
   const run = async fn => { try { await fn(); done(); } catch (e) { say($('eMsg'), e.message, 'bad'); } };
   $('eCancel').onclick = closeModal;
-  $('eSave').onclick = () => run(() => api('/admin/person', 'POST', { action: 'update', name: p.name, newName: $('eName').value.trim(), team: $('eTeam').value, status: $('eStatus').value, pos: $('ePos').value, phone: $('ePhone').value.trim() }));
+  $('eTeam').onchange = () => { $('eMvBox').hidden = $('eTeam').value === p.team; };
+  if ($('eMvDel')) $('eMvDel').onclick = () => run(() => api('/admin/person', 'POST', { action: 'update', name: p.name, mv: null }));
+  $('eSave').onclick = () => run(() => { const tm = $('eTeam').value, b = { action: 'update', name: p.name, newName: $('eName').value.trim(), status: $('eStatus').value, pos: $('ePos').value, phone: $('ePhone').value.trim() };
+    if (tm !== p.team) { const f = $('eMvF').value; if (!f) throw new Error('옮기는 날짜를 골라 주세요'); b.mv = { f, t: tm }; } // 팀은 날짜와 함께 (그날 되면 서버가 바꿈)
+    return api('/admin/person', 'POST', b); });
   if ($('eRole')) $('eRole').onclick = () => run(() => api('/admin/role', 'POST', { name: p.name, role: p.role === 'teamadmin' ? '' : 'teamadmin' }));
   if ($('eXfer')) $('eXfer').onclick = () => { if (confirm(`총괄관리자를 ${p.name}님에게 인계합니다. 나는 일반 권한이 됩니다. 계속할까요?`)) run(async () => { await api('/admin/transfer', 'POST', { name: p.name }); }); };
   if ($('eDel')) $('eDel').onclick = () => { if (confirm(`${p.name}님을 명단에서 삭제할까요?`)) run(() => api('/admin/person', 'POST', { action: 'delete', name: p.name })); };
