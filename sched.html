@@ -590,4 +590,5 @@ $('today').onclick(); if (Q && /^\d{4}-\d{2}-\d{2}$/.test(Q)) { VY = +Q.slice(0,
 if (!D.hist.length) firstRun(); else if (Q && /^\d{4}-\d{2}-\d{2}$/.test(Q)) dayView(Q);
 if (Object.values(D.memo).some(a => a.some(x => x.al)) && (!D.remAt || Date.now() - D.remAt > 20 * 3600e3)) remSync();
 if (D.hist.length && !Q) mvAskNow(); mvFetch(); ptLoadCache(D.port || 'jeju'); wxLoadCache(D.port || 'jeju'); loadSpring(); loadPort(); loadTeams(); if (LAYER === 'wx') loadWx(); if (LAYER === 'tide' || LAYER === 'wx') render();
-</script></body></html>
+</script><script src="cash.js"></script>
+</body></html>
