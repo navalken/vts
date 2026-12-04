@@ -152,12 +152,10 @@ input[type=text],input[type=date],input[type=number],textarea,select{width:100%;
 #mvbar:empty{display:none}#mvbar{margin:8px 10px 0;padding:10px 12px;border-radius:14px;background:#f3e8ff;border:1.5px solid #9b59ff;color:#4b1d8f;font-size:14px;font-weight:700;display:flex;align-items:center;gap:8px}#mvbar span{flex:1;line-height:1.35}#mvbar button{flex:none;border:0;border-radius:10px;background:#7c3aed;color:#fff;font-weight:800;padding:8px 12px;font-size:14px}
 .mvq{font-size:17px;line-height:1.5;margin:6px 0 14px}.mvq b{color:#7c3aed}
 .tw{display:flex;align-items:flex-end;justify-content:center;gap:10px}
-.cstk{position:relative;width:66px;flex:none}
-.cash{position:absolute;left:2px;bottom:calc(var(--i) * 11px);width:60px;height:20px;border-radius:3px;transform:rotate(var(--r));background:repeating-linear-gradient(90deg,#9fd8a8 0 2px,#7cc48a 2px 3px);border:1.5px solid #3f8f50;box-shadow:0 2px 0 #2f6f3d,0 3px 4px rgba(0,0,0,.18)}
-.cash::after{content:'₩';position:absolute;left:50%;top:-1.5px;bottom:-1.5px;width:16px;margin-left:-8px;background:#f2c230;border-left:1px solid #b88a00;border-right:1px solid #b88a00;font:900 12px/19px sans-serif;color:#7a5600;text-align:center}
-.cash.new{animation:cdrop .8s cubic-bezier(.3,1.5,.5,1) .2s both}
-@keyframes cdrop{0%{transform:translateY(-160px) rotate(-200deg) scale(1.3);opacity:0}50%{opacity:1}100%{transform:rotate(var(--r));opacity:1}}
-.cstk .bill{position:absolute;left:50%;top:0;font-style:normal;font-size:20px;opacity:0;animation:bfly 1.3s ease-out var(--d) both}
+.cstk{position:relative;flex:none}#toast .cstk .cimg{width:auto}#toast .cstk .bill{width:26px;height:26px}
+.cstk .cimg{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:auto;animation:cdrop .8s cubic-bezier(.3,1.5,.5,1) .15s both}
+@keyframes cdrop{0%{transform:translate(-50%,-150px) rotate(-25deg) scale(1.25);opacity:0}50%{opacity:1}100%{transform:translateX(-50%);opacity:1}}
+.cstk .bill{position:absolute;left:50%;top:0;width:26px;height:26px;z-index:3;opacity:0;animation:bfly 1.3s ease-out var(--d) both}
 @keyframes bfly{0%{opacity:0;transform:translate(-50%,40px) scale(.6)}25%{opacity:1}100%{opacity:0;transform:translate(calc(-50% + var(--x)),-50px) rotate(25deg) scale(1)}}
 .cstk .plus{position:absolute;left:50%;top:0;transform:translateX(-50%);font-weight:900;color:#2f9e44;font-size:20px;animation:cplus 1.4s ease-out .9s both;z-index:2}
 @keyframes cplus{0%{opacity:0;transform:translate(-50%,10px)}30%{opacity:1}100%{opacity:0;transform:translate(-50%,-16px)}}
@@ -425,11 +423,11 @@ document.addEventListener('focusin', e => { const el = e.target; if (!el.matches
 document.addEventListener('input', e => { if (!e.target.classList || !e.target.classList.contains('rpni')) return; const n = Math.min(36, Math.max(0, parseInt(e.target.value, 10) || 0)); const box = e.target.closest('.rp');
   if (n >= 1) { DS.r = n === 1 ? 'm' : 'm' + n; box.querySelectorAll('button[data-r]').forEach(x => x.classList.toggle('sel', x.dataset.r === DS.r)); e.target.parentNode.classList.toggle('sel', !box.querySelector('button[data-r].sel')); }
   else { e.target.parentNode.classList.remove('sel'); } });
-// 대직 넣을 때 돈다발이 한 묶음씩 쌓이는 모양 (새 묶음은 빙글 돌며 떨어지고 지폐가 날림)
-function coinStack(n) { const k = Math.min(n, 12); if (k < 1) return ''; let h = '';
-  for (let i = 0; i < k; i++) h += `<i class="cash${i === k - 1 ? ' new' : ''}" style="--i:${i};--r:${(i % 3 - 1) * 4}deg"></i>`;
-  const fly = Array.from({ length: 6 }, (_, i) => `<em class="bill" style="--x:${[-46, 40, -20, 54, -60, 18][i]}px;--d:${0.85 + i * 0.12}s">💸</em>`).join('');
-  return `<div class="cstk" style="height:${k * 11 + 34}px"><span class="plus">+1</span>${fly}${h}</div>`; }
+// 대직 넣을 때 돈다발(그림): 횟수에 따라 1묶음 → 산더미, 새로 떨어지며 지폐가 날림
+const cashLv = n => n <= 1 ? 'cash1' : n === 2 ? 'cash-p1' : n <= 4 ? 'cash-p2' : n <= 6 ? 'cash-p3' : 'cash-p4';
+function coinStack(n) { if (n < 1) return ''; const H = n <= 1 ? 78 : n === 2 ? 88 : n <= 4 ? 98 : 110;
+  const fly = Array.from({ length: 6 }, (_, i) => `<img class="bill" src="img/bill.webp" alt="" style="--x:${[-50, 44, -24, 58, -64, 20][i]}px;--d:${0.85 + i * 0.12}s">`).join('');
+  return `<div class="cstk" style="height:${H + 10}px;width:${H + 6}px"><span class="plus">+1</span>${fly}<img class="cimg" src="img/${cashLv(n)}.webp" alt="" style="height:${H}px"></div>`; }
 function toast(html, block) { const t = $('toast'), k = $('tblk'); t.innerHTML = html; t.classList.add('on'); k.classList.toggle('on', !!block); clearTimeout(toastT); toastT = setTimeout(() => { t.classList.remove('on'); k.classList.remove('on'); }, 2600); }
 $('toast').onclick = () => $('toast').classList.remove('on');
 
@@ -590,5 +588,4 @@ $('today').onclick(); if (Q && /^\d{4}-\d{2}-\d{2}$/.test(Q)) { VY = +Q.slice(0,
 if (!D.hist.length) firstRun(); else if (Q && /^\d{4}-\d{2}-\d{2}$/.test(Q)) dayView(Q);
 if (Object.values(D.memo).some(a => a.some(x => x.al)) && (!D.remAt || Date.now() - D.remAt > 20 * 3600e3)) remSync();
 if (D.hist.length && !Q) mvAskNow(); mvFetch(); ptLoadCache(D.port || 'jeju'); wxLoadCache(D.port || 'jeju'); loadSpring(); loadPort(); loadTeams(); if (LAYER === 'wx') loadWx(); if (LAYER === 'tide' || LAYER === 'wx') render();
-</script><script src="cash.js"></script>
-</body></html>
+</script></body></html>

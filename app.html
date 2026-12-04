@@ -218,7 +218,7 @@ body.ismy main{padding:0 0 96px;max-width:560px}
 .schb .tp img{width:48px;height:48px;background:#fff;border-radius:50%;padding:2px;flex:none}
 .schb .tp b{display:block;font-size:16px;font-weight:900;white-space:nowrap}.schb .tp small{font-size:13px;opacity:.95;white-space:nowrap}.schb .tp>div{min-width:0;overflow:hidden}
 .schb .tp .pl{display:inline-block;background:#fff;color:#2563c9;border-radius:7px;padding:0 5px;font-weight:900;margin:0 2px}
-.schb .cpile{position:relative;width:40px;flex:none;margin-left:auto;align-self:flex-end;margin-bottom:4px}.schb .cpile b{position:absolute;left:0;width:40px;height:13px;border-radius:2px;background:repeating-linear-gradient(90deg,#9fd8a8 0 2px,#7cc48a 2px 3px);border:1px solid #2f6f3d;box-shadow:0 1.5px 0 #2f6f3d}.schb .cpile b::after{content:'';position:absolute;left:50%;top:-1px;bottom:-1px;width:9px;margin-left:-4.5px;background:#f2c230;border-left:1px solid #b88a00;border-right:1px solid #b88a00}
+.schb .tp img.cpile{height:54px;width:auto;background:none;border-radius:0;padding:0;flex:none;margin-left:auto;align-self:center;filter:drop-shadow(0 2px 2px rgba(0,0,0,.2))}
 .schb .cpile+i{margin-left:6px}
 .schb .tp i{margin-left:auto;font-style:normal;font-size:20px;font-weight:900;background:rgba(255,255,255,.22);border-radius:50%;width:32px;height:32px;display:flex;align-items:center;justify-content:center;flex:none}
 .schb .wk7{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;background:#fff;border-radius:12px;padding:4px;color:#1d2433}
@@ -1773,7 +1773,7 @@ function mySched(now) {
   let spr = MY.spring; if (!spr) { try { const c = JSON.parse(localStorage.getItem('vts_spring') || 'null'); spr = c && c.sp; } catch (_) { /* 없음 */ } } const sp = new Set((spr && spr.big) || []), n0 = schDn(today);
   const days = Array.from({ length: 7 }, (_, i) => { const s = schDs(n0 + i), w = new Date((n0 + i) * 864e5).getUTCDay(), k = schShift(D, s), col = schCol(D, k), isDj = SCH.DJ.includes(k), isLv = !isDj && D && D.ov && D.ov[s] && !['주간', '야간', '종일', '휴무'].includes(k), memo = schMemo(D, s);
     return `<div class="d7${i === 0 ? ' td' : ''}"><div class="dt${w === 0 ? ' su' : w === 6 ? ' sa' : ''}">${+s.slice(8)}(${'일월화수목금토'[w]})</div>${k ? `<span class="s7${isDj ? ' dj' : isLv ? ' lv' : ''}" style="--k:${col};background:${col}">${esc(k)}</span>` : ''}${memo ? `<div class="m7">${esc(memo)}</div>` : sp.has(s) ? '<div class="sp7">🌊대조기</div>' : ''}</div>`; }).join('');
-  return `<div class="schb" onclick="openSched()"><div class="tp"><img src="img/cap-tired${lv}.webp" alt=""><div><b>📅 광고없는 착한 스케줄표</b><small>${mo}월 대직 · ${dj}</small></div>${tot ? `<div class="cpile" title="대직 ${tot}회" style="height:${Math.min(tot, 10) * 7 + 14}px">${Array.from({ length: Math.min(tot, 10) }, (_, i) => `<b style="bottom:${i * 7}px;transform:rotate(${(i % 3 - 1) * 4}deg)"></b>`).join('')}</div>` : ''}<i>›</i></div><div class="wk7">${days}</div></div>`;
+  return `<div class="schb" onclick="openSched()"><div class="tp"><img src="img/cap-tired${lv}.webp" alt=""><div><b>📅 광고없는 착한 스케줄표</b><small>${mo}월 대직 · ${dj}</small></div>${tot ? `<img class="cpile" src="img/${tot <= 1 ? 'cash1' : tot === 2 ? 'cash-p1' : tot <= 4 ? 'cash-p2' : tot <= 6 ? 'cash-p3' : 'cash-p4'}.webp" alt="대직 ${tot}회">` : ''}<i>›</i></div><div class="wk7">${days}</div></div>`;
 }
 function renderMy() {
   const el = $('myBody'); if (!el) return;
