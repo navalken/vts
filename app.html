@@ -1506,20 +1506,9 @@ function wrnFv(r, f) { // 앞바다 한 칸의 대표 상태와 연안 차이 �
 const wrnDay = t => { if (!t) return ''; const d = new Date(t + 9 * 3600e3); return (d.getUTCMonth() + 1) + '/' + d.getUTCDate() + ' ' + hm(t); };
 function wrnAt(w, T) { // 해역별 상태: st = on(발효 중) / in(발효 예정) / out(해제 예정) / chg(변경 예정) / pre(예비)
   if (!w || !w.now) return {};
-  const s = {};
-  Object.entries(w.now).forEach(([z, v]) => {
-    // API 현재현황에 발효 예정 구역이 먼저 포함되는 경우, 실제 발효 시각 전에는 현재 상태에서 제외.
-    if (v.since && v.since > T) return;
-    s[z] = { k: v.k, rel: v.rel, since: v.since };
-  });
+  const s = {}; Object.entries(w.now).forEach(([z, v]) => { s[z] = { k: v.k, rel: v.rel, since: v.since }; });
   const fut = (w.ev || []).filter(e => e.t && e.t > T);
-  fut.slice().sort((a, b) => b.t - a.t).forEach(e => e.zs.forEach(x => {
-    x = wrnZk(x);
-    if (e.act === '해제') s[x] = { k: e.k };
-    else if (e.act === '변경' && /경보$/.test(e.k)) s[x] = { k: e.k.replace(/경보$/, '주의보') };
-    // 미래의 신규 발표는 현재 발효 상태를 되돌리지 않는다.
-    // 기존 구역이면 유지하고, 신규 구역이면 아래 단계에서 발효 예정으로 추가한다.
-  }));
+  fut.slice().sort((a, b) => b.t - a.t).forEach(e => e.zs.forEach(x => { x = wrnZk(x); if (e.act === '해제') s[x] = { k: e.k }; else if (e.act === '변경' && /경보$/.test(e.k)) s[x] = { k: e.k.replace(/경보$/, '주의보') }; else delete s[x]; }));
   const r = {}; Object.entries(s).forEach(([z, v]) => { r[z] = { ...v, st: 'on' }; });
   fut.slice().sort((a, b) => a.t - b.t).forEach(e => e.zs.forEach(x => { x = wrnZk(x); const c = r[x];
     if (e.act === '해제') { if (c && !c.pend) { c.st = 'out'; c.pend = { act: '해제', t: e.t }; } }
