@@ -29,6 +29,7 @@ details{margin-top:10px;} summary{color:var(--muted);font-size:13px;cursor:point
 .tag{background:#3b9eff;color:#fff;border-radius:10px;padding:1px 7px;font-size:11px;margin-left:4px;}
 .pl{margin-top:4px;line-height:1.9;} .pk{display:inline-block;min-width:30px;color:var(--muted);font-size:11px;}
 .chip{display:inline-block;border-radius:6px;padding:1px 6px;font-size:11.5px;background:#22364d;} .chip.c-s{background:#1f5a3a;} .chip.c-대기{background:#5a4a1f;} .chip.c-휴게{background:#33384a;color:#b9c3d3;}
+.tbtns.need button{animation:tneed .5s 3;box-shadow:0 0 0 3px #ff6b6b inset}@keyframes tneed{50%{background:#7a2b33}}
 .tbtns{display:flex;gap:8px;flex:1 1 auto}.tbtns button{flex:1;background:#2b3a4f;color:#cfd9e8;font-size:18px;font-weight:700;padding:14px 0;border-radius:12px}.tbtns button.on{background:var(--accent);color:#fff;box-shadow:0 0 0 2px #ffffff55 inset}
 .dl{display:flex;gap:8px;align-items:flex-start;padding:8px 10px;border:1px solid #2b3a4f;border-radius:10px;margin:6px 0;font-size:14px}.dl .dt{flex:1;white-space:pre-wrap;word-break:keep-all}.dl small{opacity:.7;display:block;margin-bottom:2px}.dl button{background:#7a2e2e;padding:6px 10px;font-size:13px;border-radius:8px}
 .prow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 10px;border:1px solid #2b3a4f;border-radius:10px;margin:6px 0}
@@ -40,7 +41,7 @@ details{margin-top:10px;} summary{color:var(--muted);font-size:13px;cursor:point
 <body>
 <h1>VTS 근무표 — <span id="teamTitle">1팀</span> <small style="font-size:11px;color:#8aa;font-weight:400">v1120-교차확인</small></h1>
 <div id="regWarn" class="msg bad" style="display:none"></div>
-<div class="row" style="margin:0 0 6px;"><label>팀</label><div id="teamBtns" class="tbtns"><button type="button" data-t="1">1팀</button><button type="button" data-t="2">2팀</button><button type="button" data-t="3">3팀</button></div><select id="team" style="display:none"><option value="1">1팀</option><option value="2">2팀</option><option value="3">3팀</option></select></div>
+<div class="row" style="margin:0 0 6px;"><label>팀</label><div id="teamBtns" class="tbtns"><button type="button" data-t="1">1팀</button><button type="button" data-t="2">2팀</button><button type="button" data-t="3">3팀</button></div><select id="team" style="display:none"><option value="" selected>팀 선택</option><option value="1">1팀</option><option value="2">2팀</option><option value="3">3팀</option></select></div>
 <p class="hint" style="margin:0 0 10px">패턴·직원 이름은 팀마다 따로 저장됩니다</p>
 
 <div class="step">
@@ -356,8 +357,7 @@ let patterns={}, photoImg=null, gv=null, changeMode=null, S={day:newHalf(),night
 // ---- 팀 선택: 패턴·직원 이름 목록은 팀마다 따로 저장 ----
 const team=()=>$('team').value;
 const ownTeam=()=>{ try{ const t=localStorage.getItem('vts_app_team'); return ['1','2','3'].includes(t)?t:''; }catch(e){ return ''; } };
-{ let t=LS.get('vts_s_team'); if(/[?&]own=1/.test(location.search)&&ownTeam()) t=ownTeam(); // 앱의 '근무표 올리기' 버튼으로 열면 내 소속 팀이 기본
-  if(t&&['1','2','3'].includes(t)) $('team').value=t; }
+$('team').value=''; // 12/6: 팀 기본 선택 없음(잘못된 팀으로 올라가는 것 방지) — 올리는 사람이 직접 고름
 const pKey=()=>'vts_s_patterns_t'+team(), tabKey=h=>'vts_s_tab_t'+team()+'_'+h, nameKey=()=>'vts_known_names_t'+team();
 // 이전 버전(팀 구분 없음)에 저장해 둔 패턴·이름은 1팀으로 옮김
 try{ const old=LS.get('vts_s_patterns'); if(old&&!LS.get('vts_s_patterns_t1')) LS.set('vts_s_patterns_t1',old);
@@ -501,7 +501,9 @@ $('patternFile').addEventListener('change',e=>{
   };
   rd.readAsArrayBuffer(f);
 });
+function teamWarn(){ const b=$('teamBtns'); b.classList.remove('need'); void b.offsetWidth; b.classList.add('need'); b.scrollIntoView({behavior:'smooth',block:'center'}); alert('어느 팀 근무표인지 먼저 골라 주세요.\n(팀마다 근무 패턴이 달라요)'); }
 function loadTeam(){
+  if(!team()){ $('teamTitle').textContent='팀 미선택'; patterns={}; try{ fillPatternSelects(); }catch(e){} patSay('위에서 팀을 먼저 고르세요','bad'); return; }
   $('teamTitle').textContent=team()+'팀';
   $('knownNames').value=LS.get(nameKey())||''; loadAdminKey(); $('pubMsg').textContent=''; $('pubMsg').className='msg';
   ran=false; changeMode=null; autoTabDone=false; S={day:newHalf(),night:newHalf()}; $('result').innerHTML=''; say('','');
@@ -563,6 +565,7 @@ function say(t,cls){ const e=$('runMsg'); e.textContent=t; e.className='msg '+(c
 
 // ---- ③ 시작 ----
 async function start(m){
+  if(!team()) return teamWarn();
   changeMode=m; ran=true;
   const act=activeHalves();
   for(const h of act) if(!patOf(h)){ say(`${HN[h]} 패턴 탭을 먼저 고르세요(① 단계).`,'bad'); return; }
@@ -859,6 +862,7 @@ const mdOf=d=>d.slice(5).replace('-','.');
 const addDays=(d,n)=>new Date(Date.parse(d+'T00:00:00Z')+n*86400000).toISOString().slice(0,10);
 $('pubBtn').onclick=async()=>{
   try{
+    if(!team()) return teamWarn();
     if(!ran) return pubSay('먼저 ③에서 근무표를 만들어 확인하세요.','bad');
     { const own=ownTeam(); if(own&&own!==team()&&!confirm('소속은 '+own+'팀입니다.\n'+team()+'팀 근무표를 올리시겠습니까?\n\n(대직으로 다른 팀 근무표를 올릴 때는 [확인]을 누르세요)')) return pubSay('취소했습니다. 위 ①에서 팀을 확인하세요.','bad'); }
     const date=$('pubDate').value, lead=Math.max(1,Math.min(60,+$('pubLead').value||18)), mode=shiftMode();
