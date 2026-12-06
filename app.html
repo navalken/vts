@@ -1521,7 +1521,7 @@ function wrnAt(w, T) { // 해역별 상태: st = on(발효 중) / in(발효 예�
   if (!w || !w.now) return {};
   const s = {}; Object.entries(w.now).forEach(([z, v]) => { s[z] = { k: v.k, rel: v.rel, since: v.since }; });
   const fut = (w.ev || []).filter(e => e.t && e.t > T);
-  fut.slice().sort((a, b) => b.t - a.t).forEach(e => e.zs.forEach(x => { x = wrnZk(x); if (e.act === '해제') s[x] = { k: e.k }; else if (e.act === '변경' && e.fk === '-') delete s[x]; else if (e.act === '변경' && e.fk) s[x] = { k: e.fk }; else if (e.act === '변경' && /경보$/.test(e.k)) s[x] = { k: e.k.replace(/경보$/, '주의보') }; else if (e.act === '변경') s[x] = { k: e.k.replace(/주의보$/, '경보') }; else delete s[x]; }));
+  fut.slice().sort((a, b) => b.t - a.t).forEach(e => e.zs.forEach(x => { x = wrnZk(x); if (e.act === '해제') s[x] = { k: e.fk && e.fk !== '-' ? e.fk : e.k }; else if (e.act === '변경' && e.fk === '-') delete s[x]; else if (e.act === '변경' && e.fk) s[x] = { k: e.fk }; else if (e.act === '변경' && /경보$/.test(e.k)) s[x] = { k: e.k.replace(/경보$/, '주의보') }; else if (e.act === '변경') s[x] = { k: e.k.replace(/주의보$/, '경보') }; else delete s[x]; }));
   const aft = z => ((z === '남해서부동쪽먼바다' ? (w.aft || {}).a : (w.aft || {}).b) || w.after || 0); // 12/7: 발효현황은 그 통보문 '이후 시각' 상태 → 그 시각 뒤에 지난 사건(앞 통보문의 08:00 변경 등)은 앞으로 적용
   (w.ev || []).filter(e => e.t && e.t <= T).sort((a, b) => a.t - b.t).forEach(e => e.zs.forEach(x0 => { if (e.t <= aft(x0)) return; const x = wrnZk(x0); if (e.act === '해제') delete s[x]; else if (e.act !== '연장') s[x] = { k: e.k, rel: e.rel || (s[x] || {}).rel, since: e.t }; }));
   const r = {}; Object.entries(s).forEach(([z, v]) => { r[z] = { ...v, st: 'on' }; });
