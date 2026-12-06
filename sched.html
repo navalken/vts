@@ -148,7 +148,8 @@ input[type=text],input[type=date],input[type=number],textarea,select{width:100%;
 .hist{font-size:14px;background:#f6f8fb;border-radius:10px;padding:6px 10px;margin:4px 0;display:flex;justify-content:space-between;align-items:center}
 .hist button{border:0;background:#ffe3e3;color:#c92a2a;border-radius:8px;padding:2px 8px;font-size:14px}
 #tblk{position:fixed;inset:0;z-index:29;display:none;touch-action:none}#tblk.on{display:block}
-.was{font-size:12px;line-height:1.15;margin:1px 0 1px 4px;color:#868e96;font-weight:800}.was.plus{font-weight:900}.was.eq{display:inline-block;margin:1px 0 1px 2px;font-size:11.5px;padding:0 4px;border:2px solid #e03131;border-radius:6px;background:#fff;line-height:15px}.was s{text-decoration:line-through #e03131 2px}
+.was{font-size:12px;line-height:1.15;margin:1px 0 1px 4px;color:#868e96;font-weight:800}.bd.gone{text-decoration:line-through 2.5px #e03131;opacity:.75}.was.chg{display:flex;flex-wrap:wrap;gap:2px;margin-left:2px}.was.chg .bd{background:#fff!important;color:var(--k);border:1.5px solid var(--k);font-size:11px;padding:0 3px;line-height:14px}.was.chg .bd.lv{border-style:dashed}
+.was.plus{font-weight:900}.was.eq{display:inline-block;margin:1px 0 1px 2px;font-size:11.5px;padding:0 4px;border:2px solid #e03131;border-radius:6px;background:#fff;line-height:15px}.was s{text-decoration:line-through #e03131 2px}
 #mvbar:empty{display:none}#mvbar{margin:8px 10px 0;padding:10px 12px;border-radius:14px;background:#f3e8ff;border:1.5px solid #9b59ff;color:#4b1d8f;font-size:14px;font-weight:700;display:flex;align-items:center;gap:8px}#mvbar span{flex:1;line-height:1.35}#mvbar button{flex:none;border:0;border-radius:10px;background:#7c3aed;color:#fff;font-weight:800;padding:8px 12px;font-size:14px}
 .mvq{font-size:17px;line-height:1.5;margin:6px 0 14px}.mvq b{color:#7c3aed}
 .tw{display:flex;align-items:flex-end;justify-content:center;gap:10px}
@@ -159,6 +160,11 @@ input[type=text],input[type=date],input[type=number],textarea,select{width:100%;
 @keyframes bfly{0%{opacity:0;transform:translate(-50%,40px) scale(.6)}25%{opacity:1}100%{opacity:0;transform:translate(calc(-50% + var(--x)),-50px) rotate(25deg) scale(1)}}
 .cstk .plus{position:absolute;left:50%;top:0;transform:translateX(-50%);font-weight:900;color:#2f9e44;font-size:20px;animation:cplus 1.4s ease-out .9s both;z-index:2}
 @keyframes cplus{0%{opacity:0;transform:translate(-50%,10px)}30%{opacity:1}100%{opacity:0;transform:translate(-50%,-16px)}}
+#mobbar:empty{display:none}#mobbar{margin:8px 10px 0;padding:9px 12px;border-radius:14px;background:#fff4e6;border:1.5px solid #ffa94d;color:#7a3e00;font-size:13.5px;font-weight:700}.mbh{font-weight:900;margin-bottom:3px}.mbr{display:flex;align-items:center;gap:6px;padding:2px 0}.mbr span{flex:1}.mbr em{font-style:normal;font-weight:900;background:#fff;border:1.5px solid #ffa94d;border-radius:8px;padding:0 6px}.mbr.hot em{background:#e03131;border-color:#e03131;color:#fff}.mbmore{border:0;background:none;color:#d9480f;font-weight:800;padding:2px 0;font-size:13px}
+.mbd{font-size:10.5px;font-weight:800;color:#d9480f;background:#fff4e6;border:1px solid #ffa94d;border-radius:5px;padding:0 3px;margin:1px 2px;line-height:14px;white-space:nowrap;overflow:hidden}.mexp{font-size:10.5px;font-weight:900;color:#c92a2a;margin:1px 2px;white-space:nowrap}
+.was .bd{font-size:11px;padding:0 4px;line-height:15px}.mobs{display:inline-block;margin-left:6px;font-size:12px;font-weight:800;color:#d9480f}.dsp{font-size:11px;color:#6b7280;margin-left:2px}
+.tabs.big button{font-size:15px;padding:9px 0;font-weight:900}.tabq{text-align:center;padding:8px 0 2px;font-weight:700;color:#2563c9}.bd.no{opacity:.3;filter:grayscale(.6)}.pls{font-weight:900;color:#495057}.eqv{display:inline-block;margin-left:4px;padding:0 6px;border:2px solid #e03131;border-radius:7px;font-weight:900;color:#1d2433;background:#fff}
+.mob .mtime{flex-wrap:wrap;gap:6px}.mob .mtime input{width:68px;font-size:18px;font-weight:800;text-align:center;padding:6px 4px}.mbadd{width:auto!important;padding:7px 12px!important;background:#e8590c!important;border-color:#e8590c!important;color:#fff!important;font-weight:800}
 #toast{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%) scale(.8);background:#fff;border-radius:20px;padding:14px 18px;box-shadow:0 10px 40px rgba(0,0,0,.3);z-index:30;text-align:center;opacity:0;pointer-events:none;transition:all .25s;width:min(86vw,330px)}
 #toast.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
 #toast img{width:110px;height:110px}
@@ -169,7 +175,7 @@ input[type=text],input[type=date],input[type=number],textarea,select{width:100%;
   <div class="hd1"><button id="toapp" class="toapp" style="display:none">‹ 앱</button><img class="head" id="head" alt=""><div class="tt"><small id="uname">광고없는</small><b>착한 스케줄표</b></div><button id="teamb" class="teamb"><b>👥 <span id="teamn">팀</span></b><small>팀 변경 ▾</small></button><button id="instb" class="instb" style="display:none"><b>📲</b><small>바탕화면</small></button><button id="set">⚙</button></div>
   <div class="hd2"><button id="prev">‹</button><div class="mid"><h1 id="ttl"></h1><button id="today" class="todayb">오늘</button></div><button id="next">›</button></div>
 </header>
-<div id="mvbar"></div><div class="tired" id="tired"></div>
+<div id="mvbar"></div><div id="mobbar"></div><div class="tired" id="tired"></div>
 <div class="lay" id="lay"></div>
 <div class="wk"><div>일</div><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div>토</div></div>
 <div id="grid"></div>
@@ -182,14 +188,30 @@ input[type=text],input[type=date],input[type=number],textarea,select{width:100%;
 const KEY = 'vts_sched', WORKER = 'https://vts-push.navalken100.workers.dev';
 const PAT = ['주간', '종일', '휴무', '휴무', '야간', '휴무'], PAT0 = '2026-11-29'; // 6일 순서, 기준일(1팀 주간)
 const TEAMS = [{ n: '1팀', o: 0 }, { n: '2팀', o: 4 }, { n: '3팀', o: 2 }]; // 순서 자리(o). 이름은 나중에 관리자 설정으로
-const COL0 = { 주간: '#2fa86a', 야간: '#3f4fc4', 종일: '#2f7fe0', 휴무: '#98a1b0', 주대: '#f2803a', 야대: '#e0457b', 종대: '#8a5cf0', 연가: '#12a88a', 교육: '#1098ad', 병가: '#c2255c', 특휴: '#74b816' };
+const COL0 = { 주간: '#2fa86a', 야간: '#3f4fc4', 종일: '#2f7fe0', 휴무: '#98a1b0', 주대: '#f2803a', 야대: '#e0457b', 종대: '#8a5cf0', 연가: '#12a88a', 교육: '#1098ad', 병가: '#c2255c', 특휴: '#74b816', 출장: '#4263eb', 공가: '#f59f00', 대휴: '#be4bdb' };
 const DAJIK = ['주대', '야대', '종대'], DJN = { 주대: '주간', 야대: '야간', 종대: '종일' };
 const djCombo = (sh, b0) => (sh === '주대' && b0 === '야간') || (sh === '야대' && b0 === '주간') ? '종일' : ''; // 원래 근무 + 대직 = 실제 하루 근무
 // 근태: 연가·병가·특별휴가는 주간/야간/종일로 나눔(코드 예: 주연가·야병가·종특휴), 교육은 하나. 예전 코드(연가·병가·특휴)도 그대로 읽음
-const GTK0 = [['연가', '연가'], ['병가', '병가'], ['특휴', '특별휴가']], GTP = [['주', '주간'], ['야', '야간'], ['종', '종일']];
-const GTKIND = {}, GTN = { 연가: '연가', 교육: '교육', 병가: '병가', 특휴: '특별휴가' };
+const GTK0 = [['연가', '연가'], ['병가', '병가'], ['특휴', '특별휴가'], ['출장', '출장'], ['공가', '공가'], ['대휴', '대체휴무']], GTP = [['주', '주간'], ['야', '야간'], ['종', '종일']];
+const GTKIND = {}, GTN = { 연가: '연가', 교육: '교육', 병가: '병가', 특휴: '특별휴가', 출장: '출장', 공가: '공가', 대휴: '대체휴무' };
 GTK0.forEach(([k, nm]) => GTP.forEach(([p, pn]) => { GTKIND[p + k] = k; GTN[p + k] = pn + ' ' + nm; }));
 const GT = ['연가', '교육', '병가', '특휴', ...Object.keys(GTKIND)];
+// 12/6: 하루 = 원래 근무 + 대직(D.ov) + 근태(대직이 있으면 D.gt, 없으면 D.ov) → 실제 근무(주간·야간·종일·휴무). D=주간 몫, N=야간 몫
+const BP = { 주간: 'D', 야간: 'N', 종일: 'DN', 휴무: '', 주대: 'D', 야대: 'N', 종대: 'DN' }, GPRE = { 주: 'D', 야: 'N', 종: 'DN' };
+const gtParts = k => GTKIND[k] ? GPRE[k[0]] : 'DN'; // 교육·옛 코드(연가 등) = 하루 전체
+const P2S = p => p.includes('D') && p.includes('N') ? '종일' : p.includes('D') ? '주간' : p.includes('N') ? '야간' : '휴무';
+const WK = x => !!x && x !== '휴무';
+const getDJ = s => DAJIK.includes(D.ov[s]) ? D.ov[s] : '';
+const getGT = s => GT.includes(D.ov[s]) ? D.ov[s] : ((D.gt || {})[s] || '');
+function effOf(s) { const p = new Set([...(BP[baseShift(s)] || ''), ...(BP[getDJ(s)] || '')]); const g = getGT(s); if (g) [...gtParts(g)].forEach(x => p.delete(x)); return P2S([...p].join('')); }
+const gtOK = (s, k) => { if (!GTKIND[k]) return true; const have = new Set([...(BP[baseShift(s)] || ''), ...(BP[getDJ(s)] || '')]); return !have.size || [...gtParts(k)].every(x => have.has(x)); }; // 그날 없는 근무의 근태는 막음(휴무 날은 허용)
+const djPts = c => (c.주대 || 0) + (c.야대 || 0) + 2 * (c.종대 || 0); // 피로 카피바라: 종대 = 주1+야1
+const mobOf = s => (D.mob || {})[s] || [];
+const mobMin = x => { const a = +x.a.slice(0, 2) * 60 + +x.a.slice(3), b = +x.b.slice(0, 2) * 60 + +x.b.slice(3); return b > a ? b - a : b + 1440 - a; };
+const hShort = t => +t.slice(0, 2) + (t.slice(3) !== '00' ? ':' + t.slice(3) : '');
+const mobExp = s => ds(dn(s) + 42); // 동원일 + 6주 = 대휴 만료일
+function mobHtml(s) { const ex = Object.keys(D.mob || {}).filter(k => mobOf(k).length && mobExp(k) === s);
+  return mobOf(s).map(x => `<div class="mbd">🛠${hShort(x.a)}-${hShort(x.b)}</div>`).join('') + (ex.length ? `<div class="mexp">⏰대휴만료</div>` : ''); }
 const MCOL = ['#e03131', '#2563c9', '#2fb84a', '#f08c00', '#7048e8', '#4a4f5a'];
 const JEJU = [33.4996, 126.5312];
 const $ = id => document.getElementById(id), esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -347,11 +369,13 @@ $('lay').onclick = e => { const b = e.target.closest('button'); if (!b) return; 
 
 // ---------- 화면 ----------
 let VY, VM, SELD = ''; // SELD: 마지막으로 누른 날짜
-function monthCount(y, m) { const c = {}; const last = new Date(Date.UTC(y, m + 1, 0)).getUTCDate(); for (let d = 1; d <= last; d++) { const k = shift(ymd(y, m, d)); if (k) c[k] = (c[k] || 0) + 1; } return c; }
+function monthCount(y, m) { const c = {}; const last = new Date(Date.UTC(y, m + 1, 0)).getUTCDate(); for (let d = 1; d <= last; d++) { const s = ymd(y, m, d), k = shift(s), g = (D.gt || {})[s]; if (k) c[k] = (c[k] || 0) + 1; if (g) c[g] = (c[g] || 0) + 1; const mb = mobOf(s); if (mb.length) { c._mob = (c._mob || 0) + mb.length; c._mobm = (c._mobm || 0) + mb.reduce((a, x) => a + mobMin(x), 0); } } return c; }
 const bdc = k => DAJIK.includes(k) ? ' dj' : GT.includes(k) ? ' lv' : '';
 const djTotal = c => DAJIK.reduce((a, k) => a + (c[k] || 0), 0);
 const tiredLv = t => t === 0 ? 1 : t <= 2 ? 2 : t <= 4 ? 3 : t <= 6 ? 4 : 5;
-const djText = c => DAJIK.filter(k => c[k]).map(k => `${DJN[k]} <span class="pl" style="background:${col(k)}">${c[k]}회</span>`).join(' ') || '없음';
+const djText = c => DAJIK.filter(k => c[k]).map(k => `${DJN[k]} <span class="pl" style="background:${col(k)}">${c[k]}회</span>${k === '종대' ? `<small class="dsp">(주${c[k]}+야${c[k]})</small>` : ''}`).join(' ') || '없음';
+const djPlain = c => DAJIK.filter(k => c[k]).map(k => `${DJN[k]} ${c[k]}회${k === '종대' ? `(주${c[k]}+야${c[k]})` : ''}`).join(' · ') || '없음';
+const mobText = c => c._mob ? `<span class="mobs">동원 ${c._mob}회 · ${Math.round(c._mobm / 30) / 2}시간</span>` : '';
 function render() { try { mvBar(); } catch (_) { /* 무시 */ }
   const y = VY, m = VM, tS = todayS();
   $('ttl').textContent = y + '. ' + String(m + 1).padStart(2, '0'); $('teamn').textContent = slotAt(tS) != null ? teamName(slotAt(tS)) : '팀 고르기';
@@ -364,7 +388,7 @@ function render() { try { mvBar(); } catch (_) { /* 무시 */ }
   const ml = n => [...MN.nw].some(x => Math.abs(x - n) <= 3);
   let h = '';
   for (let n = n0; n <= n1; n++) {
-    const s = ds(n), out = +s.slice(5, 7) !== m + 1, w = wdOf(s), hol = holi(s), kd = kday(s), tm = term(s), sh = shift(s), ms = memos(s), l = lunar(s);
+    const s = ds(n), b0 = baseShift(s), dj0 = getDJ(s), gt0 = getGT(s), ef0 = dj0 || gt0 ? effOf(s) : '', out = +s.slice(5, 7) !== m + 1, w = wdOf(s), hol = holi(s), kd = kday(s), tm = term(s), sh = shift(s), ms = memos(s), l = lunar(s);
     const label = hol ? hol.map(x => x === '대체공휴일' ? '대체휴일' : x).join('·') : (kd[0] || tm || (l.d === 1 || l.d === 15 ? `음 ${l.m}.${l.d}` : ''));
     const ic = s === pay ? '💰' : '';
     let body = '';
@@ -375,12 +399,15 @@ function render() { try { mvBar(); } catch (_) { /* 무시 */ }
     else if (LAYER === 'wx') { const f = WX10.days && WX10.days[s], wr = WRND[s];
       body = (wr ? `<div class="wrb" style="background:${WRC[wr.k] || '#4dabf7'}">${wr.k}</div>` : '') + (f ? `<div class="wxi">${WXI(f.c)}</div><div class="wxt"><b class="hi">${f.hi}°</b>/<b class="lo">${f.lo}°</b></div>${f.p >= 30 ? `<div class="wxs">☔${f.p}%</div>` : ''}${f.wv != null ? `<div class="wxs${f.wv >= 3 ? ' bad' : f.wv >= 2 ? ' warn' : ''}">🌊${f.wv}m</div>` : ''}${f.w >= 10 ? `<div class="wxs bad">💨${f.w}m/s</div>` : ''}` : ''); }
     else if (LAYER === 'memo') body = `<div class="hn${hol ? '' : ' g'}">${ic ? `<span class="ic">${ic}</span>` : ''}${esc(label)}</div>${ms.slice(0, 3).map(x => `<div class="m" style="--c:${x.c}">${x.al ? '🔔' : ''}${x.tm ? `<b class="mtt">${x.tm}</b> ` : ''}${esc(x.t)}</div>`).join('')}${ms.length > 3 ? `<div class="more">+${ms.length - 3}</div>` : ''}`;
-    h += `<div style="--k:${sh ? col(djCombo(sh, D.ov[s] ? baseShift(s) : '') || sh) : '#fff'}" class="c${sh ? ' k-' + (DAJIK.includes(sh) || GT.includes(sh) ? 'dj' : sh === '휴무' ? 'off' : 'on') : ''}${out ? ' o' : ''}${s === tS ? ' t' : ''}${s === SELD ? ' pick' : ''}${TCH[s] ? ' tcd' : TRUN[s] ? ' tcr' : ''}${LAYER === 'tide' && SPRING.has(s) ? ' sp' : ''}${LAYER === 'tide' && ml(n) ? ' mls' : ''}" data-d="${s}"><div class="top">${sh ? `<span class="bd${bdc(sh)}${D.ov[s] ? ' ch' : ''}" style="background-color:${col(sh)}">${sh}</span>` : ''}<span style="flex:1"></span><span class="n${w === 0 || hol ? ' su' : w === 6 ? ' sa' : ''}">${+s.slice(8)}</span></div>${(() => { const b0 = D.ov[s] ? baseShift(s) : ''; const cb = djCombo(sh, b0); return b0 && b0 !== '휴무' && b0 !== sh ? (cb ? `<div class="was plus" style="color:${col(b0)}">+${b0}</div><div class="was plus eq" style="color:${col(cb)}">=${cb}</div>` : DAJIK.includes(sh) ? `<div class="was plus" style="color:${col(b0)}">+ ${b0}</div>` : `<div class="was"><s>${b0}</s></div>`) : ''; })()}${body}${TCH[s] ? `<span class="tcs">${TCH[s]}부터</span>` : TRUN[s] ? `<span class="tcm">${TRUN[s]}</span>` : TPRE[s] ? `<span class="tcm tco">${TPRE[s]}</span>` : ''}</div>`;
+    h += `<div style="--k:${sh ? ((dj0 || gt0) && b0 ? (WK(ef0) ? col(ef0) : col(gt0 || b0)) : col(sh)) : '#fff'}" class="c${sh ? ' k-' + (DAJIK.includes(sh) || GT.includes(sh) ? 'dj' : sh === '휴무' ? 'off' : 'on') : ''}${out ? ' o' : ''}${s === tS ? ' t' : ''}${s === SELD ? ' pick' : ''}${TCH[s] ? ' tcd' : TRUN[s] ? ' tcr' : ''}${LAYER === 'tide' && SPRING.has(s) ? ' sp' : ''}${LAYER === 'tide' && ml(n) ? ' mls' : ''}" data-d="${s}"><div class="top">${b0 ? `<span class="bd${((dj0 || gt0) && !WK(ef0) && WK(b0)) || (b0 === '휴무' && dj0) ? ' gone' : ''}" style="background-color:${col(b0)}">${b0}</span>` : sh ? `<span class="bd${bdc(sh)}" style="background-color:${col(sh)}">${sh}</span>` : ''}<span style="flex:1"></span><span class="n${w === 0 || hol ? ' su' : w === 6 ? ' sa' : ''}">${+s.slice(8)}</span></div>${(() => { if (!b0 || (!dj0 && !gt0)) return mobHtml(s); // 12/6: 맨 위는 항상 원래 근무, 밑에 바꾼 것(+대직·근태)과 결과(=)
+      let o = `<div class="was chg">${dj0 ? `<span class="bd dj" style="--k:${col(dj0)};background-color:${col(dj0)}">${b0 === '휴무' ? '' : '+'}${dj0}</span>` : ''}${gt0 ? `<span class="bd lv" style="--k:${col(gt0)};background-color:${col(gt0)}">${gt0}</span>` : ''}</div>`;
+      if (ef0 !== b0 && !(b0 === '휴무' && dj0 && !gt0)) o += `<div class="was plus eq" style="color:${WK(ef0) ? col(ef0) : '#868e96'}">=${WK(ef0) ? ef0 : '쉼'}</div>`;
+      return o + mobHtml(s); })()}${body}${TCH[s] ? `<span class="tcs">${TCH[s]}부터</span>` : TRUN[s] ? `<span class="tcm">${TRUN[s]}</span>` : TPRE[s] ? `<span class="tcm tco">${TPRE[s]}</span>` : ''}</div>`;
   }
   $('grid').innerHTML = h; drawLayers();
   const sm = $('soonmsg'); if (sm) sm.remove(); if (LAYER === 'tide' || LAYER === 'wx') { const pid = D.port || 'jeju'; $('lay').insertAdjacentHTML('afterend', `<div class="soonmsg ptbar" id="soonmsg">📍 <select id="ptsel">${PORTS.map(([k, n]) => `<option value="${k}"${k === pid ? ' selected' : ''}>${n}</option>`).join('')}</select> <span>🌅${SR(tS)[0]} 🌇${SR(tS)[1]} <small>(오늘)</small></span><span style="width:100%;font-size:12px">${LAYER === 'wx' ? '앞으로 10일 날씨 예보 · 지난 날은 특보 있었던 날 표시' : spRanges() || SPMSG || '대조기 없음'}</span>${LAYER === 'tide' && PT.refN && PT.ref !== pid ? `<span style="width:100%;font-size:12px">만조·간조는 예보지점이 없어 가까운 <b>${PT.refN}</b> 값</span>` : ''}</div>`); $('ptsel').onchange = e => { D.port = e.target.value; save(); ptLoadCache(D.port); wxLoadCache(D.port); render(); loadPort(true); loadWx(true); }; }
   const c = monthCount(y, m), t = djTotal(c);
-  $('tired').innerHTML = `<img src="img/cap-tired${tiredLv(t)}.webp" alt=""><div><b>${m + 1}월 대직 ${t}회</b><span>${djText(c)}</span></div>`;
+  $('tired').innerHTML = `<img src="img/cap-tired${tiredLv(djPts(c))}.webp" alt=""><div><b>${m + 1}월 대직 ${t}회</b><span>${djText(c)}</span>${mobText(c)}</div>`; mobBar();
   $('sum').innerHTML = `<b style="color:#2457c5">${m + 1}월 근무</b><br>${['주간', '야간', '종일', ...DAJIK, ...GT, '휴무'].filter(k => c[k]).map(k => `<span class="chip${DAJIK.includes(k) ? ' djo' : GT.includes(k) ? ' gto' : ''}" style="--k:${col(k)}">${k} ${c[k]}</span>`).join('') || '팀을 먼저 골라 주세요'}${slotAt(ymd(y, m, last)) != null ? `<br><span class="note">내 팀: ${teamName(slotAt(ymd(y, m, last)))}${pay ? ` · 급여일 ${md(pay)}` : ''}</span>` : ''}`;
   $('lg').innerHTML = LAYER === 'wx' ? '<span><b style="color:#e03131">최고</b>/<b style="color:#1c7ed6">최저</b> 기온</span><span>☔ 비 올 확률 30% 이상</span><span>🌊 최대 파고 (2m↑ 주황, 3m↑ 빨강)</span><span>💨 최대 풍속 10m/s 이상</span><span><b style="background:#4dabf7;color:#fff;border-radius:5px;padding:0 4px">풍랑주의보</b> 그날 특보 있었음 (12/1부터 기록)</span><span>예보: open-meteo</span>' : LAYER === 'tide' ? '<span><i style="background:#15aabf;width:4px;height:13px;border-radius:1px"></i>대조기</span><span><i style="background:#5c63a8;height:3px"></i>무월광기</span><span style="color:#e8590c;font-weight:800">6~8물 = 물살 셈</span><span style="color:#1c7ed6;font-weight:800">조금</span><span><b style="color:#e03131">▲만조</b> · <b style="color:#1c7ed6">▼간조</b> (앞으로 약 한 달)</span><span>물때: 8물때식(제주·남해)</span>' : LAYER === 'team' ? '<span>그날 근무별로 어느 팀인지 (<b style="background:#2563c9;color:#fff;border-radius:3px;padding:0 3px">1</b> = 내 팀)</span>' : '<span><i style="border:2px solid #f59f00;background:#fffbea"></i>오늘</span><span><i style="border:2px solid #2563c9"></i>누른 날</span>' + (Object.keys(TRUN).concat(Object.keys(TPRE)).some(k => k.slice(0, 7) === ymd(y, m, 1).slice(0, 7)) ? '<span><b class="tcs" style="position:static;display:inline-block;border-left:4px solid #4c2fb0">○팀부터</b> 팀 바뀐 날 · <b class="tcm" style="position:static;display:inline-block">○팀</b> 바뀐 뒤 · <b class="tcm tco" style="position:static;display:inline-block">○팀</b> 바뀌기 전</span>' : '') + '<span>대직 = <b style="border:1.6px solid #f2803a;color:#f2803a;border-radius:6px;padding:0 3px;font-size:11px">주대</b> 테두리 · 근태 = 점선</span><span>💰 급여일</span>';
 }
@@ -440,7 +467,7 @@ function dayView(s) {
   if (SELD !== s) { SELD = s; render(); }
   if (DS.s !== s) DS.tab = ''; DS.s = s; const sh = shift(s), base = baseShift(s), ms = memos(s), l = lunar(s), hol = holi(s), kd = kday(s), tm = term(s), [sr, ss] = SR(s), n = dn(s), MN = moons(n - 35, n + 35), te = tideOf(s);
   const tags = [...(hol ? hol.map(x => `<span class="tg r">${x}</span>`) : []), ...kd.map(x => `<span class="tg">${x}</span>`), tm ? `<span class="tg">${tm}</span>` : '', s === payDay(+s.slice(0, 4), +s.slice(5, 7) - 1) ? '<span class="tg">💰 급여일</span>' : ''].join('');
-  const grp = [['대직', DAJIK], ['근태', GT]], tab = DS.tab === '근태' || (!DS.tab && GT.includes(sh) && D.ov[s]) ? '근태' : '대직';
+  const grp = [['대직', DAJIK], ['근태', GT], ['동원', []]], tab = DS.tab || '', djN = getDJ(s), gtN = getGT(s), efN = effOf(s);
   const sea = [`${mulTtae(l.d)}`, SPRING.has(s) ? '🌊 대조기' : '', MN.fl.has(n) ? '🌕 보름' : MN.nw.has(n) ? '🌑 그믐' : '', [...MN.nw].some(x => Math.abs(x - n) <= 3) ? '무월광기' : ''].filter(Boolean).join(' · ');
   openSh(`<div class="dvh"><b>${s}</b><span>(음) ${l.leap ? '윤' : ''}${l.m}월 ${l.d}일 · ${WD[wdOf(s)]}요일</span>${tags ? `<div>${tags}</div>` : ''}</div>
   <div class="box"><div class="bh">메모 <small>🔒 이 폰에만</small></div><div class="bb">
@@ -457,23 +484,34 @@ function dayView(s) {
     `
     : '<div class="note">🔔 알림 메모는 VTS 앱 등록(알림 켜기)이 필요해요.</div>'}
   </div></div>
-  <div class="box"><div class="bh">근무 스케줄</div><div class="bb"><div class="cur">${sh ? `<span class="bd${bdc(sh)}" style="--k:${col(sh)};background-color:${col(sh)}">${GTN[sh] || sh}</span>` : '<span class="note">팀을 골라 주세요</span>'}<span class="note">${D.ov[s] ? `원래 ${base || '-'} → 바꿈` : base ? teamName(slotAt(s), s) + ' 순서' : ''}</span>${D.ov[s] ? `<button class="auto" data-sh="">↺ 변경 취소</button>` : ''}</div>
-    <div class="tabs">${grp.map(([g]) => `<button data-tab="${g}" class="${g === tab ? 'sel' : ''}">${g}</button>`).join('')}</div>
-    ${tab === '근태' ? `<div class="gtg">${GTK0.map(([k, nm]) => `<div class="gtr"><span class="gtl" style="color:${col(k)}">${nm}</span>${GTP.map(([p, pn]) => `<button data-sh="${p + k}" class="bd lv${sh === p + k && D.ov[s] ? ' sel' : ''}" style="--k:${col(k)};background-color:${col(k)}">${pn}</button>`).join('')}</div>`).join('')}<div class="gtr"><span class="gtl" style="color:${col('교육')}">교육</span><button data-sh="교육" class="bd lv${sh === '교육' && D.ov[s] ? ' sel' : ''}" style="--k:${col('교육')};background-color:${col('교육')}">교육</button></div></div>` : ''}
-    <div class="sb"${tab === '근태' ? ' style="display:none"' : ''}>${grp.find(x => x[0] === tab)[1].map(k => `<button data-sh="${k}" class="bd${bdc(k)}${k === sh && D.ov[s] ? ' sel' : ''}" style="--k:${col(k)};background-color:${col(k)}">${GTN[k] || k}</button>`).join('')}</div>
+  <div class="box"><div class="bh">근무 스케줄</div><div class="bb"><div class="cur">${base ? `<span class="bd" style="--k:${col(base)};background-color:${col(base)}">${base}</span>` : '<span class="note">팀을 골라 주세요</span>'}${djN ? ` <b class="pls">+</b> <span class="bd dj" style="--k:${col(djN)};background-color:${col(djN)}">${djN}</span>` : ''}${gtN ? ` <span class="bd lv" style="--k:${col(gtN)};background-color:${col(gtN)}">${GTN[gtN] || gtN}</span>` : ''}${(djN || gtN) && base ? ` <b class="eqv">= ${efN === '휴무' ? '근무 없음' : efN}</b>` : ''}${D.ov[s] || (D.gt || {})[s] ? `<button class="auto" data-sh="">↺ 변경 취소</button>` : ''}</div>
+    <div class="tabs big">${grp.map(([g]) => `<button data-tab="${g}" class="${g === tab ? 'sel' : ''}">${g === '대직' ? '🔁 대직' : g === '근태' ? '🌴 근태' : '🛠 동원'}</button>`).join('')}</div>
+    ${!tab ? '<div class="note tabq">👆 대직 · 근태(연가·병가·출장·공가·대체휴무·교육) · 동원 중 하나를 골라 주세요</div>' : ''}
+    ${tab === '근태' ? `<div class="gtg">${GTK0.map(([k, nm]) => `<div class="gtr"><span class="gtl" style="color:${col(k)}">${nm}</span>${GTP.map(([p, pn]) => { const ok = gtOK(s, p + k); return `<button data-sh="${p + k}" class="bd lv${gtN === p + k ? ' sel' : ''}${ok ? '' : ' no'}"${ok ? '' : ` data-no="${pn}"`} style="--k:${col(k)};background-color:${col(k)}">${pn}</button>`; }).join('')}</div>`).join('')}<div class="gtr"><span class="gtl" style="color:${col('교육')}">교육</span><button data-sh="교육" class="bd lv${gtN === '교육' ? ' sel' : ''}" style="--k:${col('교육')};background-color:${col('교육')}">교육</button></div></div>${djN ? '<div class="note">대직과 같이 넣을 수 있어요 (예: 주대 + 야연가)</div>' : ''}` : ''}
+    ${tab === '대직' ? `<div class="sb">${DAJIK.map(k => `<button data-sh="${k}" class="bd dj${k === djN ? ' sel' : ''}" style="--k:${col(k)};background-color:${col(k)}">${GTN[k] || k}</button>`).join('')}</div>${djN ? '<div class="note">고른 대직을 한 번 더 누르면 빠져요</div>' : ''}` : ''}
+    ${tab === '동원' ? `<div class="mob">${mobOf(s).map((x, i) => `<div class="ml" style="--c:#e8590c"><span>🛠 동원 <b>${x.a}~${x.b}</b> <small>${Math.round(mobMin(x) / 30) / 2}시간 · 대휴 기한 ${md(mobExp(s))}</small></span><button data-mdel="${i}">삭제</button></div>`).join('')}
+      <div class="mtime"><span>시작</span><input type="text" id="mba" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="0900"><span>~ 끝</span><input type="text" id="mbb" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="1300"><button type="button" id="mbadd" class="mbadd">추가</button></div>
+      <div class="mtnote" style="margin-left:0;color:#e8590c;font-weight:700">⏰ 동원을 넣으면 그날부터 6주 동안 대체휴무 리마인더가 떠요 (위 띠 · 달력 만료일)</div><div class="mtnote" style="margin-left:0">24시간 숫자로 (오후 1시 = 1300) · 밤을 넘기면 2200 ~ 0200 · 대휴 기한 = 6주 뒤</div></div>` : ''}
   </div></div>
   <div class="foot"><button id="shclose">닫기</button></div>`, 'dv');
   $('mt').onkeydown = e => { if (e.key === 'Enter') $('madd').click(); };
 }
 function setShift(s, k) {
-  const was = D.ov[s]; if (!k || k === baseShift(s)) delete D.ov[s]; else D.ov[s] = k; save();
-  if (DAJIK.includes(k) && was !== k) { const y = +s.slice(0, 4), m = +s.slice(5, 7) - 1, c = monthCount(y, m), t = djTotal(c);
-    toast(`<div class="tw"><img src="img/cap-tired${tiredLv(t)}.webp" alt="">${coinStack(t)}</div><b>${m + 1}월 대직 누적 ${t}회</b><span>${DAJIK.map(x => `${DJN[x]} ${c[x] || 0}회`).join(' · ')}</span>`, 1); }
+  D.gt = D.gt || {}; const dj = getDJ(s), gt = getGT(s);
+  if (!k) { delete D.ov[s]; delete D.gt[s]; save(); return; }
+  if (DAJIK.includes(k)) { const nd = dj === k ? '' : k; if (nd) { D.ov[s] = nd; if (gt) D.gt[s] = gt; } else { if (gt) D.ov[s] = gt; else delete D.ov[s]; delete D.gt[s]; } }
+  else { const ng = gt === k ? '' : k; if (dj) { if (ng) D.gt[s] = ng; else delete D.gt[s]; } else { if (ng) D.ov[s] = ng; else delete D.ov[s]; delete D.gt[s]; } }
+  save();
+  if (DAJIK.includes(k) && dj !== k) { const y = +s.slice(0, 4), m = +s.slice(5, 7) - 1, c = monthCount(y, m), t = djTotal(c), pt = djPts(c);
+    toast(`<div class="tw"><img src="img/cap-tired${tiredLv(pt)}.webp" alt="">${coinStack(pt)}</div><b>${m + 1}월 대직 누적 ${t}회</b><span>${djPlain(c)}</span>`, 1); }
 }
 $('sh').addEventListener('click', e => {
   const b = e.target.closest('button,b'); if (!b) return; const s = DS.s;
   if (b.dataset.tab) { DS.tab = b.dataset.tab; dayView(s); }
+  else if (b.dataset.no) { toast(`<b>그날은 ${b.dataset.no} 근무가 없어요</b><span>${effOf(s) === '휴무' ? '' : '실제 근무: ' + effOf(s)}</span>`); }
   else if (b.dataset.sh !== undefined) { setShift(s, b.dataset.sh); closeSh(); }
+  else if (b.id === 'mbadd') { const a = ptm($('mba').value), z = ptm($('mbb').value); if (!a || !z) { alert('시작·끝 시간을 숫자로 넣어 주세요\n예) 0900 ~ 1300'); return; } if (a === z) return alert('시작과 끝이 같아요'); D.mob = D.mob || {}; (D.mob[s] = D.mob[s] || []).push({ a, b: z }); D.mob[s].sort((p, q) => p.a < q.a ? -1 : 1); save(); dayView(s); render(); toast(`<b>🛠 동원 ${a}~${z} 저장</b><span>대체휴무 기한 ${md(mobExp(s))}까지 (6주)</span>`); }
+  else if (b.dataset.mdel !== undefined) { if (!confirm('이 동원 기록을 지울까요?')) return; D.mob[s].splice(+b.dataset.mdel, 1); if (!D.mob[s].length) delete D.mob[s]; save(); dayView(s); render(); }
   else if (b.dataset.del) { const [k, i] = b.dataset.del.split('|'); if (!confirm('이 메모를 지울까요?' + (D.memo[k][i].r ? '\n(반복 메모라 모든 날짜에서 지워져요)' : ''))) return; const wasAl = D.memo[k][i].al; D.memo[k].splice(+i, 1); if (!D.memo[k].length) delete D.memo[k]; save(); dayView(s); render(); if (wasAl) remSync(); }
   else if (b.dataset.c) { DS.c = b.dataset.c; document.querySelectorAll('.cols b').forEach(x => x.classList.toggle('sel', x === b)); }
   else if (b.dataset.r !== undefined) { DS.r = b.dataset.r; document.querySelectorAll('.rp button[data-r]').forEach(x => x.classList.toggle('sel', x === b)); document.querySelectorAll('.rpn').forEach(x => { x.classList.remove('sel'); const i = x.querySelector('input'); if (i) i.value = ''; }); }
@@ -489,7 +527,7 @@ $('sh').addEventListener('click', e => {
   else if (b.dataset.hdel) { if (D.hist.length < 2) return; if (!confirm('이 팀 변경을 지울까요?')) return; D.hist.splice(+b.dataset.hdel, 1); histClean(); save(); ($('sh').querySelector('h2').textContent.includes('팀 변경') ? teamSheet : settings)(); render(); }
   else if (b.id === 'psave') { D.pay = Math.max(0, Math.min(31, +$('pay').value || 0)); save(); settings(); render(); }
   else if (b.id === 'cres') { D.col = {}; save(); settings(); render(); }
-  else if (b.id === 'ovclr') { if (confirm('바꾼 근무(대직·연가)를 모두 지우고 팀 순서대로 되돌릴까요? 메모는 남아요.')) { D.ov = {}; save(); closeSh(); } }
+  else if (b.id === 'ovclr') { if (confirm('바꾼 근무(대직·근태)를 모두 지우고 팀 순서대로 되돌릴까요? 메모·동원 기록은 남아요.')) { D.ov = {}; D.gt = {}; save(); closeSh(); } }
   else if (b.id === 'exp') { const t = JSON.stringify(D); const done = () => alert('백업 글자를 복사했어요.\n카톡 "나에게 보내기" 등에 붙여넣어 두세요.'); if (navigator.clipboard) navigator.clipboard.writeText(t).then(done, () => prompt('아래 글자를 복사해 두세요', t)); else prompt('아래 글자를 복사해 두세요', t); }
   else if (b.id === 'imp') { try { const d = JSON.parse($('impt').value.trim()); if (!d.hist || !d.ov || !d.memo) throw 0; if (!confirm('지금 스케줄표를 백업 내용으로 바꿀까요?')) return; Object.keys(D).forEach(k => delete D[k]); Object.assign(D, d); save(); closeSh(); } catch (_) { alert('백업 글자가 올바르지 않아요'); } }
   else if (b.id === 'tnsave') { const f = $('tnf').value; if (!f) return alert('적용 날짜를 골라 주세요'); const n = {}; TEAMS.forEach(t => { n[t.o] = ($('tn' + t.o).value || '').trim() || t.n; }); if (new Set(Object.values(n)).size < 3) return alert('세 조의 이름이 서로 달라야 해요'); if (!confirm(f + '부터 팀 이름을 바꿀까요? 모든 사람에게 적용돼요.')) return; teamAdminSave([...TNAMES.filter(x => x.f !== f), { f, n }]); }
@@ -566,6 +604,13 @@ async function doInstall() { if (INST) { INST.prompt(); const r = await INST.use
   <ol class="howto">${ios ? '<li>아래 <b>[공유 ⬆]</b> 버튼 누르기</li><li><b>"홈 화면에 추가"</b> 누르기</li><li><b>추가</b> 누르기</li>' : '<li>크롬 <b>오른쪽 위 ⋮</b> 누르기</li><li><b>"앱 설치"</b> 또는 <b>"홈 화면에 추가"</b> 누르기</li><li><b>설치</b> 누르기</li>'}</ol>
   ${ios ? '<div class="note">아이폰은 바탕화면 앱의 메모가 따로 저장돼요.</div>' : ''}<div class="rp" style="margin-top:12px"><button id="shclose" style="width:100%">알겠어요</button></div>`); }
 
+// ----- 동원 → 대휴 기한(6주) 띠 -----
+let MOBOPEN = 0;
+function mobBar() { const el = $('mobbar'); if (!el) return; const t = todayS(), L = Object.keys(D.mob || {}).filter(k => mobOf(k).length && mobExp(k) >= t).sort((a, b) => a < b ? -1 : 1);
+  if (!L.length) { el.innerHTML = ''; return; }
+  const row = k => { const e = mobExp(k), dd = dn(e) - dn(t), mm = mobOf(k).reduce((a, x) => a + mobMin(x), 0); return `<div class="mbr${dd <= 7 ? ' hot' : ''}"><span>${md(k)} 동원(${Math.round(mm / 30) / 2}시간) → <b>${md(e)}(${WD[wdOf(e)]})까지</b></span><em>${dd ? 'D-' + dd : 'D-day'}</em></div>`; };
+  el.innerHTML = `<div class="mbh">⏰ 동원 대휴 기한</div>${row(L[0])}${L.length > 1 ? (MOBOPEN ? L.slice(1).map(row).join('') : `<button class="mbmore" id="mbmore">외 ${L.length - 1}건 보기 ▾</button>`) : ''}`;
+  const b = $('mbmore'); if (b) b.onclick = () => { MOBOPEN = 1; mobBar(); }; }
 // ----- 관리자가 등록한 팀 이동 (자동으로 바꾸지 않고 알려 주기) -----
 const TO_APP = { 1: 0, 2: 4, 3: 2 };
 function mvInfo() { let mv = null; try { mv = JSON.parse(localStorage.getItem('vts_app_mv') || 'null'); } catch (_) { /* 없음 */ }
