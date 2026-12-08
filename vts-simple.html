@@ -12,7 +12,7 @@ button{background:var(--accent);color:#fff;border:none;border-radius:8px;padding
 button.big{width:48%;} button.no{background:#2fa36b;} button.yes{background:#d98b1f;}
 select,input,textarea{background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:7px;font-size:14px;}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0;} .hint{color:var(--muted);font-size:12.5px;margin:6px 0;line-height:1.5;}
-.msg{font-size:13px;margin:8px 0;white-space:pre-line;color:var(--muted);} .msg.ok{color:var(--ok);} .msg.bad{color:var(--bad);} .msg.warn{color:var(--warn);}
+.rrb{margin-top:10px;padding-top:8px;border-top:1px dashed #3a4656;} .rrb .msg{line-height:1.6;} .msg{font-size:13px;margin:8px 0;white-space:pre-line;color:var(--muted);} .msg.ok{color:var(--ok);} .msg.bad{color:var(--bad);} .msg.warn{color:var(--warn);}
 #photoPrev{display:none;max-width:100%;max-height:200px;border-radius:8px;margin-top:8px;border:1px solid var(--line);}
 .scroll{overflow-x:auto;} table{border-collapse:collapse;font-size:12px;} td,th{border:1px solid var(--line);padding:3px 4px;text-align:center;min-width:54px;} th{background:#1d2b3b;font-weight:600;white-space:nowrap;}
 td.bad{background:#4a2020;cursor:pointer;}td.chg{background:#4a3f12;} td.unv{outline:1px dashed #8fa3b8;outline-offset:-3px;background:#1b2838;cursor:pointer;} .pick{color:#fff;font-weight:700;} .dim{color:#8a8a8a;text-decoration:line-through;}
@@ -634,7 +634,7 @@ function renderAll(){
   act.forEach(x=>{
     h+=`<h3>${HN[x]} 명단</h3><div class="roster">`+patternLetters(patOf(x)).map(l=>`<label><b>${l}</b><input class="rosterin" data-h="${x}" data-l="${l}" value="${esc(S[x].roster[l]||'')}" placeholder="이름"></label>`).join('')+'</div>';
   });
-  h+='</details><div id="rrBox"></div><div id="tablesBox"></div><div id="peopleBox"></div>';
+  h+='</details><div id="tablesBox"></div><div id="peopleBox"></div>';
   $('result').innerHTML=h; renderTables(); renderPeople();
 }
 // ---- 교차 확인: 한 시간 칸에서 같은 사람이 두 번 나오거나 빠진 사람이 있는지 본다(읽기·판정은 그대로, 표시만 추가) ----
@@ -710,9 +710,9 @@ function renderTables(){
     if(changeMode==='yes') sum='패턴에서 바뀐 칸의 알파벳을 직접 고치세요(예: <b>C</b> 또는 <b>A,F</b>). 바뀐 칸은 노란색입니다.';
     else if(st.grid) sum=`사진과 확실히 비교한 칸 ${checked}개 중 <b>${bad}개가 패턴과 다릅니다</b>. 확인하지 못한 칸 <b>${unread+unsure+nimp}개</b>(회색 점선: 못 읽음 ${unread} · 흐림 ${unsure}${nimp?` · 근무 규칙상 사진 오독 ${nimp}`:''}, 패턴을 씀 — 회색 칸을 누르면 이유가 나옵니다). 빨간 칸을 누르면 패턴/사진 중 어느 쪽을 쓸지 바뀝니다(기본: 패턴).`+(nconf?` 같은 시각의 다른 칸과 맞춰 보아 확정한 칸 <b>${nconf}개</b>.`:'')+((nsug||ndup)?` <b style="color:#d9a441">⚠ 같은 시각에 같은 사람이 두 번 나오는 칸이 있습니다(노란 테두리) — 패턴 엑셀이 틀렸을 수 있으니 확인하세요.</b>`:'');
     else sum='사진과 비교하지 못해 패턴 그대로 보여줍니다.';
-    out+=`<details class="box" open><summary>${HN[x]} 시간표${st.grid&&changeMode==='no'?` — 다른 칸 ${bad}개 · 확인 못 한 칸 ${unread+unsure+nimp}개${(nsug||ndup)?' · ⚠중복 의심':''}`:''}</summary><p class="hint">${sum}</p><div class="scroll">${t}</div></details>`;
+    out+=`<details class="box" open><summary>${HN[x]} 시간표${st.grid&&changeMode==='no'?` — 다른 칸 ${bad}개 · 확인 못 한 칸 ${unread+unsure+nimp}개${(nsug||ndup)?' · ⚠중복 의심':''}`:''}</summary><p class="hint">${sum}</p><div class="scroll">${t}</div>${changeMode==='no'&&st.grid?rrHtml(x):''}</details>`;
   });
-  $('tablesBox').innerHTML=out; renderRR();
+  $('tablesBox').innerHTML=out;
 }
 // ---- 흐린 칸 다시 읽기: 빨간 칸·회색 칸만 잘라 크게 키운 뒤 구글에 한 번 더 보냄(1회) ----
 function rrTargets(){
@@ -721,20 +721,32 @@ function rrTargets(){
     p.rows.forEach((row,r)=>{ const si=sectorRowIndex(row.label); if(si<0) return;
       row.cells.forEach((_,c)=>{ const k=r+','+c, v=verdictAt(x,r,c);
         if(st.fix&&st.fix[k]) return; if(xc.sug[k]) return;
-        if(v==='bad'||((v==='none'||v==='unsure')&&!xc.conf.has(k))) out.push({x,r,c,si,v}); }); }); });
+        if(v==='bad'||((v==='none'||v==='unsure')&&!xc.conf.has(k))) out.push({x,r,c,si,v,red:v==='bad'&&!xc.imp[k]}); }); }); });
   return out;
 }
-function renderRR(){
-  const b=$('rrBox'); if(!b) return;
-  if(rrState==='busy'){ b.innerHTML='<p class="msg">흐린 칸을 다시 읽는 중… (5~10초)</p>'; return; }
-  if(rrState&&rrState.msg){ b.innerHTML=`<p class="msg ${rrState.bad?'bad':'ok'}">${esc(rrState.msg)}</p>`; return; }
-  const n=rrTargets().length;
-  b.innerHTML=n?`<div class="row"><button id="rrBtn">흐린 칸 다시 읽기 (빨강·회색 ${n}칸)</button></div><p class="hint">빨간 칸·회색 칸만 크게 키워 한 번 더 읽습니다. 패턴과 같게 읽히면 보통 칸이 됩니다.</p>`:'';
+function rrHtml(x){ // 각 시간표(주간·야간) 바로 밑에 붙는 다시 읽기 칸 — 버튼은 어느 쪽을 눌러도 주간·야간을 함께 다시 읽음
+  const box=c=>`<div class="rrb">${c}</div>`;
+  if(rrState==='busy') return box('<p class="msg">흐린 칸을 크게 키워 다시 읽는 중… (5~10초)</p>');
+  if(rrState&&rrState.bad) return box(`<p class="msg bad">${esc(rrState.msg)}</p>`);
+  if(rrState&&rrState.res){ const r=rrState.res[x]; if(!r) return box('<p class="hint">다시 읽기: 이 시간표에는 다시 읽을 칸이 없었습니다.</p>');
+    const left=rrTargets().filter(t=>t.x===x), lr=left.filter(t=>t.red).length, lg=left.length-lr;
+    return box(`<p class="msg ok"><b>다시 읽기 결과 (${HN[x]})</b><br>`
+      +`다시 읽은 칸 ${r.n}개<br>`
+      +`✅ 패턴과 같게 읽혀 보통 칸으로 바뀜: <b>${r.ok.length}칸</b>${r.ok.length?' — '+esc(r.ok.join(', ')):''}<br>`
+      +(r.twice.length?`🔴 두 번 읽어도 패턴과 다름: <b>${r.twice.length}칸</b> — ${esc(r.twice.join(', '))} (실제로 바뀌었을 가능성 큼 · 사진으로 꼭 확인)<br>`:'')
+      +(r.n-r.ok.length-r.twice.length?`➖ 다시 읽어도 판단이 안 된 칸: ${r.n-r.ok.length-r.twice.length}칸 (그대로 둠)<br>`:'')
+      +(lr||lg?`남은 칸: 빨강 ${lr} · 회색 ${lg} — ${lr?'빨간 칸만 사진과 비교하세요(회색은 패턴 그대로 사용).':'회색 칸은 패턴 그대로 사용합니다.'}`:'<b>확인할 칸이 없습니다. 그대로 올려도 됩니다.</b>')+'</p>'); }
+  const T=rrTargets(), mine=T.filter(t=>t.x===x); if(!T.length) return '';
+  const r=mine.filter(t=>t.red).length, g=mine.length-r, other=T.length-mine.length;
+  return box(`<div class="row"><button class="rrBtn">🔍 흐린 칸 다시 읽기 (${mine.length?`빨강 ${r} · 회색 ${g}`:'이 표 0칸'}${other?` · ${HN[x==='day'?'night':'day']} ${other}칸 함께`:''})</button></div>`
+    +`<p class="hint">사진이 작거나 흐려서 잘못 읽었을 수 있는 칸(빨강·회색)만 잘라 <b>크게 키워 구글에 한 번 더</b> 읽힙니다.<br>`
+    +`· 패턴과 같게 읽히면 → 보통 칸으로 바뀜<br>· 두 번 다 패턴과 다르면 → 빨간 칸에 "다시 읽어도 사진이 같음" 표시(실제로 바뀌었을 가능성 큼)<br>· 그 밖에는 그대로 둠<br>`
+    +`한 번만 누를 수 있고, 주간·야간을 함께 다시 읽습니다. 원래 결과를 망가뜨리지 않습니다.</p>`);
 }
 async function reread(){
   if(rrState) return;
   const T=rrTargets().slice(0,80); if(!T.length) return;
-  rrState='busy'; renderRR();
+  rrState='busy'; renderTables();
   try{
     const wUrl=$('gvWorker').value.trim().replace(/\/+$/,''), wKey=$('gvAdmin').value.trim();
     if(!wUrl||(!wKey&&!appTok())) throw new Error(NOAUTH);
@@ -750,18 +762,19 @@ async function reread(){
     const res=await fetch(wUrl+'/vision',{method:'POST',headers:hdrs(wKey),body:JSON.stringify({image:cv.toDataURL('image/jpeg',0.92).split(',')[1]})});
     const json=await res.json().catch(()=>({}));
     if(!res.ok) throw new Error('Worker 응답 '+res.status+': '+((json.error&&(json.error.message||json.error))||''));
-    const sy=visionSymbols(json); let ok=0,twice=0;
+    const sy=visionSymbols(json); let ok=0,twice=0; const out={}; T.forEach(t=>{ out[t.x]=out[t.x]||{n:0,ok:[],twice:[]}; out[t.x].n++; });
+    const cn=q=>{ const p=patOf(q.x); return `${q.si+1}섹터 ${fmtT(p.timeLabels[q.c]).split('~')[0]} ${lettersOf(p.rows[q.r].cells[q.c]).map(l=>nameOf(q.x,l)).join(',')}`; }; const log=[]; if(gv) gv.reread=log; // 문제 분석용 원본 저장에 다시 읽기 결과도 담음
     tiles.forEach(q=>{
       const inT=sy.filter(s=>s.cx>=q.dx-GAP*0.3&&s.cx<=q.dx+q.dw+GAP*0.3&&s.cy>=q.dy-GAP*0.3&&s.cy<=q.dy+TH+GAP*0.3);
       const alts=[],raws=[]; let conf=-1;
       inT.forEach(s=>{ const ch=normCode(s.t); if(!/^[A-R]$/.test(ch)) return; if(!alts.includes(ch)) alts.push(ch); if(!raws.includes(s.t)) raws.push(s.t); conf=Math.max(conf,s.conf); });
+      log.push({h:q.x,sector:q.si+1,col:q.c,before:q.v,first:lettersOf(S[q.x].grid[q.si][q.c]||'').join(''),again:raws.join('/'),conf:+conf.toFixed(2),pattern:patOf(q.x).rows[q.r].cells[q.c]});
       if(!alts.length) return;
       const st=S[q.x], pat=lettersOf(patOf(q.x).rows[q.r].cells[q.c]), v2=cellVerdict(pat,alts,conf,raws), key=q.si+','+q.c;
-      if(v2==='ok'){ st.rr[key]={s:'ok'}; ok++; return; }
-      if(q.v==='bad'&&v2==='bad'&&alts.length===1&&alts[0]===lettersOf(st.grid[q.si][q.c]||'')[0]){ st.rr[key]={s:'twice'}; twice++; }
+      if(v2==='ok'){ st.rr[key]={s:'ok'}; ok++; out[q.x].ok.push(cn(q)); return; }
+      if(q.v==='bad'&&v2==='bad'&&alts.length===1&&alts[0]===lettersOf(st.grid[q.si][q.c]||'')[0]){ st.rr[key]={s:'twice'}; twice++; out[q.x].twice.push(cn(q)); }
     });
-    const left=rrTargets().length;
-    rrState={msg:`다시 읽기 완료: ${T.length}칸 중 ${ok}칸은 패턴과 같게 읽혀 정리했습니다.`+(twice?` ${twice}칸은 두 번 읽어도 패턴과 달라 빨간 칸으로 남깁니다(실제로 바뀌었을 가능성 큼).`:'')+(left?` 남은 칸 ${left}개.`:' 확인할 칸이 없습니다.')};
+    rrState={res:out};
   }catch(err){ rrState={msg:'다시 읽기 실패: '+(err.message||err)+' (원래 결과는 그대로입니다)',bad:true}; }
   renderTables(); renderPeople();
 }
@@ -814,7 +827,7 @@ $('result').addEventListener('input',e=>{
 $('result').addEventListener('click',e=>{
   const fx=e.target.closest('[data-fix]'); if(fx){ const h=fx.dataset.h, k=fx.dataset.fix; if(S[h].fix[k]) delete S[h].fix[k]; else S[h].fix[k]=fx.dataset.to; renderTables(); renderPeople(); return; }
   const wy=e.target.closest('[data-why]'); if(wy){ alert(wy.dataset.why); return; }
-  if(e.target.closest('#rrBtn')){ reread(); return; }
+  if(e.target.closest('.rrBtn')){ reread(); return; }
   const td=e.target.closest('[data-flip]'); if(!td) return;
   const h=td.dataset.h, k=td.dataset.flip; S[h].choice[k]=S[h].choice[k]==='ocr'?'pat':'ocr'; renderTables(); renderPeople();
 });
