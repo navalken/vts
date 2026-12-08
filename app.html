@@ -947,6 +947,20 @@ async function vtsPendingOpen() { // 누른 알림의 카드 주소가 남아 �
   } catch (_) { /* 구형 브라우저 */ }
 }
 vtsPendingOpen();
+async function wrnChk() { // 12/7: '⚠ 특보 통보문 확인' 알림을 누르면 검사 결과를 앱 안에서 바로 보여 줌(총괄관리자 기기)
+  if (!/[?&]wchk=1/.test(location.search)) return;
+  try { history.replaceState(history.state, '', location.pathname); } catch (_) { /* 무시 */ }
+  openModal('<div style="padding:18px 16px"><b style="font-size:17px">⚠ 특보 통보문 검사</b><div id="wchkB" class="mut" style="margin-top:10px">불러오는 중…</div><button class="sheetbtn" style="background:#868e96;margin-top:14px" onclick="closeModal()">닫기</button></div>');
+  try {
+    const j = await api('/wrn/audit?arch=1&days=3'), B = document.getElementById('wchkB'); if (!B) return;
+    if (j.error) { B.textContent = j.error; return; }
+    const esc = x => String(x).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
+    B.innerHTML = `<div style="font-weight:700;color:${j.문제.length ? '#c92a2a' : '#2b8a3e'}">${esc(j.결과)}</div><div style="margin:4px 0 10px;font-size:12px">${esc(j.기간)}</div>`
+      + (j.문제.length ? j.문제.map(x => `<div style="border:1px solid #ffc9c9;background:#fff5f5;border-radius:10px;padding:8px 10px;margin:6px 0;color:#212529"><div style="font-size:12px;color:#868e96">${esc(x.통보문)} · ${esc(x.문제)}</div><div style="font-weight:700;margin-top:2px">${esc(x.내용)}</div></div>`).join('')
+        + '<div style="font-size:12px;margin-top:10px">이 화면을 캡처해서 보내 주세요. 앱 지도에는 이 구역만 빠졌을 수 있어요.</div>' : '<div>지금은 고칠 것이 없어요.</div>');
+  } catch (e) { const B = document.getElementById('wchkB'); if (B) B.textContent = '검사 결과를 못 불러왔어요: ' + e.message; }
+}
+setTimeout(wrnChk, 600);
 const vtsPendingBurst = () => { [0, 300, 800, 1600, 3000, 5000].forEach(ms => setTimeout(vtsPendingOpen, ms)); }; // 아이폰은 깨어나는 데 시간이 걸려 여러 번 확인
 document.addEventListener('visibilitychange', () => { if (!document.hidden) vtsPendingBurst(); });
 window.addEventListener('focus', vtsPendingBurst); window.addEventListener('pageshow', vtsPendingBurst);
