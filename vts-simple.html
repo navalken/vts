@@ -344,6 +344,7 @@ function cellVerdict(pat,alts,conf,raws){ // 반환: 'none'(사진에서 못 읽
   if(!pat.length) return 'bad';
   if(alts.some(a=>sameish(a,pat[0]))) return 'ok';
   if((raws||[]).some(r=>(WILD[r]||'').includes(pat[0]))) return 'ok';
+  if((raws||[]).length&&raws.every(r=>/^[|lㅣ!]$/.test(r))&&'BDEFHKLMNPR'.includes(pat[0])) return 'unsure'; // 12/8: 세로 막대('|')만 읽힘 = P·R·B 등의 기둥만 보였을 수 있음(12/8 야간 8섹터 P→'|'→I로 오판) → 다르다고 하지 않고 '흐림'
   return conf>=SURE?'bad':'unsure';
 }
 // ===== 화면 로직: 종일(24시간)·주간·야간 =====
