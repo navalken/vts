@@ -15,7 +15,7 @@ select,input,textarea{background:var(--bg);color:var(--text);border:1px solid va
 .msg{font-size:13px;margin:8px 0;white-space:pre-line;color:var(--muted);} .msg.ok{color:var(--ok);} .msg.bad{color:var(--bad);} .msg.warn{color:var(--warn);}
 #photoPrev{display:none;max-width:100%;max-height:200px;border-radius:8px;margin-top:8px;border:1px solid var(--line);}
 .scroll{overflow-x:auto;} table{border-collapse:collapse;font-size:12px;} td,th{border:1px solid var(--line);padding:3px 4px;text-align:center;min-width:54px;} th{background:#1d2b3b;font-weight:600;white-space:nowrap;}
-td.bad{background:#4a2020;cursor:pointer;} td.chg{background:#4a3f12;} td.unv{outline:1px dashed #8fa3b8;outline-offset:-3px;background:#1b2838;} .pick{color:#fff;font-weight:700;} .dim{color:#8a8a8a;text-decoration:line-through;}
+td.bad{background:#4a2020;cursor:pointer;}td.chg{background:#4a3f12;} td.unv{outline:1px dashed #8fa3b8;outline-offset:-3px;background:#1b2838;cursor:pointer;} .pick{color:#fff;font-weight:700;} .dim{color:#8a8a8a;text-decoration:line-through;}
 td.xs{background:#3a3315;cursor:pointer;outline:1px solid #d9a441;outline-offset:-2px;} td.xd{outline:1px solid #d9a441;outline-offset:-2px;} td.fx{background:#16392a;cursor:pointer;} td.xs small,td.fx small{display:inline;}
 td small{display:block;color:var(--muted);font-size:10px;} td.bad small{display:inline;}
 .cellin{width:44px;text-align:center;padding:3px;font-size:13px;}
@@ -352,7 +352,8 @@ const $=id=>document.getElementById(id);
 const LS={get(k){try{return localStorage.getItem(k);}catch(e){return null;}},set(k,v){try{localStorage.setItem(k,v);}catch(e){}}};
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const HN={day:'주간',night:'야간'}, HCOL={day:2,night:5}, HSEL={day:'patDay',night:'patNight'};
-const newHalf=()=>({fix:{},roster:{},grid:null,alts:null,raws:null,conf:null,choice:{},manual:{},warn:[]});
+const newHalf=()=>({fix:{},roster:{},grid:null,alts:null,raws:null,conf:null,choice:{},manual:{},warn:[],rr:{}});
+let rrState=null; // 흐린 칸 다시 읽기: null(안 함) | 'busy' | {msg}
 let patterns={}, photoImg=null, gv=null, changeMode=null, S={day:newHalf(),night:newHalf()}, ran=false, autoTabDone=false, patServer=null, uploadTeam=null;
 
 // ---- 팀 선택: 패턴·직원 이름 목록은 팀마다 따로 저장 ----
@@ -531,7 +532,7 @@ async function callGoogle(){
   if(gv) return gv;
   const wUrl=$('gvWorker').value.trim().replace(/\/+$/,''), wKey=$('gvAdmin').value.trim();
   if(!wUrl||(!wKey&&!appTok())) throw new Error(NOAUTH);
-  const sc=Math.min(1,2400/Math.max(photoImg.width,photoImg.height));
+  const mx=Math.max(photoImg.width,photoImg.height), sc=mx<1600?Math.min(2,2400/mx):Math.min(1,2400/mx); // 12/8: 작은 사진(카톡 압축 등)은 2배까지 키워서 보냄
   const cv=document.createElement('canvas'); cv.width=Math.round(photoImg.width*sc); cv.height=Math.round(photoImg.height*sc);
   cv.getContext('2d').drawImage(photoImg,0,0,cv.width,cv.height);
   const b64=cv.toDataURL('image/jpeg',0.92).split(',')[1];
@@ -572,7 +573,7 @@ async function start(m){
   for(const h of act) if(!patOf(h)){ say(`${HN[h]} 패턴 탭을 먼저 고르세요(① 단계).`,'bad'); return; }
   if(!photoImg){ say('먼저 ② 사진을 선택하세요.','bad'); return; }
   say('사진을 읽는 중… (10~20초)','');
-  S={day:newHalf(),night:newHalf()};
+  S={day:newHalf(),night:newHalf()}; rrState=null;
   try{
     const g=await callGoogle();
     const rr=autoRoster(g.symbols,g.words), known=staff(), ALPHA='ABCDEFGHIJKLMNOPQR', globalWarn=[], tabInfo=[];
@@ -599,11 +600,12 @@ async function start(m){
         const st=S[h], pat=patOf(h);
         if(sr.error){ st.warn.push('시간표 인식 실패: '+sr.error); return; }
         if(sr.grid[0].length!==pat.timeLabels.length){ st.warn.push(`시간 칸 수가 다릅니다(패턴 ${pat.timeLabels.length}칸 / 사진 ${sr.grid[0].length}칸, 읽은 글자 ${sr.diag.letters}개·버린 글자 ${sr.diag.dropped}개·기울어짐 ${sr.diag.drift}칸) — 비교하지 않고 패턴 그대로 보여줍니다.`); return; }
-        st.grid=sr.grid; st.alts=sr.alts; st.raws=sr.raws; st.conf=sr.conf;
+        st.grid=sr.grid; st.alts=sr.alts; st.raws=sr.raws; st.conf=sr.conf; st.centers=sr.centers; st.rp=sr.rowPitch; st.cp=sr.colPitch; st.sc=photoImg.width/g.sentW;
       });
     }
     const warns=[...globalWarn,...act.flatMap(h=>S[h].warn.map(w=>`[${HN[h]}] ${w}`))];
     const infos=tabInfo.map(x=>x.text); const soft=tabInfo.some(x=>!x.exact);
+    if(Math.max(photoImg.width,photoImg.height)<1600) infos.push('사진 해상도가 낮습니다('+Math.max(photoImg.width,photoImg.height)+'px). 카톡이면 "원본"으로 받은 사진을 쓰면 더 정확합니다.');
     say([...warns,...infos].join('\n')||'읽기 완료','ok'+((warns.length||soft)?' warn':''));
   }catch(err){ say('오류: '+(err.message||err),'bad'); return; }
   renderAll();
@@ -615,6 +617,7 @@ $('btnYes').onclick=()=>start('yes');
 function verdictAt(h,r,c){
   const st=S[h], row=patOf(h).rows[r], si=sectorRowIndex(row.label);
   if(changeMode!=='no'||!st.grid||si<0||!st.grid[si]) return null;
+  const rr=st.rr&&st.rr[si+','+c]; if(rr&&rr.s==='ok') return 'ok'; // 다시 읽기에서 패턴과 같게 읽힘
   return cellVerdict(lettersOf(row.cells[c]),st.alts[si][c],st.conf[si][c],st.raws[si][c]);
 }
 function finalCell(h,r,c){
@@ -631,16 +634,16 @@ function renderAll(){
   act.forEach(x=>{
     h+=`<h3>${HN[x]} 명단</h3><div class="roster">`+patternLetters(patOf(x)).map(l=>`<label><b>${l}</b><input class="rosterin" data-h="${x}" data-l="${l}" value="${esc(S[x].roster[l]||'')}" placeholder="이름"></label>`).join('')+'</div>';
   });
-  h+='</details><div id="tablesBox"></div><div id="peopleBox"></div>';
+  h+='</details><div id="rrBox"></div><div id="tablesBox"></div><div id="peopleBox"></div>';
   $('result').innerHTML=h; renderTables(); renderPeople();
 }
 // ---- 교차 확인: 한 시간 칸에서 같은 사람이 두 번 나오거나 빠진 사람이 있는지 본다(읽기·판정은 그대로, 표시만 추가) ----
 const XC_ON=()=>LS.get('vts_xcheck')!=='0';
 function xcheck(x){
-  const res={conf:new Set(),sug:{},dup:new Set(),hint:new Set()};
-  const p=patOf(x), st=S[x]; if(!XC_ON()||changeMode!=='no'||!st.grid||!p) return res;
+  const res={conf:new Set(),sug:{},dup:new Set(),hint:new Set(),imp:{}};
+  const p=patOf(x), st=S[x]; if(changeMode!=='no'||!st.grid||!p) return res;
   const U=patternLetters(p);
-  for(let c=0;c<p.timeLabels.length;c++){
+  for(let c=0;c<(XC_ON()?p.timeLabels.length:0);c++){
     const cnt={}, cells=[];
     p.rows.forEach((row,r)=>{ finalCell(x,r,c).forEach(l=>{ cnt[l]=(cnt[l]||0)+1; cells.push({r,l,k:r+','+c}); }); });
     if(Object.keys(cnt).length<U.length-2) continue;           // 비어 있는 시간 칸(예: 08:40~09:00)은 건너뜀
@@ -654,12 +657,26 @@ function xcheck(x){
       same.forEach(o=>{ const row=p.rows[o.r]; if(verdictAt(x,o.r,c)==='bad'&&missing.length===1){ const ph=lettersOf(st.grid[sectorRowIndex(row.label)][c]||''); if(ph[0]===missing[0]) res.hint.add(o.k); } });
     });
   }
+  // 12/8: 빨간 칸(사진≠패턴)에서 "사진이 맞다면"을 가정해 본다. ① 그 사람이 같은 시각 다른 칸(대기 등)에 이미 있거나 ② 섹터 연속 근무가 한도(주간 2시간·야간 3시간)를 넘으면 → 사진 오독
+  const mins=l=>{ const m=String(l).match(/(\d{1,2}):(\d{2})\s*~\s*(\d{1,2}):(\d{2})/); if(!m) return 0; let d=(+m[3]*60+ +m[4])-(+m[1]*60+ +m[2]); if(d<=0) d+=1440; return d; };
+  const LIM=x==='day'?120:180, isSec=row=>/\d\s*섹터/.test(row.label);
+  p.rows.forEach((row,r)=>{ if(!isSec(row)) return; row.cells.forEach((_,c)=>{ const k=r+','+c;
+    if(verdictAt(x,r,c)!=='bad'||(st.fix&&st.fix[k])||st.choice[k]==='ocr') return;
+    const ph=lettersOf(st.grid[sectorRowIndex(row.label)][c]||''); if(ph.length!==1) return; const L=ph[0];
+    const okHas=(r2,cc)=>verdictAt(x,r2,cc)==='ok'&&finalCell(x,r2,cc).includes(L); // 사진으로도 확인된 칸만 근거로 씀(대기·휴게 줄이나 다른 빨간 칸은 실제로 바뀌었을 수 있어서)
+    const other=p.rows.findIndex((rw,r2)=>r2!==r&&isSec(rw)&&okHas(r2,c));
+    if(other>=0){ res.imp[k]=`같은 시각 ${p.rows[other].label}에도 있음(사진 확인)`; return; }
+    const at=cc=>cc===c||p.rows.some((rw,r2)=>isSec(rw)&&!(r2===r&&cc===c)&&okHas(r2,cc));
+    let a=c,b=c; while(a>0&&at(a-1)) a--; while(b<p.timeLabels.length-1&&at(b+1)) b++;
+    let run=0; for(let cc=a;cc<=b;cc++) run+=mins(p.timeLabels[cc]);
+    if(run>LIM) res.imp[k]=`그러면 섹터 연속 ${run%60?(run/60).toFixed(1):run/60}시간(한도 ${LIM/60}시간)`;
+  }); });
   return res;
 }
 function renderTables(){
   const act=activeHalves(); let out='';
   act.forEach(x=>{
-    const p=patOf(x), st=S[x]; let bad=0,unread=0,unsure=0,checked=0,nconf=0,nsug=0,ndup=0; const xc=xcheck(x);
+    const p=patOf(x), st=S[x]; let bad=0,unread=0,unsure=0,checked=0,nconf=0,nsug=0,ndup=0,nimp=0; const xc=xcheck(x);
     let t='<table><tr><th></th>'+p.timeLabels.map(l=>`<th>${esc(fmtT(l))}</th>`).join('')+'</tr>';
     p.rows.forEach((row,r)=>{
       t+=`<tr><th>${esc(row.label)}</th>`;
@@ -675,13 +692,15 @@ function renderTables(){
         if(xc.sug[k]){ nsug++; const s2=xc.sug[k]; t+=`<td class="xs" data-h="${x}" data-fix="${k}" data-to="${s2.to}"><small>패턴</small> <span class="dim">${esc(pat.map(l=>nameOf(x,l)).join(', '))}</span><br><small>중복 → 추천</small> <span class="pick">${esc(nameOf(x,s2.to))}</span></td>`; return; }
         if((v==='none'||v==='unsure')&&xc.conf.has(k)){ nconf++; t+=`<td>${esc(pat.map(l=>nameOf(x,l)).join(', '))}</td>`; return; }
         if(xc.dup.has(k)) ndup++;
+        if(v==='bad'&&xc.imp[k]){ nimp++; const why=`사진은 ${lettersOf(st.grid[sectorRowIndex(row.label)][c]||'').map(l=>nameOf(x,l)).join(', ')}(으)로 읽혔지만, ${xc.imp[k]} → 사진을 잘못 읽은 것으로 보고 패턴을 씁니다.`; t+=`<td class="unv" data-why="${esc(why)}">${esc(pat.map(l=>nameOf(x,l)).join(', '))}</td>`; return; }
         if(v==='ok') checked++; if(v==='bad'){checked++;bad++;} if(v==='unsure') unsure++; if(v==='none') unread++;
         if(v==='bad'){
           const useO=st.choice[k]==='ocr', o=lettersOf(st.grid[sectorRowIndex(row.label)][c]||'');
-          t+=`<td class="bad" data-h="${x}" data-flip="${k}">${xc.hint.has(k)?'<small>같은 시각에 패턴 사람이 다른 칸에도 있음 → 사진이 맞을 가능성 큼</small><br>':''}<small>패턴</small> <span class="${useO?'dim':'pick'}">${esc(pat.map(l=>nameOf(x,l)).join(', '))}</span><br><small>사진</small> <span class="${useO?'pick':'dim'}">${esc(o.map(l=>nameOf(x,l)).join(', '))}</span></td>`;
+          const rr2=st.rr[sectorRowIndex(row.label)+','+c];
+          t+=`<td class="bad" data-h="${x}" data-flip="${k}">${rr2&&rr2.s==='twice'?'<small>다시 읽어도 사진이 같음</small><br>':''}${xc.hint.has(k)?'<small>같은 시각에 패턴 사람이 다른 칸에도 있음 → 사진이 맞을 가능성 큼</small><br>':''}<small>패턴</small> <span class="${useO?'dim':'pick'}">${esc(pat.map(l=>nameOf(x,l)).join(', '))}</span><br><small>사진</small> <span class="${useO?'pick':'dim'}">${esc(o.map(l=>nameOf(x,l)).join(', '))}</span></td>`;
         }else{
           const unv=(v==='none'||v==='unsure');
-          t+=`<td class="${(unv?'unv ':'')+(xc.dup.has(k)?'xd':'')}">${esc(pat.map(l=>nameOf(x,l)).join(', '))}</td>`;
+          t+=`<td class="${(unv?'unv ':'')+(xc.dup.has(k)?'xd':'')}"${unv?` data-why="${v==='none'?'사진에서 이 칸 글자를 못 읽었습니다':'사진 글자가 흐려 확실하지 않습니다'} → 패턴을 씁니다."`:''}>${esc(pat.map(l=>nameOf(x,l)).join(', '))}</td>`;
         }
       });
       t+='</tr>';
@@ -689,11 +708,62 @@ function renderTables(){
     t+='</table>';
     let sum;
     if(changeMode==='yes') sum='패턴에서 바뀐 칸의 알파벳을 직접 고치세요(예: <b>C</b> 또는 <b>A,F</b>). 바뀐 칸은 노란색입니다.';
-    else if(st.grid) sum=`사진과 확실히 비교한 칸 ${checked}개 중 <b>${bad}개가 패턴과 다릅니다</b>. 확인하지 못한 칸 <b>${unread+unsure}개</b>(점선: 못 읽음 ${unread} · 흐림 ${unsure}, 패턴을 믿음). 빨간 칸을 누르면 패턴/사진 중 어느 쪽을 쓸지 바뀝니다(기본: 패턴).`+(nconf?` 같은 시각의 다른 칸과 맞춰 보아 확정한 칸 <b>${nconf}개</b>.`:'')+((nsug||ndup)?` <b style="color:#d9a441">⚠ 같은 시각에 같은 사람이 두 번 나오는 칸이 있습니다(노란 테두리) — 패턴 엑셀이 틀렸을 수 있으니 확인하세요.</b>`:'');
+    else if(st.grid) sum=`사진과 확실히 비교한 칸 ${checked}개 중 <b>${bad}개가 패턴과 다릅니다</b>. 확인하지 못한 칸 <b>${unread+unsure+nimp}개</b>(회색 점선: 못 읽음 ${unread} · 흐림 ${unsure}${nimp?` · 근무 규칙상 사진 오독 ${nimp}`:''}, 패턴을 씀 — 회색 칸을 누르면 이유가 나옵니다). 빨간 칸을 누르면 패턴/사진 중 어느 쪽을 쓸지 바뀝니다(기본: 패턴).`+(nconf?` 같은 시각의 다른 칸과 맞춰 보아 확정한 칸 <b>${nconf}개</b>.`:'')+((nsug||ndup)?` <b style="color:#d9a441">⚠ 같은 시각에 같은 사람이 두 번 나오는 칸이 있습니다(노란 테두리) — 패턴 엑셀이 틀렸을 수 있으니 확인하세요.</b>`:'');
     else sum='사진과 비교하지 못해 패턴 그대로 보여줍니다.';
-    out+=`<details class="box" open><summary>${HN[x]} 시간표${st.grid&&changeMode==='no'?` — 다른 칸 ${bad}개 · 확인 못 한 칸 ${unread+unsure}개${(nsug||ndup)?' · ⚠중복 의심':''}`:''}</summary><p class="hint">${sum}</p><div class="scroll">${t}</div></details>`;
+    out+=`<details class="box" open><summary>${HN[x]} 시간표${st.grid&&changeMode==='no'?` — 다른 칸 ${bad}개 · 확인 못 한 칸 ${unread+unsure+nimp}개${(nsug||ndup)?' · ⚠중복 의심':''}`:''}</summary><p class="hint">${sum}</p><div class="scroll">${t}</div></details>`;
   });
-  $('tablesBox').innerHTML=out;
+  $('tablesBox').innerHTML=out; renderRR();
+}
+// ---- 흐린 칸 다시 읽기: 빨간 칸·회색 칸만 잘라 크게 키운 뒤 구글에 한 번 더 보냄(1회) ----
+function rrTargets(){
+  const out=[]; if(changeMode!=='no'||!photoImg) return out;
+  activeHalves().forEach(x=>{ const p=patOf(x), st=S[x]; if(!st.grid||!st.centers) return; const xc=xcheck(x);
+    p.rows.forEach((row,r)=>{ const si=sectorRowIndex(row.label); if(si<0) return;
+      row.cells.forEach((_,c)=>{ const k=r+','+c, v=verdictAt(x,r,c);
+        if(st.fix&&st.fix[k]) return; if(xc.sug[k]) return;
+        if(v==='bad'||((v==='none'||v==='unsure')&&!xc.conf.has(k))) out.push({x,r,c,si,v}); }); }); });
+  return out;
+}
+function renderRR(){
+  const b=$('rrBox'); if(!b) return;
+  if(rrState==='busy'){ b.innerHTML='<p class="msg">흐린 칸을 다시 읽는 중… (5~10초)</p>'; return; }
+  if(rrState&&rrState.msg){ b.innerHTML=`<p class="msg ${rrState.bad?'bad':'ok'}">${esc(rrState.msg)}</p>`; return; }
+  const n=rrTargets().length;
+  b.innerHTML=n?`<div class="row"><button id="rrBtn">흐린 칸 다시 읽기 (빨강·회색 ${n}칸)</button></div><p class="hint">빨간 칸·회색 칸만 크게 키워 한 번 더 읽습니다. 패턴과 같게 읽히면 보통 칸이 됩니다.</p>`:'';
+}
+async function reread(){
+  if(rrState) return;
+  const T=rrTargets().slice(0,80); if(!T.length) return;
+  rrState='busy'; renderRR();
+  try{
+    const wUrl=$('gvWorker').value.trim().replace(/\/+$/,''), wKey=$('gvAdmin').value.trim();
+    if(!wUrl||(!wKey&&!appTok())) throw new Error(NOAUTH);
+    const TH=96, GAP=48, COLS=8; // 칸 하나를 높이 96px로 키워 8개씩 한 줄, 칸 사이 흰 여백
+    const tiles=T.map(t=>{ const st=S[t.x], sc=st.sc, cen=st.centers[t.si][t.c];
+      const w=Math.max(8,Math.min(st.cp,st.rp*2.2)*0.8*sc), hh=Math.max(8,st.rp*0.8*sc);
+      return {...t,sx:cen.x*sc-w/2,sy:cen.y*sc-hh/2,sw:w,sh:hh,dw:Math.round(w*TH/hh)}; });
+    const TW=Math.max(...tiles.map(q=>q.dw)), rows=Math.ceil(tiles.length/COLS);
+    const cv=document.createElement('canvas'); cv.width=COLS*(TW+GAP)+GAP; cv.height=rows*(TH+GAP)+GAP;
+    const g2=cv.getContext('2d'); g2.fillStyle='#fff'; g2.fillRect(0,0,cv.width,cv.height); g2.imageSmoothingQuality='high';
+    tiles.forEach((q,i)=>{ q.dx=GAP+(i%COLS)*(TW+GAP)+(TW-q.dw)/2; q.dy=GAP+Math.floor(i/COLS)*(TH+GAP);
+      g2.drawImage(photoImg,q.sx,q.sy,q.sw,q.sh,q.dx,q.dy,q.dw,TH); });
+    const res=await fetch(wUrl+'/vision',{method:'POST',headers:hdrs(wKey),body:JSON.stringify({image:cv.toDataURL('image/jpeg',0.92).split(',')[1]})});
+    const json=await res.json().catch(()=>({}));
+    if(!res.ok) throw new Error('Worker 응답 '+res.status+': '+((json.error&&(json.error.message||json.error))||''));
+    const sy=visionSymbols(json); let ok=0,twice=0;
+    tiles.forEach(q=>{
+      const inT=sy.filter(s=>s.cx>=q.dx-GAP*0.3&&s.cx<=q.dx+q.dw+GAP*0.3&&s.cy>=q.dy-GAP*0.3&&s.cy<=q.dy+TH+GAP*0.3);
+      const alts=[],raws=[]; let conf=-1;
+      inT.forEach(s=>{ const ch=normCode(s.t); if(!/^[A-R]$/.test(ch)) return; if(!alts.includes(ch)) alts.push(ch); if(!raws.includes(s.t)) raws.push(s.t); conf=Math.max(conf,s.conf); });
+      if(!alts.length) return;
+      const st=S[q.x], pat=lettersOf(patOf(q.x).rows[q.r].cells[q.c]), v2=cellVerdict(pat,alts,conf,raws), key=q.si+','+q.c;
+      if(v2==='ok'){ st.rr[key]={s:'ok'}; ok++; return; }
+      if(q.v==='bad'&&v2==='bad'&&alts.length===1&&alts[0]===lettersOf(st.grid[q.si][q.c]||'')[0]){ st.rr[key]={s:'twice'}; twice++; }
+    });
+    const left=rrTargets().length;
+    rrState={msg:`다시 읽기 완료: ${T.length}칸 중 ${ok}칸은 패턴과 같게 읽혀 정리했습니다.`+(twice?` ${twice}칸은 두 번 읽어도 패턴과 달라 빨간 칸으로 남깁니다(실제로 바뀌었을 가능성 큼).`:'')+(left?` 남은 칸 ${left}개.`:' 확인할 칸이 없습니다.')};
+  }catch(err){ rrState={msg:'다시 읽기 실패: '+(err.message||err)+' (원래 결과는 그대로입니다)',bad:true}; }
+  renderTables(); renderPeople();
 }
 // 사람별 하루 일정: 주간·야간을 이름으로 합침
 function buildPeople(){
@@ -743,6 +813,8 @@ $('result').addEventListener('input',e=>{
 });
 $('result').addEventListener('click',e=>{
   const fx=e.target.closest('[data-fix]'); if(fx){ const h=fx.dataset.h, k=fx.dataset.fix; if(S[h].fix[k]) delete S[h].fix[k]; else S[h].fix[k]=fx.dataset.to; renderTables(); renderPeople(); return; }
+  const wy=e.target.closest('[data-why]'); if(wy){ alert(wy.dataset.why); return; }
+  if(e.target.closest('#rrBtn')){ reread(); return; }
   const td=e.target.closest('[data-flip]'); if(!td) return;
   const h=td.dataset.h, k=td.dataset.flip; S[h].choice[k]=S[h].choice[k]==='ocr'?'pat':'ocr'; renderTables(); renderPeople();
 });
