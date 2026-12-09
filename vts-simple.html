@@ -730,12 +730,15 @@ function rrHtml(x){ // 각 시간표(주간·야간) 바로 밑에 붙는 다시
   if(rrState&&rrState.bad) return box(`<p class="msg bad">${esc(rrState.msg)}</p>`);
   if(rrState&&rrState.res){ const r=rrState.res[x]; if(!r) return box('<p class="hint">다시 읽기: 이 시간표에는 다시 읽을 칸이 없었습니다.</p>');
     const left=rrTargets().filter(t=>t.x===x), lr=left.filter(t=>t.red).length, lg=left.length-lr;
-    return box(`<p class="msg ok"><b>다시 읽기 결과 (${HN[x]})</b><br>`
+    const fail=r.miss.length+r.other.length, all=r.miss.length===r.n;
+    return box(`<p class="msg ${fail||lr?'warn':'ok'}"><b>다시 읽기 결과 (${HN[x]})</b><br>`
+      +(rrState.none?'<b>❌ 다시 읽기 실패 — 인식하지 못했습니다. 직접 눈으로 근무표와 확인해 주세요.</b><br>':all?'<b>❌ 다시 읽기 실패 — 인식하지 못했습니다. 직접 눈으로 근무표와 확인해 주세요.</b><br>':'')
       +`다시 읽은 칸 ${r.n}개<br>`
-      +`✅ 패턴과 같게 읽혀 보통 칸으로 바뀜: <b>${r.ok.length}칸</b>${r.ok.length?' — '+esc(r.ok.join(', ')):''}<br>`
+      +(r.ok.length?`✅ 패턴과 같게 읽혀 보통 칸으로 바뀜: <b>${r.ok.length}칸</b> — ${esc(r.ok.join(', '))}<br>`:'')
       +(r.twice.length?`🔴 두 번 읽어도 패턴과 다름: <b>${r.twice.length}칸</b> — ${esc(r.twice.join(', '))} (실제로 바뀌었을 가능성 큼 · 사진으로 꼭 확인)<br>`:'')
-      +(r.n-r.ok.length-r.twice.length?`➖ 다시 읽어도 판단이 안 된 칸: ${r.n-r.ok.length-r.twice.length}칸 (그대로 둠)<br>`:'')
-      +(lr||lg?`남은 칸: 빨강 ${lr} · 회색 ${lg} — ${lr?'빨간 칸만 사진과 비교하세요(회색은 패턴 그대로 사용).':'회색 칸은 패턴 그대로 사용합니다.'}`:'<b>확인할 칸이 없습니다. 그대로 올려도 됩니다.</b>')+'</p>'); }
+      +(r.miss.length?`❌ 인식하지 못함: <b>${r.miss.length}칸</b> — ${esc(r.miss.join(', '))} → 직접 눈으로 근무표와 확인해 주세요<br>`:'')
+      +(r.other.length?`❓ 패턴과 다른 글자로 읽혀 판단 못 함: <b>${r.other.length}칸</b> — ${esc(r.other.join(', '))}<br>`:'')
+      +(fail||lr?`<b>👉 ${lr?`빨간 칸 ${lr}개`:''}${lr&&lg?'와 ':''}${lg?`회색 칸 ${lg}개`:''}는 확인되지 않았습니다. 직접 눈으로 근무표와 확인해 주세요.</b>${lg?' (회색 칸에는 일단 패턴 값이 들어가 있습니다)':''}`:'<b>✅ 다시 읽은 칸이 모두 확인됐습니다. 확인할 칸이 없습니다.</b>')+'</p>'); }
   const T=rrTargets(), mine=T.filter(t=>t.x===x); if(!T.length) return '';
   const r=mine.filter(t=>t.red).length, g=mine.length-r, other=T.length-mine.length;
   return box(`<div class="row"><button class="rrBtn">🔍 흐린 칸 다시 읽기 (${mine.length?`빨강 ${r} · 회색 ${g}`:'이 표 0칸'}${other?` · ${HN[x==='day'?'night':'day']} ${other}칸 함께`:''})</button></div>`
@@ -750,31 +753,45 @@ async function reread(){
   try{
     const wUrl=$('gvWorker').value.trim().replace(/\/+$/,''), wKey=$('gvAdmin').value.trim();
     if(!wUrl||(!wKey&&!appTok())) throw new Error(NOAUTH);
-    const TH=96, GAP=48, COLS=8; // 칸 하나를 높이 96px로 키워 8개씩 한 줄, 칸 사이 흰 여백
-    const tiles=T.map(t=>{ const st=S[t.x], sc=st.sc, cen=st.centers[t.si][t.c];
-      const w=Math.max(8,Math.min(st.cp,st.rp*2.2)*0.8*sc), hh=Math.max(8,st.rp*0.8*sc);
-      return {...t,sx:cen.x*sc-w/2,sy:cen.y*sc-hh/2,sw:w,sh:hh,dw:Math.round(w*TH/hh)}; });
-    const TW=Math.max(...tiles.map(q=>q.dw)), rows=Math.ceil(tiles.length/COLS);
-    const cv=document.createElement('canvas'); cv.width=COLS*(TW+GAP)+GAP; cv.height=rows*(TH+GAP)+GAP;
+    // 12/9: 칸 하나씩 띄엄띄엄 보내면 구글이 외따로 있는 글자(O·Q 등)를 통째로 건너뜀(12/9 주간 17시 3칸, 잘라낸 칸은 또렷했음).
+    // → 고칠 칸이 있는 섹터 줄 전체를 한 줄로 잘라 키워서 보냄(글자가 줄로 이어져 잘 읽힘). 칸마다 흑백 대비도 늘림(파란·노란 칸 글자).
+    const TH=96, GAP=56, MAXW=2400;
+    const strips=[]; T.forEach(t=>{ let g=strips.find(q=>q.x===t.x&&q.si===t.si); if(!g){ g={x:t.x,si:t.si,ts:[]}; strips.push(g); } g.ts.push(t); });
+    strips.forEach(q=>{ const st=S[q.x], sc=st.sc, cs=st.centers[q.si];
+      const xs=cs.map(c=>c.x), ys=cs.map(c=>c.y), hh=st.rp*0.8;
+      q.sx=(Math.min(...xs)-st.cp*0.5)*sc; q.sw=(Math.max(...xs)-Math.min(...xs)+st.cp)*sc;
+      q.sy=(Math.min(...ys)-hh/2)*sc; q.sh=(Math.max(...ys)-Math.min(...ys)+hh)*sc;
+      q.f=Math.min(TH/(hh*sc),(MAXW-2*GAP)/q.sw); q.dw=Math.round(q.sw*q.f); q.dh=Math.round(q.sh*q.f); });
+    const cv=document.createElement('canvas'); cv.width=Math.max(...strips.map(q=>q.dw))+2*GAP; cv.height=strips.reduce((a,q)=>a+q.dh+GAP,GAP);
     const g2=cv.getContext('2d'); g2.fillStyle='#fff'; g2.fillRect(0,0,cv.width,cv.height); g2.imageSmoothingQuality='high';
-    tiles.forEach((q,i)=>{ q.dx=GAP+(i%COLS)*(TW+GAP)+(TW-q.dw)/2; q.dy=GAP+Math.floor(i/COLS)*(TH+GAP);
-      g2.drawImage(photoImg,q.sx,q.sy,q.sw,q.sh,q.dx,q.dy,q.dw,TH); });
+    let yy=GAP; strips.forEach(q=>{ q.dx=GAP; q.dy=yy; yy+=q.dh+GAP; g2.drawImage(photoImg,q.sx,q.sy,q.sw,q.sh,q.dx,q.dy,q.dw,q.dh);
+      const st=S[q.x], sc=st.sc; st.centers[q.si].forEach(c=>{ // 칸마다 흑백 + 대비 늘리기(배경은 흰색, 글자는 검게)
+        const x0=Math.max(q.dx,Math.round(q.dx+((c.x-st.cp/2)*sc-q.sx)*q.f)), x1=Math.min(q.dx+q.dw,Math.round(q.dx+((c.x+st.cp/2)*sc-q.sx)*q.f)); if(x1-x0<4) return;
+        const im=g2.getImageData(x0,q.dy,x1-x0,q.dh), d=im.data, L=new Uint8Array(d.length/4);
+        for(let i=0;i<L.length;i++) L[i]=(d[4*i]*0.3+d[4*i+1]*0.59+d[4*i+2]*0.11)|0;
+        const srt=Array.from(L).sort((a,b)=>a-b), lo=srt[(srt.length*0.02)|0], hi=srt[(srt.length*0.6)|0]; if(hi-lo<12) return;
+        const W=x1-x0, ed=Math.max(3,W*0.12), eh=Math.max(2,q.dh*0.1), Hh=q.dh; for(let i=0;i<L.length;i++){ const px=i%W, py=(i/W)|0; const v=(px<ed||px>=W-ed||py<eh||py>=Hh-eh)?255:Math.max(0,Math.min(255,(L[i]-lo)*255/(hi-lo))); d[4*i]=d[4*i+1]=d[4*i+2]=v; } // 칸 양옆 세로줄은 지움('|'→I 오독 방지)
+        g2.putImageData(im,x0,q.dy); }); });
+    const tiles=strips.flatMap(q=>q.ts.map(t=>({...t,strip:q})));
     const res=await fetch(wUrl+'/vision',{method:'POST',headers:hdrs(wKey),body:JSON.stringify({image:cv.toDataURL('image/jpeg',0.92).split(',')[1]})});
     const json=await res.json().catch(()=>({}));
     if(!res.ok) throw new Error('Worker 응답 '+res.status+': '+((json.error&&(json.error.message||json.error))||''));
-    const sy=visionSymbols(json); let ok=0,twice=0; const out={}; T.forEach(t=>{ out[t.x]=out[t.x]||{n:0,ok:[],twice:[]}; out[t.x].n++; });
-    const cn=q=>{ const p=patOf(q.x); return `${q.si+1}섹터 ${fmtT(p.timeLabels[q.c]).split('~')[0]} ${lettersOf(p.rows[q.r].cells[q.c]).map(l=>nameOf(q.x,l)).join(',')}`; }; const log=[]; if(gv) gv.reread=log; // 문제 분석용 원본 저장에 다시 읽기 결과도 담음
+    const sy=visionSymbols(json); let ok=0,twice=0; const out={}; T.forEach(t=>{ out[t.x]=out[t.x]||{n:0,ok:[],twice:[],miss:[],other:[]}; out[t.x].n++; });
+    const cn=q=>{ const p=patOf(q.x); return `${q.si+1}섹터 ${fmtT(p.timeLabels[q.c]).split('~')[0]} ${lettersOf(p.rows[q.r].cells[q.c]).map(l=>nameOf(q.x,l)).join(',')}`; }; const log=[]; if(gv){ gv.reread=log; gv.rereadSym=sy.map(q=>({t:q.t,cx:Math.round(q.cx),cy:Math.round(q.cy),c:+q.conf.toFixed(2)})); gv.rereadSize=[cv.width,cv.height]; } // 문제 분석용 원본 저장에 다시 읽기 결과도 담음
     tiles.forEach(q=>{
-      const inT=sy.filter(s=>s.cx>=q.dx-GAP*0.3&&s.cx<=q.dx+q.dw+GAP*0.3&&s.cy>=q.dy-GAP*0.3&&s.cy<=q.dy+TH+GAP*0.3);
+      const Q=q.strip, st0=S[q.x], cs=st0.centers[q.si]; // 글자 위치를 원래 사진 칸으로 되돌려 가장 가까운 칸에 배정
+      const inT=sy.filter(s=>{ if(s.cy<Q.dy-GAP*0.4||s.cy>Q.dy+Q.dh+GAP*0.4) return false; const ox=(Q.sx+(s.cx-Q.dx)/Q.f)/st0.sc;
+        let k=0,b=1e9; cs.forEach((c,i)=>{ const dd=Math.abs(c.x-ox); if(dd<b){b=dd;k=i;} }); return k===q.c&&b<st0.cp*0.35; });
       const alts=[],raws=[]; let conf=-1;
       inT.forEach(s=>{ const ch=normCode(s.t); if(!/^[A-R]$/.test(ch)) return; if(!alts.includes(ch)) alts.push(ch); if(!raws.includes(s.t)) raws.push(s.t); conf=Math.max(conf,s.conf); });
       log.push({h:q.x,sector:q.si+1,col:q.c,before:q.v,first:lettersOf(S[q.x].grid[q.si][q.c]||'').join(''),again:raws.join('/'),conf:+conf.toFixed(2),pattern:patOf(q.x).rows[q.r].cells[q.c]});
-      if(!alts.length) return;
+      if(!alts.length){ out[q.x].miss.push(cn(q)); return; }
       const st=S[q.x], pat=lettersOf(patOf(q.x).rows[q.r].cells[q.c]), v2=cellVerdict(pat,alts,conf,raws), key=q.si+','+q.c;
       if(v2==='ok'){ st.rr[key]={s:'ok'}; ok++; out[q.x].ok.push(cn(q)); return; }
-      if(q.v==='bad'&&v2==='bad'&&alts.length===1&&alts[0]===lettersOf(st.grid[q.si][q.c]||'')[0]){ st.rr[key]={s:'twice'}; twice++; out[q.x].twice.push(cn(q)); }
+      if(q.v==='bad'&&v2==='bad'&&alts.length===1&&alts[0]===lettersOf(st.grid[q.si][q.c]||'')[0]){ st.rr[key]={s:'twice'}; twice++; out[q.x].twice.push(cn(q)); return; }
+      out[q.x].other.push(cn(q)+' → 사진 '+alts.join('/'));
     });
-    rrState={res:out};
+    rrState={res:out,none:!sy.length};
   }catch(err){ rrState={msg:'다시 읽기 실패: '+(err.message||err)+' (원래 결과는 그대로입니다)',bad:true}; }
   renderTables(); renderPeople();
 }
