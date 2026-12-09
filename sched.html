@@ -372,7 +372,7 @@ let VY, VM, SELD = ''; // SELD: 마지막으로 누른 날짜
 function monthCount(y, m) { const c = {}; const last = new Date(Date.UTC(y, m + 1, 0)).getUTCDate(); for (let d = 1; d <= last; d++) { const s = ymd(y, m, d), k = shift(s), g = (D.gt || {})[s]; if (k) c[k] = (c[k] || 0) + 1; if (g) c[g] = (c[g] || 0) + 1; const mb = mobOf(s); if (mb.length) { c._mob = (c._mob || 0) + mb.length; c._mobm = (c._mobm || 0) + mb.reduce((a, x) => a + mobMin(x), 0); } } return c; }
 const bdc = k => DAJIK.includes(k) ? ' dj' : GT.includes(k) ? ' lv' : '';
 const djTotal = c => DAJIK.reduce((a, k) => a + (c[k] || 0), 0);
-const tiredLv = t => t === 0 ? 1 : t <= 2 ? 2 : t <= 4 ? 3 : t <= 6 ? 4 : 5;
+const tiredLv = t => t === 0 ? 1 : t >= 4 ? 5 : t + 1; // 12/10: 대직은 한 달 3~5번이 보통 → 1번마다 한 단계, 4번이면 최고 피곤
 const djText = c => DAJIK.filter(k => c[k]).map(k => `${DJN[k]} <span class="pl" style="background:${col(k)}">${c[k]}회</span>${k === '종대' ? `<small class="dsp">(주${c[k]}+야${c[k]})</small>` : ''}`).join(' ') || '없음';
 const djPlain = c => DAJIK.filter(k => c[k]).map(k => `${DJN[k]} ${c[k]}회${k === '종대' ? `(주${c[k]}+야${c[k]})` : ''}`).join(' · ') || '없음';
 const mobText = c => c._mob ? `<span class="mobs">동원 ${c._mob}회 · ${Math.round(c._mobm / 30) / 2}시간</span>` : '';
@@ -452,8 +452,8 @@ document.addEventListener('input', e => { if (!e.target.classList || !e.target.c
   if (n >= 1) { DS.r = n === 1 ? 'm' : 'm' + n; box.querySelectorAll('button[data-r]').forEach(x => x.classList.toggle('sel', x.dataset.r === DS.r)); e.target.parentNode.classList.toggle('sel', !box.querySelector('button[data-r].sel')); }
   else { e.target.parentNode.classList.remove('sel'); } });
 // 대직 넣을 때 돈다발(그림): 횟수에 따라 1묶음 → 산더미, 새로 떨어지며 지폐가 날림
-const cashLv = n => n <= 1 ? 'cash1' : n === 2 ? 'cash-p1' : n <= 4 ? 'cash-p2' : n <= 6 ? 'cash-p3' : 'cash-p4';
-function coinStack(n) { if (n < 1) return ''; const H = n <= 1 ? 78 : n === 2 ? 88 : n <= 4 ? 98 : 110;
+const cashLv = n => n <= 1 ? 'cash1' : n === 2 ? 'cash-p1' : n === 3 ? 'cash-p2' : n === 4 ? 'cash-p3' : 'cash-p4'; // 12/10: 4번까지 매번 눈에 띄게
+function coinStack(n) { if (n < 1) return ''; const H = n <= 1 ? 72 : n === 2 ? 90 : n === 3 ? 108 : 124;
   const fly = Array.from({ length: 6 }, (_, i) => `<img class="bill" src="img/bill.webp" alt="" style="--x:${[-50, 44, -24, 58, -64, 20][i]}px;--d:${0.85 + i * 0.12}s">`).join('');
   return `<div class="cstk" style="height:${H + 10}px;width:${H + 6}px"><span class="plus">+1</span>${fly}<img class="cimg" src="img/${cashLv(n)}.webp" alt="" style="height:${H}px"></div>`; }
 function toast(html, block) { const t = $('toast'), k = $('tblk'); t.innerHTML = html; t.classList.add('on'); k.classList.toggle('on', !!block); clearTimeout(toastT); toastT = setTimeout(() => { t.classList.remove('on'); k.classList.remove('on'); }, 2600); }
