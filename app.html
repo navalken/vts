@@ -41,6 +41,7 @@ button:disabled{opacity:.5}
 .person{display:flex;align-items:center;gap:10px;padding:12px;border:1px solid var(--bd);border-radius:12px;margin-bottom:8px;background:var(--card)}
 .person .nm{flex:1;min-width:0}
 .person .nm b{font-size:17px}
+.tcw h3{font-size:16px;text-align:center;margin:6px 0 8px}.tcw h3 small{display:block;font-size:12px}.tcw .tcl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.tcw{background:#f1f3f5;border-radius:14px;padding:6px 8px 10px}
 .tg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:start}.tg h3{font-size:16px;text-align:center;margin:6px 0 8px}.tg h3 small{display:block;font-size:12px}
 .pc{position:relative;border-radius:10px;padding:10px 8px 9px;background:var(--card);border:1px solid var(--bd);margin-bottom:8px;min-height:62px}.pc.can{cursor:pointer}.pc.lead{background:#ffefd2;border-color:#f3d79b}.pc.sub{background:#e4f0ff;border-color:#bcd7f7}.pc.leave{opacity:.6}
 .pc b{display:block;font-size:15px;line-height:1.25;word-break:keep-all}.pc small{display:block;color:var(--mut);font-size:11px;margin-top:2px;line-height:1.3}.pc .tel{position:absolute;right:5px;top:5px;font-size:13px;text-decoration:none}
@@ -1054,7 +1055,7 @@ function renderInfo() {
   <div class="card">
     <label>이름</label><input value="${esc(m.name)}" readonly>
     <label for="iTeam">팀</label>
-    <select id="iTeam">${['1', '2', '3'].map(t => `<option value="${t}" ${m.team === t ? 'selected' : ''}>${t}팀</option>`).join('')}</select>
+    <select id="iTeam">${['1', '2', '3', '행정'].map(t => `<option value="${t}" ${m.team === t ? 'selected' : ''}>${t}팀</option>`).join('')}</select>
     <label for="iPhone">전화번호</label>
     <input id="iPhone" type="tel" inputmode="tel" placeholder="010-0000-0000" value="${esc(m.phone)}">
     <label for="iStatus">상태</label>
@@ -1113,24 +1114,26 @@ async function renderAdmin() {
   const me = S.me; const roleTxt = me.role ? ROLE[me.role] + (me.role === 'teamadmin' ? ` (${me.team}팀)` : '') : '일반 (보기만 가능)';
   let h = backBar('관리자 관리') + `<div class="card" style="padding:12px"><div class="mut">내 권한: <b>${roleTxt}</b></div></div>`;
   const rank = p => p.pos === '팀장' ? 0 : p.pos === '부팀장' ? 1 : 2;
-  if (['1', '2', '3'].some(canAddTeam)) h += '<button id="bulkBtn" class="sec" style="margin:0 0 10px">📋 명단 한꺼번에 추가</button>';
+  if (['1', '2', '3', '행정'].some(canAddTeam)) h += '<button id="bulkBtn" class="sec" style="margin:0 0 10px">📋 명단 한꺼번에 추가</button>';
   if (me.role === 'chief' && (S.attempts || []).length) { // 등록 실패 목록은 총괄관리자만
     const fm = t => { const d = new Date(t + 9 * 3600e3); return (d.getUTCMonth() + 1) + '.' + d.getUTCDate() + ' ' + String(d.getUTCHours()).padStart(2, '0') + ':' + String(d.getUTCMinutes()).padStart(2, '0'); };
     h += `<div class="card" style="padding:12px;border:2px solid #e8590c"><h3 style="margin:0 0 4px;color:#e8590c">⚠ 등록하려다 실패한 사람 ${S.attempts.length}명</h3><div class="mut" style="margin-bottom:8px">쓰려고 시도했지만 알림 등록이 안 된 사람입니다. 크롬(아이폰은 사파리)으로 다시 등록하도록 안내해 주세요. 등록에 성공하면 이 목록에서 사라집니다.</div>` + S.attempts.map(x => `<div style="padding:6px 0;border-top:1px solid #eee"><b>${esc(x.name)}</b> <small>${esc(x.team)}팀 · ${fm(x.at)}${x.n > 1 ? ' · ' + x.n + '회' : ''}</small><br><small>${esc(x.reason)}</small></div>`).join('') + '</div>';
   }
-  h += '<div class="tg">';
-  ['1', '2', '3'].forEach(t => {
+  const teamBox = (t, wide) => {
     const list = S.people.filter(p => p.team === t).map((p, i) => [p, i]).sort((x, y) => rank(x[0]) - rank(y[0]) || x[1] - y[1]).map(x => x[0]);
-    h += `<div class="tc"><h3>${t}팀<small>${list.length}명</small></h3>`;
+    h += `<div class="tc${wide ? ' tcw' : ''}"><h3>${t}팀<small>${list.length}명${wide ? ' · 근무표·교대 없음' : ''}</small></h3>${wide ? '<div class="tcl">' : ''}`;
     list.forEach(p => {
       const sub = [p.role ? ROLE[p.role] : '', !p.registered ? (me.role === 'chief' ? '앱 미등록' : '') : p.muted ? '알림 꺼짐' : ''].filter(Boolean).join(' · '); // 앱 미등록 표시는 총괄관리자만
       h += `<div class="pc ${p.pos === '팀장' ? 'lead' : p.pos === '부팀장' ? 'sub' : ''} ${p.status === '휴직' ? 'leave' : ''} ${canEditP(p) ? 'can' : ''}" ${canEditP(p) ? `data-edit="${esc(p.name)}"` : ''}>
         <b>${esc(p.name)}</b><small>${esc(p.pos || '팀원')} · ${esc(p.status)}</small>${sub ? `<small>${esc(sub)}</small>` : ''}
         ${p.phone ? `<a class="tel" href="tel:${esc(p.phone.replace(/[^0-9+]/g, ''))}" aria-label="${esc(p.name)} 전화">📞</a>` : ''}</div>`;
     });
+    if (wide) h += '</div>';
     if (canAddTeam(t)) h += `<button class="add" data-add="${t}">＋ 추가</button>`;
     h += '</div>';
-  });
+  };
+  h += '<div class="tg">'; ['1', '2', '3'].forEach(t => teamBox(t)); h += '</div>';
+  h += '<div style="margin-top:12px">'; teamBox('행정', true); // 12/9: 행정팀은 맨 아래 따로
   h += '</div>';
   $('setBody').innerHTML = h; wireBack();
   document.querySelectorAll('[data-edit]').forEach(b => b.onclick = e => { if (e.target.closest('a')) return; openEdit(S.people.find(p => p.name === b.dataset.edit)); });
@@ -2072,7 +2075,7 @@ function parseRoster(text, defTeam) {
 function openBulk() {
   openModal(`<h3>명단 한꺼번에 추가</h3>
     <div class="mut" style="margin-bottom:6px">한 줄에 한 명: <b>이름 전화번호</b> (팀이 줄에 없으면 아래 선택한 팀으로 들어갑니다. 이미 있는 이름은 건너뜁니다.)</div>
-    <label>팀</label><select id="bTeam"><option>1</option><option>2</option><option>3</option></select>
+    <label>팀</label><select id="bTeam"><option>1</option><option>2</option><option>3</option><option value="행정">행정팀</option></select>
     <textarea id="bText" rows="8" placeholder="소남우 010-2007-5923&#10;김중근 010-5206-9436" style="width:100%;box-sizing:border-box;font-size:15px"></textarea>
     <div class="mut" id="bCnt" style="margin:4px 0">0명 인식</div>
     <button id="bSave">등록</button><button class="sec" id="bCancel">닫기</button><div class="msg" id="bMsg" hidden></div>`);
@@ -2104,7 +2107,7 @@ function openEdit(p) {
   const chief = S.me.role === 'chief';
   openModal(`<h3>${esc(p.name)} 수정</h3>
     <label>이름</label><input id="eName" value="${esc(p.name)}" maxlength="20">
-    <label>팀</label><select id="eTeam">${['1', '2', '3'].map(t => `<option value="${t}" ${p.team === t ? 'selected' : ''}>${t}팀</option>`).join('')}</select>
+    <label>팀</label><select id="eTeam">${['1', '2', '3', '행정'].map(t => `<option value="${t}" ${p.team === t ? 'selected' : ''}>${t}팀</option>`).join('')}</select>
     <div id="eMvBox" hidden><label>언제부터 옮기나요? (오늘이면 바로, 나중 날짜면 그날 자동으로)</label><input type="date" id="eMvF" value="${new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10)}"></div>
     ${p.mv && !p.mv.done ? `<div class="msg" style="display:block">📅 예약됨: <b>${p.mv.f.slice(5).replace('-', '/')}부터 ${p.mv.t}팀</b> <button class="sec" id="eMvDel" style="width:auto;padding:4px 10px;margin:4px 0 0">예약 취소</button></div>` : ''}
     <label>상태</label><select id="eStatus"><option ${p.status === '재직' ? 'selected' : ''}>재직</option><option ${p.status === '휴직' ? 'selected' : ''}>휴직</option></select>
