@@ -385,7 +385,7 @@ nav button.on{color:var(--pri);border-bottom:3px solid var(--pri)}
 .wrow{margin:4px 0 10px}.wrow:last-child{margin-bottom:4px}.wdl{font-size:12.5px;font-weight:800;color:#1d2433;margin:0 0 2px}.wdl small{font-weight:600;color:#8a94a6;margin-left:3px}
 .wrow .wbr{margin:0 8px}.wtk{position:absolute;top:1px;width:3px;height:20px;margin-left:-1.5px;background:var(--k);border-radius:2px;z-index:2;box-shadow:0 0 0 1.5px #fff;pointer-events:none}
 .wrow:not(.act) .wBarR{filter:grayscale(1);opacity:.45}
-.wlbs{position:relative;margin:0 8px}.wlb{position:absolute;display:block;z-index:3}.wlb .wpc,.wlb .wpn{white-space:normal;overflow-wrap:anywhere}.wlb *{max-width:100%}.wln{position:absolute;width:2px;margin-left:-1px;background:var(--k);z-index:1}.wln.x{z-index:4;box-shadow:0 0 0 1.5px #fff}.wlbs.dn .wln::before,.wlbs.up .wln::after{content:'';position:absolute;left:-2.5px;width:7px;height:7px;border-radius:50%;background:var(--k);box-shadow:0 0 0 1.5px #fff}.wlbs.dn .wln::before{top:-3px}.wlbs.up .wln::after{bottom:-3px}
+.wlbs{position:relative;margin:0 8px}.wlb{position:absolute;display:block;z-index:3}.wlb .wpc,.wlb .wpn{white-space:normal;overflow-wrap:anywhere}.wlb *{max-width:100%}.wln{position:absolute;width:2px;margin-left:-1px;background:var(--k);z-index:1}.wln.x{z-index:2;box-shadow:0 0 0 1.5px #fff}.wlbs.dn .wln::before,.wlbs.up .wln::after{content:'';position:absolute;left:-2.5px;width:7px;height:7px;border-radius:50%;background:var(--k);box-shadow:0 0 0 1.5px #fff}.wlbs.dn .wln::before{top:-3px}.wlbs.up .wln::after{bottom:-3px}
 .wlt{display:inline-flex;flex-wrap:wrap;max-width:100%;box-sizing:border-box;align-items:center;gap:1px 3px;font-size:11.5px;font-weight:800;line-height:16px;padding:2px 7px;border-radius:7px;border:1.5px solid var(--k);background:#fff;color:var(--k)}.wlt.gr{background:#ebfbee}.wlt.pv{background:#e7f5ff}.wlt.ev{background:var(--k);color:#fff}.wlt.ev .wpc{background:#fff;color:var(--k)}.wlt b{white-space:normal;word-break:keep-all}.wlt .wf1{width:18px;height:18px;margin-left:-4px}
 .wax .wxe{transform:translateX(-100%)!important}
 .wpreb{position:absolute;top:3px;height:16px;border-radius:6px;background:repeating-linear-gradient(45deg,#74c0fc 0 4px,#d0ebff 4px 8px);opacity:.9;pointer-events:none}
@@ -1687,7 +1687,7 @@ function wrnLayout(root) { // 시간 바 딱지: 실제 폭을 재서 줄 안에
     const srt = lbs.slice().sort((p, q) => q._a - p._a); srt.forEach((e, k) => { const la = k + 1 < srt.length ? srt[k + 1]._a : -1e9; // 오른쪽(늦은 시각)부터 바에 가까운 줄. 딱지는 왼쪽 이웃의 선보다 오른쪽에만 놓아 선이 딱지를 가로지르지 않음
       e.style.maxWidth = ''; e.style.width = ''; e.style.left = '0px'; let w = e.offsetWidth, x = Math.max(la + 8, Math.min(e._a - 10, W - w), 0); if (x + w > W) { e.style.maxWidth = Math.max(90, W - x) + 'px'; w = e.offsetWidth; x = Math.max(0, Math.min(x, W - w)); } e._x = x; e.style.left = x + 'px'; e.style.width = Math.ceil(e.offsetWidth >= w ? w : w) + 1 + 'px';
       let r = 0; while ((occ[r] || []).some(([x0, x1]) => x < x1 + 6 && x + w > x0 - 6)) r++; (occ[r] = occ[r] || []).push([x, x + w]); e._r = r; });
-    lbs.forEach(e => { for (let q = 0; q < e._r; q++) if ((occ[q] || []).some(([x0, x1]) => e._a > x0 - 2 && e._a < x1 + 2)) { /* 선이 아래 딱지를 지나감 → 그 딱지 위로 그려지게 */ e._cross = 1; } lh[e._r] = Math.max(lh[e._r] || 0, e.offsetHeight); });
+    lbs.forEach(e => { for (let q = 0; q < e._r; q++) if ((occ[q] || []).some(([x0, x1]) => e._a > x0 - 2 && e._a < x1 + 2)) { /* 12/8: 선이 아래 딱지를 지나감 → 딱지 뒤로 지나가게(글씨 가리지 않음) */ e._cross = 1; } lh[e._r] = Math.max(lh[e._r] || 0, e.offsetHeight); });
     const off = []; lh.reduce((y, h, i) => (off[i] = y, y + h + VG), GAP); const H = lh.reduce((y, h) => y + h + VG, GAP);
     lbs.forEach(e => { e.style.left = e._x + 'px'; e.style[up ? 'bottom' : 'top'] = off[e._r] + 'px'; e.style[up ? 'top' : 'bottom'] = 'auto';
       const ln = document.createElement('i'); ln.className = 'wln' + (e._cross ? ' x' : ''); ln.style.cssText = `left:${e._a}px;${up ? 'bottom' : 'top'}:0;height:${off[e._r]}px;--k:${e.style.getPropertyValue('--k')}`; box.appendChild(ln); });
@@ -2018,13 +2018,16 @@ async function startBoard() {
   $('lvZm').onclick = () => { z = Math.max(100, z - 50); apply(); };
   $('lvPhImg').onclick = () => { z = z > 100 ? 100 : 250; apply(); };
   try {
-    const j = await api('/photo?team=' + b.team + '&date=' + b.date + '&shift=' + b.shift);
-    $('lvPhImg').src = 'data:image/jpeg;base64,' + j.img; $('lvPhBox').style.display = 'block'; $('lvPhMsg').textContent = '사진을 탭하면 확대·축소됩니다 (버튼도 가능)';
-    const dl = $('lvDl'), fname = `근무표_${b.team}팀_${b.date.slice(5)}_${b.allday ? '종일' : SHN[b.shift] || b.shift}.jpg`; dl.style.display = 'block';
+    const q = '/photo?team=' + b.team + '&date=' + b.date + '&shift=' + b.shift; let blob = null, full = false;
+    try { const rs = await fetch(base() + q + '&raw=1', { headers: S.token ? { 'X-Token': S.token } : {} }); if (rs.ok && /^image\//.test(rs.headers.get('Content-Type') || '')) { blob = await rs.blob(); full = true; } } catch (_) {} // 12/9: 화질 그대로 저장한 원본 파일 먼저
+    if (!blob) { const j = await api(q); const bin = atob(j.img), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i); blob = new Blob([u8], { type: 'image/jpeg' }); } // 없으면 예전 줄인 사진
+    const ou = URL.createObjectURL(blob);
+    $('lvPhImg').src = ou; $('lvPhBox').style.display = 'block'; $('lvPhMsg').textContent = (full ? '원본 화질 · ' : '줄인 사진(원본 파일 없음) · ') + '사진을 탭하면 확대·축소됩니다 (버튼도 가능)';
+    const ext = /png/.test(blob.type) ? 'png' : /webp/.test(blob.type) ? 'webp' : /hei[cf]/.test(blob.type) ? 'heic' : 'jpg';
+    const dl = $('lvDl'), fname = `근무표_${b.team}팀_${b.date.slice(5)}_${b.allday ? '종일' : SHN[b.shift] || b.shift}.${ext}`; dl.style.display = 'block';
     dl.onclick = async () => { // 아이폰은 공유 창(이미지 저장), 안드로이드는 바로 다운로드
-      const bin = atob(j.img), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
-      const blob = new Blob([u8], { type: 'image/jpeg' }), ios = /iPhone|iPad|iPod/i.test(navigator.userAgent);
-      try { const file = new File([blob], fname, { type: 'image/jpeg' }); if (ios && navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: fname }); return; } } catch (e2) { if (e2 && e2.name === 'AbortError') return; }
+      const ios = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+      try { const file = new File([blob], fname, { type: blob.type || 'image/jpeg' }); if (ios && navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: fname }); return; } } catch (e2) { if (e2 && e2.name === 'AbortError') return; }
       const url = URL.createObjectURL(blob), a = document.createElement('a'); a.href = url; a.download = fname; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000);
     };
   } catch (e) { $('lvPhMsg').textContent = e.status === 404 ? '저장된 원본 사진이 없습니다. (이 기능을 넣기 전에 예약했거나 이미 근무가 끝났습니다)' : '실패: ' + e.message; }

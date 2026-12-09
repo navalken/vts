@@ -354,7 +354,7 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;',
 const HN={day:'주간',night:'야간'}, HCOL={day:2,night:5}, HSEL={day:'patDay',night:'patNight'};
 const newHalf=()=>({fix:{},roster:{},grid:null,alts:null,raws:null,conf:null,choice:{},manual:{},warn:[],rr:{}});
 let rrState=null; // 흐린 칸 다시 읽기: null(안 함) | 'busy' | {msg}
-let patterns={}, photoImg=null, gv=null, changeMode=null, S={day:newHalf(),night:newHalf()}, ran=false, autoTabDone=false, patServer=null, uploadTeam=null;
+let photoOrig=null, patterns={}, photoImg=null, gv=null, changeMode=null, S={day:newHalf(),night:newHalf()}, ran=false, autoTabDone=false, patServer=null, uploadTeam=null;
 
 // ---- 팀 선택: 패턴·직원 이름 목록은 팀마다 따로 저장 ----
 const team=()=>$('team').value;
@@ -521,7 +521,7 @@ loadTeam();
 
 // ---- ② 사진 ----
 $('photoFile').addEventListener('change',e=>{
-  const f=e.target.files[0]; if(!f) return;
+  const f=e.target.files[0]; if(!f) return; photoOrig=f; // 12/9: 원본 파일 그대로 서버에 보관(원본 보기·다운로드용)
   const im=new Image();
   im.onload=()=>{ photoImg=im; gv=null; ran=false; autoTabDone=false; changeMode=null; S={day:newHalf(),night:newHalf()}; $('result').innerHTML='';
     $('photoPrev').src=im.src; $('photoPrev').style.display='block'; $('photoMsg').textContent='사진 준비됨'; $('photoMsg').className='msg ok'; say('',''); };
@@ -994,6 +994,14 @@ $('pubBtn').onclick=async()=>{
       +(r.unregistered.length?`\n아직 알림 등록 안 한 사람: ${r.unregistered.join(', ')}\n(등록하면 이후 알림부터 자동으로 받습니다)`:'\n전원 등록됨')
       +(r.onLeave&&r.onLeave.length?`\n휴직이라 제외: ${r.onLeave.join(', ')}`:'')
       +(prevHO?'':'\n※ 직전 근무 정보가 없어 첫 칸의 "현 근무자"는 정보없음으로 나갑니다'),'ok');
+    if(photoOrig){ const base=$('pubMsg').textContent; // 원본 사진 파일을 줄이지 않고 따로 올림(실패해도 예약은 그대로)
+      if(photoOrig.size>12*1048576){ pubSay(base+'\n※ 사진이 12MB보다 커서 원본은 저장하지 않았습니다(줄인 사진만 보관)','ok warn'); }
+      else{ pubSay(base+'\n원본 사진 올리는 중…','ok');
+        try{ const wUrl=$('gvWorker').value.trim().replace(/\/+$/,''), h=hdrs($('gvAdmin').value.trim()); h['Content-Type']=/^image\//.test(photoOrig.type)?photoOrig.type:'image/jpeg';
+          const rs=await fetch(wUrl+`/photo/up?team=${team()}&date=${date}&shift=${mode}`,{method:'POST',headers:h,body:photoOrig}); const jj=await rs.json().catch(()=>({}));
+          if(!rs.ok) throw new Error(jj.error||('서버 응답 '+rs.status));
+          pubSay(base+`\n원본 사진 저장 완료(${(jj.bytes/1048576).toFixed(1)}MB, 화질 그대로)`,'ok');
+        }catch(e2){ pubSay(base+'\n※ 원본 사진 저장 실패: '+e2.message+' (줄인 사진은 저장됨)','ok warn'); } } }
   }catch(e){ pubSay('실패: '+e.message,'bad'); }
 };
 $('delBtn').onclick=async()=>{
