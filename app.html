@@ -1049,6 +1049,12 @@ function backBar(title) { return `<div class="top"><button id="back">‹ 설정<
 function setView(v) { S.view = v; try { history.pushState({ t: 'set', d: (navState().d || 0) + 1, v }, ''); } catch (_) { /* 무시 */ } renderSet(); }
 function wireBack() { $('back').onclick = () => { const st = navState(); if (st.t === 'set' && st.v && st.v !== 'home') history.back(); else { S.view = 'home'; renderSet(); } }; }
 
+// 12/9: 상태에서 '행정팀'을 고르면 팀도 행정팀으로, 팀에서 행정팀을 고르면 상태도 행정팀으로 맞춤
+function stSync(teamId, stId, prevTeam) {
+  const T = $(teamId), St = $(stId); if (!T || !St) return;
+  St.addEventListener('change', () => { if (St.value === '행정') { T.value = '행정'; } else if (T.value === '행정') { T.value = (prevTeam && prevTeam !== '행정') ? prevTeam : '1'; } T.dispatchEvent(new Event('change')); });
+  T.addEventListener('change', () => { if (T.value === '행정') St.value = '행정'; else if (St.value === '행정') St.value = '재직'; });
+}
 function renderInfo() {
   const m = S.me;
   $('setBody').innerHTML = backBar('내 정보') + `
@@ -1059,7 +1065,7 @@ function renderInfo() {
     <label for="iPhone">전화번호</label>
     <input id="iPhone" type="tel" inputmode="tel" placeholder="010-0000-0000" value="${esc(m.phone)}">
     <label for="iStatus">상태</label>
-    <select id="iStatus"><option ${m.status === '재직' ? 'selected' : ''}>재직</option><option ${m.status === '휴직' ? 'selected' : ''}>휴직</option></select>
+    <select id="iStatus"><option ${m.team !== '행정' && m.status === '재직' ? 'selected' : ''}>재직</option><option ${m.team !== '행정' && m.status === '휴직' ? 'selected' : ''}>휴직</option><option value="행정" ${m.team === '행정' ? 'selected' : ''}>행정팀 (근무 없음)</option></select>
     <div class="mut" style="margin-top:6px">휴직으로 바꾸면 근무 알림이 가지 않습니다.</div>
     <button id="iSave">저장</button>
     <div class="msg" id="iMsg" hidden></div>
@@ -1081,8 +1087,10 @@ function renderInfo() {
   </details>`;
   wireBack();
   $('iPerm').textContent = ('Notification' in window ? '알림 권한: ' + ({ granted: '허용됨', denied: '차단됨(기기 설정에서 허용으로 바꾸세요)', default: '아직 안 물어봄' }[Notification.permission] || Notification.permission) : '이 화면에서는 알림 기능이 없습니다') + (isIOS && !standalone ? '\n아이폰은 홈 화면에 추가한 아이콘으로 열어야 알림이 옵니다.' : '');
+  stSync('iTeam', 'iStatus');
   $('iSave').onclick = async () => {
-    try { const j = await api('/me', 'POST', { team: $('iTeam').value, phone: $('iPhone').value.trim(), status: $('iStatus').value }); S.me = j.person; ls.set('vts_app_team', S.me.team); say($('iMsg'), '저장했습니다.', 'ok'); }
+    try { const st = $('iStatus').value, tm = st === '행정' ? '행정' : $('iTeam').value; if (st !== '행정' && tm === '행정') throw new Error('행정팀에서 나오려면 팀(1~3팀)을 골라 주세요');
+      const j = await api('/me', 'POST', { team: tm, phone: $('iPhone').value.trim(), status: st === '행정' ? '재직' : st }); S.me = j.person; ls.set('vts_app_team', S.me.team); say($('iMsg'), '저장했습니다.', 'ok'); }
     catch (e) { say($('iMsg'), e.message, 'bad'); }
   };
   $('iTest').onclick = async () => {
@@ -2110,7 +2118,7 @@ function openEdit(p) {
     <label>팀</label><select id="eTeam">${['1', '2', '3', '행정'].map(t => `<option value="${t}" ${p.team === t ? 'selected' : ''}>${t}팀</option>`).join('')}</select>
     <div id="eMvBox" hidden><label>언제부터 옮기나요? (오늘이면 바로, 나중 날짜면 그날 자동으로)</label><input type="date" id="eMvF" value="${new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10)}"></div>
     ${p.mv && !p.mv.done ? `<div class="msg" style="display:block">📅 예약됨: <b>${p.mv.f.slice(5).replace('-', '/')}부터 ${p.mv.t}팀</b> <button class="sec" id="eMvDel" style="width:auto;padding:4px 10px;margin:4px 0 0">예약 취소</button></div>` : ''}
-    <label>상태</label><select id="eStatus"><option ${p.status === '재직' ? 'selected' : ''}>재직</option><option ${p.status === '휴직' ? 'selected' : ''}>휴직</option></select>
+    <label>상태</label><select id="eStatus"><option ${p.team !== '행정' && p.status === '재직' ? 'selected' : ''}>재직</option><option ${p.team !== '행정' && p.status === '휴직' ? 'selected' : ''}>휴직</option><option value="행정" ${p.team === '행정' ? 'selected' : ''}>행정팀 (근무 없음)</option></select>
     <label>보직 (팀장 최대 2명, 부팀장 최대 3명)</label><select id="ePos">${[['', '팀원'], ['팀장', '팀장'], ['부팀장', '부팀장']].map(o => `<option value="${o[0]}" ${(p.pos || '') === o[0] ? 'selected' : ''}>${o[1]}</option>`).join('')}</select>
     <label>전화번호</label><input id="ePhone" type="tel" inputmode="tel" value="${esc(p.phone)}">
     <button id="eSave">저장</button>
@@ -2121,9 +2129,9 @@ function openEdit(p) {
   const done = () => { closeModal(); renderAdmin(); };
   const run = async fn => { try { await fn(); done(); } catch (e) { say($('eMsg'), e.message, 'bad'); } };
   $('eCancel').onclick = closeModal;
-  $('eTeam').onchange = () => { $('eMvBox').hidden = $('eTeam').value === p.team; };
+  $('eTeam').onchange = () => { $('eMvBox').hidden = $('eTeam').value === p.team; }; stSync('eTeam', 'eStatus');
   if ($('eMvDel')) $('eMvDel').onclick = () => run(() => api('/admin/person', 'POST', { action: 'update', name: p.name, mv: null }));
-  $('eSave').onclick = () => run(() => { const tm = $('eTeam').value, b = { action: 'update', name: p.name, newName: $('eName').value.trim(), status: $('eStatus').value, pos: $('ePos').value, phone: $('ePhone').value.trim() };
+  $('eSave').onclick = () => run(() => { const tm = $('eTeam').value, b = { action: 'update', name: p.name, newName: $('eName').value.trim(), status: $('eStatus').value === '행정' ? '재직' : $('eStatus').value, pos: $('ePos').value, phone: $('ePhone').value.trim() };
     if (tm !== p.team) { const f = $('eMvF').value; if (!f) throw new Error('옮기는 날짜를 골라 주세요'); b.mv = { f, t: tm }; } // 팀은 날짜와 함께 (그날 되면 서버가 바꿈)
     return api('/admin/person', 'POST', b); });
   if ($('eRole')) $('eRole').onclick = () => run(() => api('/admin/role', 'POST', { name: p.name, role: p.role === 'teamadmin' ? '' : 'teamadmin' }));
