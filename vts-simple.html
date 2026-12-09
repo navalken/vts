@@ -15,7 +15,7 @@ select,input,textarea{background:var(--bg);color:var(--text);border:1px solid va
 .rrb{margin-top:10px;padding-top:8px;border-top:1px dashed #3a4656;} .rrb .msg{line-height:1.6;} .msg{font-size:13px;margin:8px 0;white-space:pre-line;color:var(--muted);} .msg.ok{color:var(--ok);} .msg.bad{color:var(--bad);} .msg.warn{color:var(--warn);}
 #photoPrev{display:none;max-width:100%;max-height:200px;border-radius:8px;margin-top:8px;border:1px solid var(--line);}
 .scroll{overflow-x:auto;} table{border-collapse:collapse;font-size:12px;} td,th{border:1px solid var(--line);padding:3px 4px;text-align:center;min-width:54px;} th{background:#1d2b3b;font-weight:600;white-space:nowrap;}
-td.bad{background:#4a2020;cursor:pointer;}td.chg{background:#4a3f12;} td.unv{outline:1px dashed #8fa3b8;outline-offset:-3px;background:#1b2838;cursor:pointer;} .pick{color:#fff;font-weight:700;} .dim{color:#8a8a8a;text-decoration:line-through;}
+td.bad{background:#4a2020;cursor:pointer;}td.chg{background:#4a3f12;} td.unv{outline:1px dashed #8fa3b8;outline-offset:-3px;background:#1b2838;cursor:pointer;} td.rrx{outline:2px solid #f59e0b;outline-offset:-3px;cursor:pointer;} .r2{display:inline-block;font-size:10px;line-height:1.3;padding:0 4px;border-radius:4px;margin-top:2px;} .r2.ok{background:#14532d;color:#86efac;} .r2.no{background:#7c2d12;color:#fdba74;font-weight:700;} .pick{color:#fff;font-weight:700;} .dim{color:#8a8a8a;text-decoration:line-through;}
 td.xs{background:#3a3315;cursor:pointer;outline:1px solid #d9a441;outline-offset:-2px;} td.xd{outline:1px solid #d9a441;outline-offset:-2px;} td.fx{background:#16392a;cursor:pointer;} td.xs small,td.fx small{display:inline;}
 td small{display:block;color:var(--muted);font-size:10px;} td.bad small{display:inline;}
 .cellin{width:44px;text-align:center;padding:3px;font-size:13px;}
@@ -687,20 +687,21 @@ function renderTables(){
           const changed=st.manual[k]!=null&&lettersOf(st.manual[k]).join(',')!==pat.join(',');
           t+=`<td class="${changed?'chg':''}"><input class="cellin" data-h="${x}" data-k="${k}" value="${esc(val)}"><small data-n="${x}:${k}">${esc(lettersOf(val).map(l=>nameOf(x,l)).join(', '))}</small></td>`; return;
         }
-        const v=verdictAt(x,r,c);
+        const v=verdictAt(x,r,c), rq=st.rr&&st.rr[sectorRowIndex(row.label)+','+c], rs=rq&&rq.s, fail=rs==='miss'||rs==='other';
+        const bdg=rs==='ok'?'<br><span class="r2 ok">2차 ✓</span>':fail?'<br><span class="r2 no">2차 ✗</span>':'';
         if(st.fix&&st.fix[k]){ t+=`<td class="fx" data-h="${x}" data-fix="${k}"><small>수정함(누르면 되돌림)</small><br>${esc(nameOf(x,st.fix[k]))}</td>`; return; }
         if(xc.sug[k]){ nsug++; const s2=xc.sug[k]; t+=`<td class="xs" data-h="${x}" data-fix="${k}" data-to="${s2.to}"><small>패턴</small> <span class="dim">${esc(pat.map(l=>nameOf(x,l)).join(', '))}</span><br><small>중복 → 추천</small> <span class="pick">${esc(nameOf(x,s2.to))}</span></td>`; return; }
-        if((v==='none'||v==='unsure')&&xc.conf.has(k)){ nconf++; t+=`<td>${esc(pat.map(l=>nameOf(x,l)).join(', '))}</td>`; return; }
+        if((v==='none'||v==='unsure')&&xc.conf.has(k)){ nconf++; t+=`<td class="${fail?'rrx':''}"${fail?` data-why="다시 읽기에서도 글자를 못 읽었습니다. 같은 시각의 다른 칸이 모두 확인돼 남은 사람(패턴)으로 확정했지만, 직접 눈으로 근무표와 확인해 주세요."`:''}>${esc(pat.map(l=>nameOf(x,l)).join(', '))}${bdg}</td>`; return; }
         if(xc.dup.has(k)) ndup++;
         if(v==='bad'&&xc.imp[k]){ nimp++; const why=`사진은 ${lettersOf(st.grid[sectorRowIndex(row.label)][c]||'').map(l=>nameOf(x,l)).join(', ')}(으)로 읽혔지만, ${xc.imp[k]} → 사진을 잘못 읽은 것으로 보고 패턴을 씁니다.`; t+=`<td class="unv" data-why="${esc(why)}">${esc(pat.map(l=>nameOf(x,l)).join(', '))}</td>`; return; }
         if(v==='ok') checked++; if(v==='bad'){checked++;bad++;} if(v==='unsure') unsure++; if(v==='none') unread++;
         if(v==='bad'){
           const useO=st.choice[k]==='ocr', o=lettersOf(st.grid[sectorRowIndex(row.label)][c]||'');
           const rr2=st.rr[sectorRowIndex(row.label)+','+c];
-          t+=`<td class="bad" data-h="${x}" data-flip="${k}">${rr2&&rr2.s==='twice'?'<small>다시 읽어도 사진이 같음</small><br>':''}${xc.hint.has(k)?'<small>같은 시각에 패턴 사람이 다른 칸에도 있음 → 사진이 맞을 가능성 큼</small><br>':''}<small>패턴</small> <span class="${useO?'dim':'pick'}">${esc(pat.map(l=>nameOf(x,l)).join(', '))}</span><br><small>사진</small> <span class="${useO?'pick':'dim'}">${esc(o.map(l=>nameOf(x,l)).join(', '))}</span></td>`;
+          t+=`<td class="bad" data-h="${x}" data-flip="${k}">${rr2&&rr2.s==='twice'?'<span class="r2 no">2차도 같음</span><br>':''}${xc.hint.has(k)?'<small>같은 시각에 패턴 사람이 다른 칸에도 있음 → 사진이 맞을 가능성 큼</small><br>':''}<small>패턴</small> <span class="${useO?'dim':'pick'}">${esc(pat.map(l=>nameOf(x,l)).join(', '))}</span><br><small>사진</small> <span class="${useO?'pick':'dim'}">${esc(o.map(l=>nameOf(x,l)).join(', '))}</span></td>`;
         }else{
           const unv=(v==='none'||v==='unsure');
-          t+=`<td class="${(unv?'unv ':'')+(xc.dup.has(k)?'xd':'')}"${unv?` data-why="${v==='none'?'사진에서 이 칸 글자를 못 읽었습니다':'사진 글자가 흐려 확실하지 않습니다'} → 패턴을 씁니다."`:''}>${esc(pat.map(l=>nameOf(x,l)).join(', '))}</td>`;
+          t+=`<td class="${(unv?'unv ':'')+(fail?'rrx ':'')+(xc.dup.has(k)?'xd':'')}"${unv?` data-why="${fail?'다시 읽기에서도 글자를 못 읽었습니다. 직접 눈으로 근무표와 확인해 주세요. (일단 패턴을 씁니다)':(v==='none'?'사진에서 이 칸 글자를 못 읽었습니다':'사진 글자가 흐려 확실하지 않습니다')+' → 패턴을 씁니다.'}"`:''}>${esc(pat.map(l=>nameOf(x,l)).join(', '))}${bdg}</td>`;
         }
       });
       t+='</tr>';
@@ -731,6 +732,8 @@ function rrHtml(x){ // 각 시간표(주간·야간) 바로 밑에 붙는 다시
   if(rrState&&rrState.res){ const r=rrState.res[x]; if(!r) return box('<p class="hint">다시 읽기: 이 시간표에는 다시 읽을 칸이 없었습니다.</p>');
     const left=rrTargets().filter(t=>t.x===x), lr=left.filter(t=>t.red).length, lg=left.length-lr;
     const fail=r.miss.length+r.other.length, all=r.miss.length===r.n;
+    const stx=S[x], xcx=xcheck(x), pr=patOf(x); let failGray=0, failConf=0; // 다시 읽기 실패 칸: 아직 회색인지, 교차확인으로 확정됐는지
+    pr.rows.forEach((row,rr)=>{ const si=sectorRowIndex(row.label); if(si<0) return; row.cells.forEach((_,c)=>{ const q=stx.rr[si+','+c]; if(!q||(q.s!=='miss'&&q.s!=='other')) return; if(xcx.conf.has(rr+','+c)) failConf++; else failGray++; }); });
     return box(`<p class="msg ${fail||lr?'warn':'ok'}"><b>다시 읽기 결과 (${HN[x]})</b><br>`
       +(rrState.none?'<b>❌ 다시 읽기 실패 — 인식하지 못했습니다. 직접 눈으로 근무표와 확인해 주세요.</b><br>':all?'<b>❌ 다시 읽기 실패 — 인식하지 못했습니다. 직접 눈으로 근무표와 확인해 주세요.</b><br>':'')
       +`다시 읽은 칸 ${r.n}개<br>`
@@ -738,7 +741,7 @@ function rrHtml(x){ // 각 시간표(주간·야간) 바로 밑에 붙는 다시
       +(r.twice.length?`🔴 두 번 읽어도 패턴과 다름: <b>${r.twice.length}칸</b> — ${esc(r.twice.join(', '))} (실제로 바뀌었을 가능성 큼 · 사진으로 꼭 확인)<br>`:'')
       +(r.miss.length?`❌ 인식하지 못함: <b>${r.miss.length}칸</b> — ${esc(r.miss.join(', '))} → 직접 눈으로 근무표와 확인해 주세요<br>`:'')
       +(r.other.length?`❓ 패턴과 다른 글자로 읽혀 판단 못 함: <b>${r.other.length}칸</b> — ${esc(r.other.join(', '))}<br>`:'')
-      +(fail||lr?`<b>👉 ${lr?`빨간 칸 ${lr}개`:''}${lr&&lg?'와 ':''}${lg?`회색 칸 ${lg}개`:''}는 확인되지 않았습니다. 직접 눈으로 근무표와 확인해 주세요.</b>${lg?' (회색 칸에는 일단 패턴 값이 들어가 있습니다)':''}`:'<b>✅ 다시 읽은 칸이 모두 확인됐습니다. 확인할 칸이 없습니다.</b>')+'</p>'); }
+      +(fail||lr?`<b>👉 ${[fail?`표에서 <span class="r2 no">2차 ✗</span> 표시(주황 테두리) ${fail}칸`:'',lr?`빨간 칸 ${lr}칸`:''].filter(Boolean).join(', ')}은 직접 눈으로 근무표와 확인해 주세요.</b>`+(failConf?`<br>(이 중 ${failConf}칸은 같은 시각 다른 칸이 모두 확인돼 남은 사람(패턴)으로 채웠습니다${failGray?`, ${failGray}칸은 회색으로 패턴을 씁니다`:''})`:failGray?`<br>(이 칸들에는 일단 패턴 값이 들어가 있습니다)`:'')+`<br><span class="r2 ok">2차 ✓</span> = 다시 읽기로 확인된 칸`:'<b>✅ 다시 읽은 칸이 모두 확인됐습니다. 확인할 칸이 없습니다.</b>')+'</p>'); }
   const T=rrTargets(), mine=T.filter(t=>t.x===x); if(!T.length) return '';
   const r=mine.filter(t=>t.red).length, g=mine.length-r, other=T.length-mine.length;
   return box(`<div class="row"><button class="rrBtn">🔍 흐린 칸 다시 읽기 (${mine.length?`빨강 ${r} · 회색 ${g}`:'이 표 0칸'}${other?` · ${HN[x==='day'?'night':'day']} ${other}칸 함께`:''})</button></div>`
@@ -785,11 +788,11 @@ async function reread(){
       const alts=[],raws=[]; let conf=-1;
       inT.forEach(s=>{ const ch=normCode(s.t); if(!/^[A-R]$/.test(ch)) return; if(!alts.includes(ch)) alts.push(ch); if(!raws.includes(s.t)) raws.push(s.t); conf=Math.max(conf,s.conf); });
       log.push({h:q.x,sector:q.si+1,col:q.c,before:q.v,first:lettersOf(S[q.x].grid[q.si][q.c]||'').join(''),again:raws.join('/'),conf:+conf.toFixed(2),pattern:patOf(q.x).rows[q.r].cells[q.c]});
-      if(!alts.length){ out[q.x].miss.push(cn(q)); return; }
+      if(!alts.length){ out[q.x].miss.push(cn(q)); S[q.x].rr[q.si+','+q.c]={s:'miss'}; return; }
       const st=S[q.x], pat=lettersOf(patOf(q.x).rows[q.r].cells[q.c]), v2=cellVerdict(pat,alts,conf,raws), key=q.si+','+q.c;
       if(v2==='ok'){ st.rr[key]={s:'ok'}; ok++; out[q.x].ok.push(cn(q)); return; }
       if(q.v==='bad'&&v2==='bad'&&alts.length===1&&alts[0]===lettersOf(st.grid[q.si][q.c]||'')[0]){ st.rr[key]={s:'twice'}; twice++; out[q.x].twice.push(cn(q)); return; }
-      out[q.x].other.push(cn(q)+' → 사진 '+alts.join('/'));
+      out[q.x].other.push(cn(q)+' → 사진 '+alts.join('/')); st.rr[key]={s:'other'};
     });
     rrState={res:out,none:!sy.length};
   }catch(err){ rrState={msg:'다시 읽기 실패: '+(err.message||err)+' (원래 결과는 그대로입니다)',bad:true}; }
