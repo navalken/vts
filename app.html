@@ -942,6 +942,7 @@ function b64uToU8(s) { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.len
 let swReg = null;
 async function vtsPendingOpen() { // 누른 알림의 카드 주소가 남아 있으면 그리로 이동
   try {
+    if (/[?&]from=card/.test(location.search)) { try { history.replaceState(history.state, '', location.pathname); } catch (_) { /* 무시 */ } const c0 = await caches.open('vts-click'); await c0.delete(new URL('__click', location.href).href); return; } // 12/11: 카드에서 '확인했어요'로 온 것 → 카드로 되돌아가지 않음
     const c = await caches.open('vts-click'), k = new URL('__click', location.href).href, r = await c.match(k);
     if (!r) return;
     const d = await r.json(); await c.delete(k);
