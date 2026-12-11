@@ -124,8 +124,10 @@ body.night button.ok{color:#0b1b3a}
     h+='<button class="ok" id="okBtn">확인했어요</button><div class="foot">제주광역VTS 근무 알림</div>';
     $app.className='wrap'; $app.innerHTML=h;
     document.getElementById('okBtn').onclick=function(){
-      try{ window.close(); }catch(e){}
-      setTimeout(function(){ location.href='app.html'; },150);   // 창이 안 닫히면 앱으로
+      // 12/11: 아이폰 홈 화면 앱에서 window.close()를 부르면 창이 닫히지 않고 빈 화면만 남음 → 홈 화면 앱(또는 혼자 열린 창)은 바로 앱 첫 화면으로
+      var standalone=window.navigator.standalone===true||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);
+      if(!standalone&&window.opener){ try{ window.close(); }catch(e){} setTimeout(function(){ location.replace('app.html'); },200); }
+      else location.replace('app.html');
     };
   }
   function gallery(){
