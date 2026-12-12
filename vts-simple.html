@@ -760,20 +760,19 @@ async function reread(){
     // → 고칠 칸이 있는 섹터 줄 전체를 한 줄로 잘라 키워서 보냄(글자가 줄로 이어져 잘 읽힘). 칸마다 흑백 대비도 늘림(파란·노란 칸 글자).
     const TH=96, GAP=56, MAXW=2400;
     const strips=[]; T.forEach(t=>{ let g=strips.find(q=>q.x===t.x&&q.si===t.si); if(!g){ g={x:t.x,si:t.si,ts:[]}; strips.push(g); } g.ts.push(t); });
-    strips.forEach(q=>{ const st=S[q.x], sc=st.sc, cs=st.centers[q.si];
-      const xs=cs.map(c=>c.x), ys=cs.map(c=>c.y), hh=st.rp*0.8;
-      q.sx=(Math.min(...xs)-st.cp*0.5)*sc; q.sw=(Math.max(...xs)-Math.min(...xs)+st.cp)*sc;
-      q.sy=(Math.min(...ys)-hh/2)*sc; q.sh=(Math.max(...ys)-Math.min(...ys)+hh)*sc;
-      q.f=Math.min(TH/(hh*sc),(MAXW-2*GAP)/q.sw); q.dw=Math.round(q.sw*q.f); q.dh=Math.round(q.sh*q.f); });
+    // 12/12: 줄을 통째로 자르면 사진이 기울었을 때 머리줄(시각)·다음 줄이 섞임 → 칸마다 중심에서 잘라 옆으로 나란히 붙임(줄이 반듯해짐)
+    strips.forEach(q=>{ const st=S[q.x], sc=st.sc, cs=st.centers[q.si], hh=st.rp*1.0;
+      q.n=cs.length; q.cwS=st.cp*sc; q.chS=hh*sc; q.f=Math.min(TH/q.chS,(MAXW-2*GAP)/(q.n*q.cwS)); q.cw=Math.max(8,Math.round(q.cwS*q.f)); q.dw=q.cw*q.n; q.dh=Math.round(q.chS*q.f); });
     const cv=document.createElement('canvas'); cv.width=Math.max(...strips.map(q=>q.dw))+2*GAP; cv.height=strips.reduce((a,q)=>a+q.dh+GAP,GAP);
     const g2=cv.getContext('2d'); g2.fillStyle='#fff'; g2.fillRect(0,0,cv.width,cv.height); g2.imageSmoothingQuality='high';
-    let yy=GAP; strips.forEach(q=>{ q.dx=GAP; q.dy=yy; yy+=q.dh+GAP; g2.drawImage(photoImg,q.sx,q.sy,q.sw,q.sh,q.dx,q.dy,q.dw,q.dh);
-      const st=S[q.x], sc=st.sc; st.centers[q.si].forEach(c=>{ // 칸마다 흑백 + 대비 늘리기(배경은 흰색, 글자는 검게)
-        const x0=Math.max(q.dx,Math.round(q.dx+((c.x-st.cp/2)*sc-q.sx)*q.f)), x1=Math.min(q.dx+q.dw,Math.round(q.dx+((c.x+st.cp/2)*sc-q.sx)*q.f)); if(x1-x0<4) return;
-        const im=g2.getImageData(x0,q.dy,x1-x0,q.dh), d=im.data, L=new Uint8Array(d.length/4);
-        for(let i=0;i<L.length;i++) L[i]=(d[4*i]*0.3+d[4*i+1]*0.59+d[4*i+2]*0.11)|0;
-        const srt=Array.from(L).sort((a,b)=>a-b), lo=srt[(srt.length*0.02)|0], hi=srt[(srt.length*0.6)|0]; if(hi-lo<12) return;
-        const W=x1-x0, ed=Math.max(3,W*0.12), eh=Math.max(2,q.dh*0.1), Hh=q.dh; for(let i=0;i<L.length;i++){ const px=i%W, py=(i/W)|0; const v=(px<ed||px>=W-ed||py<eh||py>=Hh-eh)?255:Math.max(0,Math.min(255,(L[i]-lo)*255/(hi-lo))); d[4*i]=d[4*i+1]=d[4*i+2]=v; } // 칸 양옆 세로줄은 지움('|'→I 오독 방지)
+    let yy=GAP; strips.forEach(q=>{ q.dx=GAP; q.dy=yy; yy+=q.dh+GAP; const st=S[q.x], sc=st.sc;
+      st.centers[q.si].forEach((c,i)=>{ const x0=q.dx+i*q.cw;
+        g2.drawImage(photoImg,c.x*sc-q.cwS/2,c.y*sc-q.chS/2,q.cwS,q.chS,x0,q.dy,q.cw,q.dh);
+        const im=g2.getImageData(x0,q.dy,q.cw,q.dh), d=im.data, L=new Uint8Array(d.length/4); // 칸마다 흑백 + 대비 늘리기(배경 흰색, 글자 검게)
+        for(let k=0;k<L.length;k++) L[k]=(d[4*k]*0.3+d[4*k+1]*0.59+d[4*k+2]*0.11)|0;
+        const srt=Array.from(L).sort((a,b)=>a-b), lo=srt[(srt.length*0.02)|0], hi=srt[(srt.length*0.6)|0];
+        const W=q.cw, ed=Math.max(3,W*0.12), eh=Math.max(2,q.dh*0.06), Hh=q.dh; for(let k=0;k<L.length;k++){ const px=k%W, py=(k/W)|0; const v=(px<ed||px>=W-ed||py<eh||py>=Hh-eh)?255:(hi-lo<12?L[k]:Math.max(0,Math.min(255,(L[k]-lo)*255/(hi-lo)))); d[4*k]=d[4*k+1]=d[4*k+2]=v; } // 칸 테두리 선은 지움('|'→I 오독 방지)
+        const lineRow=[]; for(let py=0;py<Hh;py++){ let dk=0; for(let px=0;px<W;px++) if(d[4*(py*W+px)]<170) dk++; lineRow[py]=dk>W*0.45; } for(let py=0;py<Hh;py++) if(lineRow[py]||lineRow[py-1]||lineRow[py+1]) for(let px=0;px<W;px++){ const k=4*(py*W+px); d[k]=d[k+1]=d[k+2]=255; } // 가로줄(표 선)도 지움(번진 위아래 한 줄까지)
         g2.putImageData(im,x0,q.dy); }); });
     const tiles=strips.flatMap(q=>q.ts.map(t=>({...t,strip:q})));
     const res=await fetch(wUrl+'/vision',{method:'POST',headers:hdrs(wKey),body:JSON.stringify({image:cv.toDataURL('image/jpeg',0.92).split(',')[1]})});
@@ -782,9 +781,8 @@ async function reread(){
     const sy=visionSymbols(json); let ok=0,twice=0; const out={}; T.forEach(t=>{ out[t.x]=out[t.x]||{n:0,ok:[],twice:[],miss:[],other:[]}; out[t.x].n++; });
     const cn=q=>{ const p=patOf(q.x); return `${q.si+1}섹터 ${fmtT(p.timeLabels[q.c]).split('~')[0]} ${lettersOf(p.rows[q.r].cells[q.c]).map(l=>nameOf(q.x,l)).join(',')}`; }; const log=[]; if(gv){ gv.reread=log; gv.rereadSym=sy.map(q=>({t:q.t,cx:Math.round(q.cx),cy:Math.round(q.cy),c:+q.conf.toFixed(2)})); gv.rereadSize=[cv.width,cv.height]; } // 문제 분석용 원본 저장에 다시 읽기 결과도 담음
     tiles.forEach(q=>{
-      const Q=q.strip, st0=S[q.x], cs=st0.centers[q.si]; // 글자 위치를 원래 사진 칸으로 되돌려 가장 가까운 칸에 배정
-      const inT=sy.filter(s=>{ if(s.cy<Q.dy-GAP*0.4||s.cy>Q.dy+Q.dh+GAP*0.4) return false; const ox=(Q.sx+(s.cx-Q.dx)/Q.f)/st0.sc;
-        let k=0,b=1e9; cs.forEach((c,i)=>{ const dd=Math.abs(c.x-ox); if(dd<b){b=dd;k=i;} }); return k===q.c&&b<st0.cp*0.35; });
+      const Q=q.strip; // 붙인 칸 순서 그대로: 가로 위치 ÷ 칸 너비 = 칸 번호, 칸 가운데 70% 안의 글자만
+      const inT=sy.filter(s=>{ if(s.cy<Q.dy-GAP*0.4||s.cy>Q.dy+Q.dh+GAP*0.4) return false; const rx=s.cx-Q.dx, k=Math.floor(rx/Q.cw); return k===q.c&&Math.abs(rx-(k+0.5)*Q.cw)<Q.cw*0.35; });
       const alts=[],raws=[]; let conf=-1;
       inT.forEach(s=>{ const ch=normCode(s.t); if(!/^[A-R]$/.test(ch)) return; if(!alts.includes(ch)) alts.push(ch); if(!raws.includes(s.t)) raws.push(s.t); conf=Math.max(conf,s.conf); });
       log.push({h:q.x,sector:q.si+1,col:q.c,before:q.v,first:lettersOf(S[q.x].grid[q.si][q.c]||'').join(''),again:raws.join('/'),conf:+conf.toFixed(2),pattern:patOf(q.x).rows[q.r].cells[q.c]});
@@ -863,7 +861,7 @@ $('rawBtn').onclick=()=>{
 const toMin=t=>{ const m=/(\d{1,2}):(\d{2})/.exec(t||''); return m?(+m[1])*60+(+m[2]):null; };
 const kstToday=()=>new Date(Date.now()+9*3600e3).toISOString().slice(0,10);
 $('pubDate').value=kstToday();
-const dateWarnUpd=()=>{ const w=$('dateWarn'); if(w) w.style.display=($('pubDate').value===kstToday()&&+(new Date(Date.now()+9*3600e3).toISOString().slice(11,13))<9)?'block':'none'; }; dateWarnUpd(); $('pubDate').addEventListener('change',dateWarnUpd);
+const dateWarnUpd=()=>{ const w=$('dateWarn'); if(w) w.style.display=($('shift').value==='night'&&$('pubDate').value===kstToday()&&+(new Date(Date.now()+9*3600e3).toISOString().slice(11,13))<9)?'block':'none'; }; dateWarnUpd(); $('pubDate').addEventListener('change',dateWarnUpd); $('shift').addEventListener('change',dateWarnUpd); // 12/12: 야간 근무표일 때만(주간·종일은 오늘 근무가 맞음)
 // ---- ENGINE START (알림 문구 엔진: 화면과 무관한 계산만) ----
 // halves: [{h:'day'|'night', labels:['09:00~10:00',...], occ:[[{name,place},...] 칸마다]}]
 // 반환: 사람별·칸 묶음(연속 같은 장소)별 알림 목록. 문구는 '다음 칸 종류'로만 정해진다.
