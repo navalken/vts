@@ -1653,7 +1653,7 @@ function wrnBar(w, now, off) { // 시간 바: 지금 ~ 마지막 변화 뒤까�
     const bands = pres.filter(cut).map(r => bnd(r, 'wpreb')).join('') + rels.filter(cut).map(r => bnd(r, 'wrel')).join('');
     const tEv = vis.filter(inR), ticks = tEv.map(t => `<i class="wtk" style="left:${P(t).toFixed(2)}%;--k:${KC[kind(t)]}"></i>`).join('');
     const top = tEv.map(t => { const k = kind(t); return `<span class="wlb" data-a="${P(t).toFixed(2)}" style="--k:${KC[k]}"><span class="wlt ev">${face(k, 'wf1', t)}${dPre(t)}${hm(t)} ${k} ${wrnPreCodes(fut.filter(e => e.t === t).flatMap(e => e.zs))}</span></span>`; }).join('');
-    const mid = r => ((Math.max(r[0], s) + Math.min(r[1], e)) / 2), lead = r => r[0] >= s; // 띠가 이 줄에서 시작할 때만 딱지(전날에서 넘어온 띠는 띠만)
+    const mid = r => ((Math.max(r[0], s) + Math.min(r[1], e)) / 2), lead = r => r[0] >= s || ri === 0; // 띠가 이 줄에서 시작할 때만 딱지(전날에서 넘어온 띠는 띠만). 12/14: 첫 줄은 이미 진행 중인 예비특보·해제 예고(06~12시인데 지금 08시 등)도 딱지
     const bot = [...pres.filter(cut).filter(lead).map(r => ({ a: P(mid(r)), k: '#1971c2', h: (([n, ...c]) => `<b>${dPre(r[0])}${hr(r)} ${n}</b>${c.length ? '<em' + c.join(' <em') : ''}`)(wrnPreCodes(r[3]).split(' <em')), c: 'pv' })),
       ...rels.filter(cut).filter(lead).map(r => ({ a: P(mid(r)), k: '#2b8a3e', h: (([n, ...c]) => `<b>${dPre(r[0])}예고 ${hr(r)} ${n}</b>${c.length ? '<em' + c.join(' <em') : ''}`)(wrnPreCodes(relZ(r)).split(' <em')), c: 'gr' }))].sort((x, y) => x.a - y.a)
       .map(t => `<span class="wlb" data-a="${t.a.toFixed(2)}" style="--k:${t.k}"><span class="wlt ${t.c}">${t.h}</span></span>`).join('');
