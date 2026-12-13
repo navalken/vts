@@ -47,9 +47,9 @@ details{margin-top:10px;} summary{color:var(--muted);font-size:13px;cursor:point
 <div class="step">
   <h2><span>1</span>날짜 · 근무</h2>
   <div class="row"><label>날짜</label> <input id="pubDate" type="date"></div>
-  <p class="hint" id="dateWarn" style="margin:2px 0 6px;color:#b42318;display:none">⚠ 지금은 새벽~오전입니다. <b>어제 저녁에 시작한 근무표</b>라면 날짜를 어제로 바꾸세요. (날짜는 자동으로 오늘로 들어갑니다)</p>
+  <p class="hint" id="dateWarn" style="margin:2px 0 6px;color:#b42318;display:none">⚠ 근무가 <b>야간</b>으로 되어 있어요. <b>어젯밤 시작한 야간 근무표</b>라면 날짜를 어제로 바꾸세요. 오늘 아침 근무표라면 근무를 <b>주간</b>으로 바꾸세요.</p>
   <p class="hint" style="margin:2px 0 6px">날짜는 <b>그 근무가 시작하는 날</b>입니다(야간은 저녁에 시작하는 날. 자정 넘는 알림은 자동으로 다음 날). 예: 11.4 야간 → 11.4</p>
-  <div class="row"><label>근무</label><select id="shift"><option value="day">주간</option><option value="night">야간</option><option value="both">종일 (주간+야간)</option></select></div>
+  <div class="row"><label>근무</label><select id="shift"><option value="" disabled>— 근무를 고르세요 —</option><option value="day">주간</option><option value="night">야간</option><option value="both">종일 (주간+야간)</option></select></div>
 </div>
 
 <details id="patBox" class="step" style="margin:10px 0"><summary><b>기본 패턴 (엑셀)</b> — 팀별로 서버에 저장되어 누구나 쓸 수 있습니다</summary>
@@ -378,8 +378,9 @@ $('gvAdmin').addEventListener('change',e=>{ LS.set(adminKeyName(),e.target.value
 $('knownNames').addEventListener('change',e=>LS.set(nameKey(),e.target.value.trim()));
 const staff=()=>$('knownNames').value.split(/[\n,]/).map(s=>s.trim()).filter(Boolean);
 const shiftMode=()=>$('shift').value;                       // both | day | night
-const activeHalves=()=>shiftMode()==='both'?['day','night']:[shiftMode()];
-{ const v=LS.get('vts_s_shift'); if(v&&['both','day','night'].includes(v)) $('shift').value=v; else $('shift').value='both'; }
+const activeHalves=()=>!shiftMode()?[]:shiftMode()==='both'?['day','night']:[shiftMode()];
+$('shift').value=''; // 12/14: 근무는 매번 직접 고르게(미리 골라 두면 주간·야간을 잘못 올리는 일이 생김)
+const shiftWarn=()=>{ say('① 근무(주간·야간·종일)를 먼저 고르세요.','bad'); const e=$('shift'); e.style.outline='3px solid #f03e3e'; e.scrollIntoView({behavior:'smooth',block:'center'}); setTimeout(()=>{ e.style.outline=''; },2500); };
 $('shift').addEventListener('change',()=>{ LS.set('vts_s_shift',$('shift').value); if(ran) start(changeMode); });
 
 // ---- ① 패턴 엑셀 ----
@@ -568,6 +569,7 @@ function say(t,cls){ const e=$('runMsg'); e.textContent=t; e.className='msg '+(c
 // ---- ③ 시작 ----
 async function start(m){
   if(!team()) return teamWarn();
+  if(!shiftMode()) return shiftWarn();
   changeMode=m; ran=true;
   const act=activeHalves();
   for(const h of act) if(!patOf(h)){ say(`${HN[h]} 패턴 탭을 먼저 고르세요(① 단계).`,'bad'); return; }
@@ -967,6 +969,7 @@ const addDays=(d,n)=>new Date(Date.parse(d+'T00:00:00Z')+n*86400000).toISOString
 $('pubBtn').onclick=async()=>{
   try{
     if(!team()) return teamWarn();
+    if(!shiftMode()){ shiftWarn(); return pubSay('위 ① 단계에서 근무(주간·야간·종일)를 고르세요.','bad'); }
     if(!ran) return pubSay('먼저 ③에서 근무표를 만들어 확인하세요.','bad');
     { const own=ownTeam(); if(own&&own!==team()&&!confirm('소속은 '+own+'팀입니다.\n'+team()+'팀 근무표를 올리시겠습니까?\n\n(대직으로 다른 팀 근무표를 올릴 때는 [확인]을 누르세요)')) return pubSay('취소했습니다. 위 ①에서 팀을 확인하세요.','bad'); }
     const date=$('pubDate').value, lead=Math.max(1,Math.min(60,+$('pubLead').value||18)), mode=shiftMode();
@@ -1008,6 +1011,7 @@ $('pubBtn').onclick=async()=>{
 $('delBtn').onclick=async()=>{
   try{
     const date=$('pubDate').value, mode=shiftMode(), sh=mode==='both'?['day','night']:[mode];
+    if(!mode){ shiftWarn(); return pubSay('위 ① 단계에서 지울 근무(주간·야간·종일)를 고르세요.','bad'); }
     if(!/^\d{4}-\d{2}-\d{2}$/.test(date)) return pubSay('위 ① 단계에서 지울 날짜를 고르세요.','bad');
     const st=await adminCall('/team/status?team='+team(),'GET');
     const ex=(st.reservations||[]).filter(r=>r.date===date&&(r.shift==='?'||sh.includes(r.shift)));
