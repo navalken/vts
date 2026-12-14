@@ -1630,15 +1630,20 @@ function wrnBar(w, now, off) { // 시간 바: 지금 ~ 마지막 변화 뒤까�
   const pc = t => Math.max(0, Math.min(100, (t - now) / 60e3 / max * 100)).toFixed(1);
   const kind = t => { const a = fut.filter(e => e.t === t).map(e => e.act); return a.includes('해제') && a.length === a.filter(x => x === '해제').length ? '해제' : a.includes('변경') ? '변경' : a.includes('해제') ? '변화' : '발효'; };
   const KC = { 해제: '#2b8a3e', 발효: '#e8590c', 변경: '#7048e8', 변화: '#e8590c' };
-  const actParts = t => { const e = fut.filter(x => x.t === t), g = [['발표', '발효'], ['변경', '변경'], ['해제', '해제']].map(([a, n]) => [n, e.filter(x => x.act === a || (a === '발표' && !['변경', '해제'].includes(x.act))).flatMap(x => x.zs)]).filter(([, zs]) => zs.length); // 12/15: 같은 시각에 변경·해제가 섞이면 따로 적음(전엔 '변경 ④ 연안ⒻⒽ'처럼 해제 연안도 변경으로 보였음)
-    return g.map(([n, zs]) => `${n} ${wrnPreCodes(zs)}`).join(' · '); };
+  // 12/15: 같은 시각 사건을 종류별로 나눔. 변경은 '변경' 대신 무엇이 무엇으로 바뀌는지(주의보→경보)
+  const sk = k => String(k || '').replace(/^풍랑/, ''), grp = t => { const out = []; fut.filter(x => x.t === t).forEach(e => {
+      const a = e.act === '해제' ? '해제' : e.act === '변경' ? '변경' : '발효', key = a === '변경' ? a + (e.fk || '') + '>' + e.k : a + e.k;
+      let o = out.find(q => q.key === key); if (!o) out.push(o = { key, a, k: e.k, fk: e.fk, zs: [] }); o.zs.push(...e.zs); }); return out; },
+    gName = (g, long) => g.a === '변경' ? (g.fk && g.fk !== '-' ? (long ? `${g.fk} → ${g.k}` : `${sk(g.fk)}→${sk(g.k)}`) : (long ? `${g.k}(으)로 변경` : `→${sk(g.k)}`)) : g.a === '해제' ? (long ? `${g.k} 해제` : '해제') : (long ? `${g.k} 발효` : '발효'),
+    gColor = g => KC[g.a];
+  const actParts = t => grp(t).map(g => `${gName(g)} ${wrnPreCodes(g.zs)}`).join(' · ');
   const face = (k, cls, t) => { const e = t ? fut.filter(x => x.t === t) : []; const wk = e.map(x => x.k).sort((a, b) => WRN_R[b] - WRN_R[a])[0]; return capFx(k === '해제' ? 'relief' : wrnFaceN(wk, 'in'), cls); }; // 해제 = 안심, 발효·변경 = 긴장 (전용 그림 없으면 기존 그림)
   const lastP = [-99, -99], vis = evs.filter(t => t - now <= max * 60e3);
   const ticks = vis.map(t => { const k = kind(t), p = +pc(t); let row = p - lastP[0] >= 22 ? 0 : p - lastP[1] >= 22 ? 1 : 0; lastP[row] = p; return `<i style="left:${p}%;--k:${KC[k]};height:20px"></i><em data-p="${p}" style="left:${p}%;--k:${KC[k]};bottom:9px;transform:none">${face(k, 'wf1', t)}${hm(t)} ${k} ${wrnPreCodes(fut.filter(e => e.t === t).flatMap(e => e.zs))}</em>`; }).join('');
   const twoRow = lastP[1] > -99;
   const shortN = zs => `<u class="wcd">${wrnPreCodes(zs)}</u><small class="wnm">${wrnNames(zs.map(wrnZk)).map(x => x.replace(/^제주도/, '')).join(', ')}</small>`; // 목록은 기호 + 아랫줄에 이름 전부
-  const list = vis.map(t => { const k = kind(t), zs = fut.filter(e => e.t === t).flatMap(e => e.zs), m = Math.round((t - now) / 60e3), on = off >= m && off < m + 10;
-    return `<button class="wev${on ? ' on' : ''}" data-wjump="${m}" style="--k:${KC[k]}">${face(k, 'wf2', t)}<b>${wrnDay(t).replace(/^\d+\/\d+ /, t - now > 20 * 3600e3 ? wrnDay(t).split(' ')[0] + ' ' : '')}</b><span>${k}</span>${shortN(zs)}</button>`; }).join('')
+  const list = vis.flatMap(t => grp(t).map(g => { const m = Math.round((t - now) / 60e3), on = off >= m && off < m + 10, k = g.a === '변경' ? '변경' : g.a;
+    return `<button class="wev${on ? ' on' : ''}" data-wjump="${m}" style="--k:${KC[k]}">${face(k, 'wf2', t)}<b>${wrnDay(t).replace(/^\d+\/\d+ /, t - now > 20 * 3600e3 ? wrnDay(t).split(' ')[0] + ' ' : '')}</b><span>${gName(g, true)}</span>${shortN(g.zs)}</button>`; })).join('')
     + rels.map(r => { const zs = relZ(r), m = Math.round((r[0] - now) / 60e3);
     return `<button class="wev rel" data-wjump="${m}" style="--k:#2b8a3e">${face('해제', 'wf2')}<b>${r[2]} ${String(new Date(r[0] + 9 * 3600e3).getUTCHours()).padStart(2, '0')}~${String(new Date(r[1] + 9 * 3600e3).getUTCHours() || 24).padStart(2, '0')}시</b><span>해제 예고</span>${zs.length ? shortN(zs) : ''}</button>`; }).join('');
   const preL = pres.map(r => { const m = Math.max(0, Math.round((r[0] - now) / 60e3)), on = off >= m && off < Math.round((r[1] - now) / 60e3);
