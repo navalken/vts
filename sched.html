@@ -31,6 +31,7 @@ header{background:linear-gradient(135deg,#2563c9,#4f8bff);color:#fff;padding:8px
 .hd2 button{background:rgba(255,255,255,.2);border:0;color:#fff;font-size:22px;border-radius:12px;width:44px;height:36px}
 .tired{display:flex;align-items:center;gap:10px;background:#fff;margin:8px 8px 6px;border-radius:16px;padding:6px 10px 6px 6px;box-shadow:0 1px 4px rgba(0,0,0,.07)}
 .tired img{width:54px;height:54px;flex:none}
+.tired img.sick{width:92px;height:92px;margin:-2px 0}#toast img.sick{width:150px;height:150px}
 .tired b{display:block;font-size:17px;font-weight:800;color:#2457c5}
 .tired span{font-size:14px;color:#4a5263}
 .tired .pl{display:inline-block;color:#fff;border-radius:8px;padding:0 6px;margin:0 2px}
@@ -408,7 +409,7 @@ let VY, VM, SELD = ''; // SELD: 마지막으로 누른 날짜
 function monthCount(y, m) { const c = {}; const last = new Date(Date.UTC(y, m + 1, 0)).getUTCDate(); for (let d = 1; d <= last; d++) { const s = ymd(y, m, d), k = shift(s), g = (D.gt || {})[s]; if (k && !D.ov[s] && cpOn(s) && (cpTy(s).n !== k || cpTy(s).c !== col(k))) { c._cp = c._cp || {}; const t = cpTy(s); (c._cp[t.n] = c._cp[t.n] || { c: t.c, v: 0 }).v++; } else if (k) c[k] = (c[k] || 0) + 1; if (g) c[g] = (c[g] || 0) + 1; const mb = mobOf(s); if (mb.length) { c._mob = (c._mob || 0) + mb.length; c._mobm = (c._mobm || 0) + mb.reduce((a, x) => a + mobMin(x), 0); } } return c; }
 const bdc = k => DAJIK.includes(k) ? ' dj' : GT.includes(k) ? ' lv' : '';
 const djTotal = c => DAJIK.reduce((a, k) => a + (c[k] || 0), 0);
-const tiredLv = t => t === 0 ? 1 : t >= 4 ? 5 : t + 1; // 12/10: 대직은 한 달 3~5번이 보통 → 1번마다 한 단계, 4번이면 최고 피곤
+const tiredLv = t => t === 0 ? 1 : t >= 5 ? 6 : t + 1; // 12/16: 5번부터 몸져누움(6) // 12/10: 대직은 한 달 3~5번이 보통 → 1번마다 한 단계, 4번이면 최고 피곤
 const djText = c => DAJIK.filter(k => c[k]).map(k => `${DJN[k]} <span class="pl" style="background:${col(k)}">${c[k]}회</span>${k === '종대' ? `<small class="dsp">(주${c[k]}+야${c[k]})</small>` : ''}`).join(' ') || '없음';
 const djPlain = c => DAJIK.filter(k => c[k]).map(k => `${DJN[k]} ${c[k]}회${k === '종대' ? `(주${c[k]}+야${c[k]})` : ''}`).join(' · ') || '없음';
 const mobText = c => c._mob ? `<span class="mobs">동원 ${c._mob}회 · ${Math.round(c._mobm / 30) / 2}시간</span>` : '';
@@ -444,7 +445,7 @@ function render() { try { mvBar(); bkBar(); } catch (_) { /* 무시 */ }
   $('grid').innerHTML = h; drawLayers();
   const sm = $('soonmsg'); if (sm) sm.remove(); if (LAYER === 'tide' || LAYER === 'wx') { const pid = D.port || 'jeju'; $('lay').insertAdjacentHTML('afterend', `<div class="soonmsg ptbar" id="soonmsg">📍 <select id="ptsel">${PORTS.map(([k, n]) => `<option value="${k}"${k === pid ? ' selected' : ''}>${n}</option>`).join('')}</select> <span>🌅${SR(tS)[0]} 🌇${SR(tS)[1]} <small>(오늘)</small></span><span style="width:100%;font-size:12px">${LAYER === 'wx' ? '앞으로 10일 날씨 예보 · 지난 날은 특보 있었던 날 표시' : spRanges() || SPMSG || '대조기 없음'}</span>${LAYER === 'tide' && PT.refN && PT.ref !== pid ? `<span style="width:100%;font-size:12px">만조·간조는 예보지점이 없어 가까운 <b>${PT.refN}</b> 값</span>` : ''}</div>`); $('ptsel').onchange = e => { D.port = e.target.value; save(); ptLoadCache(D.port); wxLoadCache(D.port); render(); loadPort(true); loadWx(true); }; }
   const c = monthCount(y, m), t = djTotal(c);
-  $('tired').innerHTML = `<img src="img/cap-tired${tiredLv(djPts(c))}.webp" alt=""><div><b>${m + 1}월 대직 ${t}회</b><span>${djText(c)}</span>${mobText(c)}</div>`; mobBar();
+  $('tired').innerHTML = `<img${djPts(c) >= 5 ? ' class="sick"' : ''} src="img/cap-tired${tiredLv(djPts(c))}.webp" alt=""><div><b>${m + 1}월 대직 ${t}회</b><span>${djText(c)}</span>${mobText(c)}</div>`; mobBar();
   $('sum').innerHTML = `<b style="color:#2457c5">${m + 1}월 근무</b><br>${Object.entries(c._cp || {}).sort((a, b) => D.cp.ty.findIndex(t => t.n === a[0]) - D.cp.ty.findIndex(t => t.n === b[0])).map(([k, x]) => `<span class="chip" style="--k:${x.c}">${esc(k)} ${x.v}</span>`).join('')}${['주간', '야간', '종일', ...DAJIK, ...GT, '휴무'].filter(k => c[k]).map(k => `<span class="chip${DAJIK.includes(k) ? ' djo' : GT.includes(k) ? ' gto' : ''}" style="--k:${col(k)}">${k} ${c[k]}</span>`).join('') || (c._cp ? '' : '팀을 먼저 골라 주세요')}${cpOn(ymd(y, m, last)) ? `<br><span class="note">🔁 내 교대패턴: ${esc(D.cp.n)} (${D.cp.cy.length}일 반복)${pay ? ` · 급여일 ${md(pay)}` : ''}</span>` : slotAt(ymd(y, m, last)) != null ? `<br><span class="note">내 팀: ${teamName(slotAt(ymd(y, m, last)))}${pay ? ` · 급여일 ${md(pay)}` : ''}</span>` : ''}`;
   $('lg').innerHTML = LAYER === 'wx' ? '<span><b style="color:#e03131">최고</b>/<b style="color:#1c7ed6">최저</b> 기온</span><span>☔ 비 올 확률 30% 이상</span><span>🌊 최대 파고 (2m↑ 주황, 3m↑ 빨강)</span><span>💨 최대 풍속 10m/s 이상</span><span><b style="background:#4dabf7;color:#fff;border-radius:5px;padding:0 4px">풍랑주의보</b> 그날 특보 있었음 (12/1부터 기록)</span><span>예보: open-meteo</span>' : LAYER === 'tide' ? '<span><i style="background:#15aabf;width:4px;height:13px;border-radius:1px"></i>대조기</span><span><i style="background:#5c63a8;height:3px"></i>무월광기</span><span style="color:#e8590c;font-weight:800">6~8물 = 물살 셈</span><span style="color:#1c7ed6;font-weight:800">조금</span><span><b style="color:#e03131">▲만조</b> · <b style="color:#1c7ed6">▼간조</b> (앞으로 약 한 달)</span><span>물때: 8물때식(제주·남해)</span>' : LAYER === 'team' ? '<span>그날 근무별로 어느 팀인지 (<b style="background:#2563c9;color:#fff;border-radius:3px;padding:0 3px">1</b> = 내 팀)</span>' : '<span><i style="border:2px solid #f59f00;background:#fffbea"></i>오늘</span><span><i style="border:2px solid #2563c9"></i>누른 날</span>' + (Object.keys(TRUN).concat(Object.keys(TPRE)).some(k => k.slice(0, 7) === ymd(y, m, 1).slice(0, 7)) ? '<span><b class="tcs" style="position:static;display:inline-block;border-left:4px solid #4c2fb0">○팀부터</b> 팀 바뀐 날 · <b class="tcm" style="position:static;display:inline-block">○팀</b> 바뀐 뒤 · <b class="tcm tco" style="position:static;display:inline-block">○팀</b> 바뀌기 전</span>' : '') + '<span>대직 = <b style="border:1.6px solid #f2803a;color:#f2803a;border-radius:6px;padding:0 3px;font-size:11px">주대</b> 테두리 · 근태 = 점선</span><span>💰 급여일</span>';
 }
@@ -540,7 +541,7 @@ function setShift(s, k) {
   else { const ng = gt === k ? '' : k; if (dj) { if (ng) D.gt[s] = ng; else delete D.gt[s]; } else { if (ng) D.ov[s] = ng; else delete D.ov[s]; delete D.gt[s]; } }
   save();
   if (DAJIK.includes(k) && dj !== k) { const y = +s.slice(0, 4), m = +s.slice(5, 7) - 1, c = monthCount(y, m), t = djTotal(c), pt = djPts(c);
-    toast(`<div class="tw"><img src="img/cap-tired${tiredLv(pt)}.webp" alt="">${coinStack(pt)}</div><b>${m + 1}월 대직 누적 ${t}회</b><span>${djPlain(c)}</span>`, 1); }
+    toast(`<div class="tw"><img${pt >= 5 ? ' class="sick"' : ''} src="img/cap-tired${tiredLv(pt)}.webp" alt="">${coinStack(pt)}</div><b>${m + 1}월 대직 누적 ${t}회</b><span>${djPlain(c)}</span>`, 1); }
 }
 $('sh').addEventListener('click', e => {
   const b = e.target.closest('button,b'); if (!b) return; const s = DS.s;
