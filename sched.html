@@ -16,12 +16,12 @@ header{background:linear-gradient(135deg,#2563c9,#4f8bff);color:#fff;padding:8px
 .hd1 .tt small{display:block;font-size:12px;opacity:.9;line-height:1}
 .hd1 .tt b{font-size:19px;font-weight:800;white-space:nowrap}
 @media (max-width:430px){.hd1{gap:5px}.hd1 .head{width:36px;height:40px}.hd1 .tt b{font-size:15px}.hd1 .tt small{font-size:10.5px}.hd1 button{padding:6px 8px;font-size:15px}.hd1 .teamb{padding:3px 7px}}
-.hd1 .instb{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:none;white-space:nowrap;line-height:1.2;padding:5px 7px;background:#ffd43b;color:#1d2433;animation:instp 1.1s ease-in-out infinite}.hd1 .instb small{font-size:11.5px;font-weight:900;letter-spacing:-.5px}.hd1 .instb b{font-size:14px;font-weight:900;letter-spacing:-.5px}
+.hd2 .instb{width:auto;height:auto;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;flex:none;white-space:nowrap;line-height:1.2;padding:5px 7px;background:#ffd43b;color:#1d2433;animation:instp 1.1s ease-in-out infinite}.hd2 .instb small{font-size:11.5px;font-weight:900;letter-spacing:-.5px}.hd2 .instb b{font-size:14px;font-weight:900;letter-spacing:-.5px}
 @keyframes instp{0%,100%{background:#ffd43b;color:#1d2433;box-shadow:0 0 0 0 rgba(255,212,59,.9);transform:scale(1)}50%{background:#e03131;color:#fff;box-shadow:0 0 0 4px rgba(255,212,59,.95);transform:scale(1.05)}}
 .hd1 .tt small{white-space:nowrap}
 @media (max-width:340px){.hd1 .head{display:none}}
-@media (max-width:375px){.hd1 .tt b{font-size:13px}.hd1 .instb{padding:5px}.hd1 .instb small{font-size:10.5px}.hd1 .instb b{font-size:13px}}
-@media (prefers-reduced-motion:reduce){.hd1 .instb{animation:none;box-shadow:0 0 0 3px #e03131}}
+@media (max-width:375px){.hd1 .tt b{font-size:13px}.hd2 .instb{padding:5px}.hd2 .instb small{font-size:10.5px}.hd2 .instb b{font-size:13px}}
+@media (prefers-reduced-motion:reduce){.hd2 .instb{animation:none;box-shadow:0 0 0 3px #e03131}}
 .hd1 .toapp{background:rgba(255,255,255,.95);color:#2457c5;font-weight:900;font-size:14px;padding:8px 9px;flex:none}
 .hd1 .teamb{background:#fff;color:#2457c5;font-weight:800;font-size:14px;padding:4px 10px;box-shadow:0 0 0 2px #ffd43b;display:flex;flex-direction:column;align-items:center;line-height:1.15}.hd1 .teamb small{font-size:10.5px;color:#e8590c;font-weight:800}
 .hd1 button{background:rgba(255,255,255,.2);border:0;color:#fff;font-size:17px;border-radius:12px;padding:6px 10px}
@@ -175,12 +175,33 @@ input[type=text],input[type=date],input[type=number],textarea,select{width:100%;
 #toast img{width:110px;height:110px}
 #toast b{display:block;font-size:19px;font-weight:800;color:#2457c5;margin-top:2px}
 #toast span{font-size:15px;color:#4a5263}
+/* ===== 백업 ===== */
+#bkbar:empty{display:none}#bkbar{margin:8px 8px 0;padding:9px 11px;border-radius:14px;background:#e6fcf5;border:1.5px solid #20c997;color:#087f5b;font-size:14px;font-weight:700;display:flex;align-items:center;gap:7px}#bkbar span{flex:1;line-height:1.35}#bkbar button{flex:none;border:0;border-radius:10px;background:#0ca678;color:#fff;font-weight:800;font-size:14px;padding:8px 11px}#bkbar button+button{background:none;color:#087f5b;padding:8px 2px}
+.bkb{display:flex;gap:7px;margin:7px 0}.bkb button{flex:1;border:0;border-radius:12px;background:#0ca678;color:#fff;font-size:15px;font-weight:800;padding:11px 4px}.bkb .w{background:#fff;color:#087f5b;border:1.5px solid #20c997}
+#sh .bkl button{background:#e7f0ff;color:#2457c5;font-weight:800}
+/* ===== 직접 만드는 교대패턴 ===== */
+.hd1 .teamb,.hd1 .patb{flex:none;white-space:nowrap}
+.hd1 .patb{background:#fff;color:#7048e8;font-weight:800;padding:4px 8px;box-shadow:0 0 0 2px #b197fc;display:flex;flex-direction:column;align-items:center;line-height:1.2}
+.hd1 .patb b{font-size:12.5px;letter-spacing:-.5px;max-width:70px;overflow:hidden;text-overflow:ellipsis}.hd1 .patb small{font-size:10.5px;color:#e8590c;font-weight:800;letter-spacing:-.3px}
+.hd1 .patb.on{background:#7048e8;color:#fff;box-shadow:0 0 0 2px #ffd43b}.hd1 .patb.on small{color:#ffe066}
+@media (max-width:430px){.hd1 .patb{padding:4px 6px}}
+@media (max-width:375px){.hd1 .patb b{font-size:11.5px;max-width:60px}.hd1 .patb small{font-size:10px}.hd1 .toapp{padding:7px 6px!important;font-size:13px!important}}
+@media (max-width:340px){.hd1{gap:4px}.hd1 .tt b{font-size:11.5px;letter-spacing:-.5px}.hd2 h1{font-size:19px;letter-spacing:0}.hd2 #prev,.hd2 #next{width:34px}.hd2 .mid{gap:5px}.hd2 .todayb{padding:0 9px}}
+.pstep{display:flex;align-items:center;gap:7px;margin:16px 0 7px;font-size:16px;font-weight:900;color:#5f3dc4}.pstep i{font-style:normal;background:#7048e8;color:#fff;width:23px;height:23px;border-radius:50%;text-align:center;line-height:23px;font-size:14px;flex:none}
+.padd{display:flex;flex-wrap:wrap;gap:7px}.padd button{border:0;border-radius:12px;color:#fff;font-size:16px;font-weight:800;padding:10px 14px;background:var(--k)}.padd button:active{transform:scale(.94)}.padd .pty{background:#fff;color:#7048e8;border:2px dashed #b197fc;padding:8px 12px;font-size:14px}
+.pcy{display:grid;grid-template-columns:repeat(auto-fill,minmax(50px,1fr));gap:6px;background:#f3f0ff;border-radius:14px;padding:9px;min-height:62px}
+.pcy button{border:0;border-radius:10px;background:var(--k);color:#fff;font-weight:800;font-size:14px;padding:5px 1px;line-height:1.25;white-space:nowrap;overflow:hidden}.pcy small{display:block;font-size:10.5px;opacity:.9;font-weight:700}
+.pcy button.now{box-shadow:0 0 0 3px #fff,0 0 0 6px #f59f00}.pcy .emp{grid-column:1/-1;text-align:center;color:#868e96;font-size:14px;align-self:center}
+.ppv{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}.ppv div{text-align:center;border-radius:8px;background:color-mix(in srgb,var(--k) 14%,#fff);color:var(--k);font-size:12.5px;font-weight:800;padding:3px 0;white-space:nowrap;overflow:hidden}.ppv small{display:block;color:#495057;font-size:10.5px;font-weight:700}.ppv .td{box-shadow:inset 0 0 0 2px #f59f00}
+.ptr{display:flex;align-items:center;gap:5px;margin:5px 0}#sh .ptr input[type=text]{flex:1;min-width:0;width:auto;padding:7px 8px}#sh .ptr select{width:112px;padding:7px 4px;font-size:14px}.ptr input[type=color]{width:38px;height:36px;padding:0;border:0;background:none;flex:none}.ptr button{border:0;background:#ffe3e3;color:#c92a2a;border-radius:8px;padding:6px 10px;font-size:14px;flex:none}
+.btn.pat{background:#7048e8;border-color:#7048e8;color:#fff;width:100%;padding:12px;font-size:17px;margin-top:14px}
+.cpn{background:#f3f0ff;border:1.5px solid #b197fc;border-radius:12px;padding:8px 11px;font-size:14px;line-height:1.5;color:#4b1d8f;margin:8px 0}
 </style></head><body class="sA">
 <header>
-  <div class="hd1"><button id="toapp" class="toapp" style="display:none">‹ 앱</button><img class="head" id="head" alt=""><div class="tt"><small id="uname">광고없는</small><b>착한 스케줄표</b></div><button id="teamb" class="teamb"><b>👥 <span id="teamn">팀</span></b><small>팀 변경 ▾</small></button><button id="instb" class="instb" style="display:none"><small>바탕화면에</small><b>📲 추가</b></button><button id="set">⚙</button></div>
-  <div class="hd2"><button id="prev">‹</button><div class="mid"><h1 id="ttl"></h1><button id="today" class="todayb">오늘</button></div><button id="next">›</button></div>
+  <div class="hd1"><button id="toapp" class="toapp" style="display:none">‹ 앱</button><img class="head" id="head" alt=""><div class="tt"><small id="uname">광고없는</small><b>착한 스케줄표</b></div><button id="teamb" class="teamb"><b>👥 <span id="teamn">팀</span></b><small>팀 변경 ▾</small></button><button id="patb" class="patb"><b id="patn">🔁 교대패턴</b><small id="pats">직접 만들기</small></button><button id="set">⚙</button></div>
+  <div class="hd2"><button id="prev">‹</button><div class="mid"><h1 id="ttl"></h1><button id="today" class="todayb">오늘</button></div><button id="instb" class="instb" style="display:none"><small>바탕화면에</small><b>📲 추가</b></button><button id="next">›</button></div>
 </header>
-<div id="mvbar"></div><div id="mobbar"></div><div class="tired" id="tired"></div>
+<div id="mvbar"></div><div id="bkbar"></div><div id="mobbar"></div><div class="tired" id="tired"></div>
 <div class="lay" id="lay"></div>
 <div class="wk"><div>일</div><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div>토</div></div>
 <div id="grid"></div>
@@ -239,8 +260,18 @@ const save = () => { try { localStorage.setItem(KEY, JSON.stringify(D)); } catch
 const col = k => D.col[k] || D.col[GTKIND[k]] || COL0[k] || COL0[GTKIND[k]] || '#868e96';
 
 // ---------- 근무 계산 ----------
-function slotAt(s) { let o = null; D.hist.forEach(h => { if (h.f <= s) o = h.s; }); return o; } // 그 날 내 팀(순서 자리)
-function baseShift(s) { const o = slotAt(s); if (o == null) return ''; return PAT[(((dn(s) - dn(PAT0) + o) % 6) + 6) % 6]; }
+// 직접 만든 교대패턴: D.cp = { on, n:이름, ty:[{n:근무 이름, k:주간·야간·종일·휴무, c:색}], cy:[ty 번호…], a:첫 칸 날짜, f:시작일, to:끝나는 날(그날부터 팀 순서) }
+const CP_ALL = '2000-01-01';
+const cpOn = s => !!(D.cp && D.cp.on && D.cp.cy.length && s >= D.cp.f && (!D.cp.to || s < D.cp.to));
+const cpTy = s => { if (!cpOn(s)) return null; const c = D.cp, L = c.cy.length; return c.ty[c.cy[(((dn(s) - dn(c.a)) % L) + L) % L]] || null; };
+const READY = () => !!(D.hist.length || (D.cp && D.cp.on));
+const baseNm = s => { const t = cpTy(s); return t ? t.n : baseShift(s); }; // 화면에 보일 원래 근무 이름
+const baseCo = s => { const t = cpTy(s); return t ? t.c : col(baseShift(s)); };
+const runNm = s => cpOn(s) ? D.cp.n : slotAt(s) != null ? teamName(slotAt(s), s) : '';
+function cpCut(f) { if (!cpOn(f)) return; if (f <= D.cp.f) D.cp.on = false; else D.cp.to = f; } // 그날부터 팀 순서로
+function segs() { const L = D.hist.filter(h => !cpOn(h.f)).map(h => h.f); if (D.cp && D.cp.on) { L.push(D.cp.f); if (D.cp.to) L.push(D.cp.to); } return [...new Set(L)].sort().filter(f => runNm(f)).map(f => ({ f, n: runNm(f) })); } // 팀·패턴이 바뀐 날
+function slotAt(s) { if (cpOn(s)) return null; let o = null; D.hist.forEach(h => { if (h.f <= s) o = h.s; }); return o; } // 그 날 내 팀(순서 자리)
+function baseShift(s) { const t = cpTy(s); if (t) return t.k; const o = slotAt(s); if (o == null) return ''; return PAT[(((dn(s) - dn(PAT0) + o) % 6) + 6) % 6]; }
 const shift = s => D.ov[s] || baseShift(s);
 let TNAMES = (() => { try { return JSON.parse(localStorage.getItem('vts_sched_tn') || '[]'); } catch (_) { return []; } })(), TEDIT = false; // [{f:'YYYY-MM-DD', n:{'0':'1팀','4':'2팀','2':'3팀'}}] 관리자가 정한 팀 이름
 function nameAt(o, s) { let n = null; TNAMES.forEach(x => { if (x.f <= s && x.n && x.n[o]) n = x.n[o]; }); return n || (TEAMS.find(t => t.o === o) || {}).n || '?'; }
@@ -364,36 +395,37 @@ function headTheme(s) {
 }
 
 // ---------- 레이어 ----------
-const LAYERS = [['memo', '📝 메모'], ['tide', '🌊 조석'], ['team', '👥 팀'], ['wx', '🌤 날씨']];
+const LAYERS = [['memo', '📝 메모'], ['tide', '🌊 조석'], ['team', '👥 팀'], ['wx', '🌤 날씨']], LAYS = () => D.hist.length || TOKEN() ? LAYERS : LAYERS.filter(x => x[0] === 'memo' || x[0] === 'tide'); // 다른 부서(팀·앱 등록 없음)는 메모·조석만
 let LAYER = 'memo'; // 들어올 때는 항상 메모 레이어
 const MUL8 = ['8물', '9물', '10물', '11물', '12물', '13물', '14물', '조금', '1물', '2물', '3물', '4물', '5물', '6물', '7물']; // 8물때식(남해·제주): 음력 1·16일 = 8물
 const mulTtae = d => MUL8[(d - 1) % 15];
 const SRC = {}; const SR = s => { const p = PORTS.find(x => x[0] === (D.port || 'jeju')) || PORTS[0], k = p[0] + s; return SRC[k] || (SRC[k] = sunRiseSet(s, [p[2], p[3]])); };
-function drawLayers() { $('lay').innerHTML = LAYERS.map(([k, t]) => `<button data-l="${k}" class="${k === LAYER ? 'on' : ''}">${t}</button>`).join(''); }
+function drawLayers() { $('lay').innerHTML = LAYS().map(([k, t]) => `<button data-l="${k}" class="${k === LAYER ? 'on' : ''}">${t}</button>`).join(''); }
 $('lay').onclick = e => { const b = e.target.closest('button'); if (!b) return; LAYER = b.dataset.l; D.layer = LAYER; save(); render(); if (LAYER === 'tide') loadPort(); if (LAYER === 'wx') loadWx(); };
 
 // ---------- 화면 ----------
 let VY, VM, SELD = ''; // SELD: 마지막으로 누른 날짜
-function monthCount(y, m) { const c = {}; const last = new Date(Date.UTC(y, m + 1, 0)).getUTCDate(); for (let d = 1; d <= last; d++) { const s = ymd(y, m, d), k = shift(s), g = (D.gt || {})[s]; if (k) c[k] = (c[k] || 0) + 1; if (g) c[g] = (c[g] || 0) + 1; const mb = mobOf(s); if (mb.length) { c._mob = (c._mob || 0) + mb.length; c._mobm = (c._mobm || 0) + mb.reduce((a, x) => a + mobMin(x), 0); } } return c; }
+function monthCount(y, m) { const c = {}; const last = new Date(Date.UTC(y, m + 1, 0)).getUTCDate(); for (let d = 1; d <= last; d++) { const s = ymd(y, m, d), k = shift(s), g = (D.gt || {})[s]; if (k && !D.ov[s] && cpOn(s) && (cpTy(s).n !== k || cpTy(s).c !== col(k))) { c._cp = c._cp || {}; const t = cpTy(s); (c._cp[t.n] = c._cp[t.n] || { c: t.c, v: 0 }).v++; } else if (k) c[k] = (c[k] || 0) + 1; if (g) c[g] = (c[g] || 0) + 1; const mb = mobOf(s); if (mb.length) { c._mob = (c._mob || 0) + mb.length; c._mobm = (c._mobm || 0) + mb.reduce((a, x) => a + mobMin(x), 0); } } return c; }
 const bdc = k => DAJIK.includes(k) ? ' dj' : GT.includes(k) ? ' lv' : '';
 const djTotal = c => DAJIK.reduce((a, k) => a + (c[k] || 0), 0);
 const tiredLv = t => t === 0 ? 1 : t >= 4 ? 5 : t + 1; // 12/10: 대직은 한 달 3~5번이 보통 → 1번마다 한 단계, 4번이면 최고 피곤
 const djText = c => DAJIK.filter(k => c[k]).map(k => `${DJN[k]} <span class="pl" style="background:${col(k)}">${c[k]}회</span>${k === '종대' ? `<small class="dsp">(주${c[k]}+야${c[k]})</small>` : ''}`).join(' ') || '없음';
 const djPlain = c => DAJIK.filter(k => c[k]).map(k => `${DJN[k]} ${c[k]}회${k === '종대' ? `(주${c[k]}+야${c[k]})` : ''}`).join(' · ') || '없음';
 const mobText = c => c._mob ? `<span class="mobs">동원 ${c._mob}회 · ${Math.round(c._mobm / 30) / 2}시간</span>` : '';
-function render() { try { mvBar(); } catch (_) { /* 무시 */ }
+function render() { try { mvBar(); bkBar(); } catch (_) { /* 무시 */ }
   const y = VY, m = VM, tS = todayS();
-  $('ttl').textContent = y + '. ' + String(m + 1).padStart(2, '0'); $('teamn').textContent = slotAt(tS) != null ? teamName(slotAt(tS)) : '팀 고르기';
-  const TCH = {}; D.hist.forEach((h, i) => { if (i > 0) TCH[h.f] = teamName(h.s, h.f); });
-  const TRUN = {}; D.hist.forEach((h, i) => { if (i === 0) return; const e = ds(dn(h.f.slice(0, 8) + '01') + new Date(Date.UTC(+h.f.slice(0, 4), +h.f.slice(5, 7), 0)).getUTCDate() - 1); for (let x = dn(h.f); x <= dn(e); x++) TRUN[ds(x)] = teamName(h.s, ds(x)); }); // 바뀐 날~그 달 말일
-  const TPRE = {}; D.hist.forEach((h, i) => { if (i === 0) return; const old = teamName(slotAt(ds(dn(h.f) - 1)), ds(dn(h.f) - 1)); for (let x = dn(h.f.slice(0, 8) + '01'); x < dn(h.f); x++) if (!TRUN[ds(x)]) TPRE[ds(x)] = old; }); // 그 달 1일~바뀌기 전날: 이전 팀
+  $('ttl').textContent = y + '. ' + String(m + 1).padStart(2, '0'); $('teamn').textContent = slotAt(tS) != null ? teamName(slotAt(tS)) : cpOn(tS) ? '팀' : '팀 고르기';
+  $('patb').classList.toggle('on', cpOn(tS)); $('patn').textContent = cpOn(tS) ? '🔁 ' + D.cp.n : '🔁 교대패턴'; $('pats').textContent = cpOn(tS) ? '패턴 수정 ▾' : '직접 만들기';
+  const SG = segs(), TCH = {}, TRUN = {}, TPRE = {}; // 바뀐 날 · 바뀐 날~그 달 말일 · 그 달 1일~바뀌기 전날
+  SG.forEach((h, i) => { if (i === 0) return; TCH[h.f] = h.n; const a = dn(h.f.slice(0, 8) + '01'), e = a + new Date(Date.UTC(+h.f.slice(0, 4), +h.f.slice(5, 7), 0)).getUTCDate() - 1; for (let x = dn(h.f); x <= e; x++) TRUN[ds(x)] = runNm(ds(x)); });
+  SG.forEach((h, i) => { if (i === 0) return; const old = runNm(ds(dn(h.f) - 1)); for (let x = dn(h.f.slice(0, 8) + '01'); x < dn(h.f); x++) if (!TRUN[ds(x)]) TPRE[ds(x)] = old; });
   $('head').src = 'img/cap-head-' + headTheme(tS) + '.webp'; $('head').onerror = function () { this.onerror = null; this.src = 'img/cap-head.png'; };
   const first = new Date(Date.UTC(y, m, 1)).getUTCDay(), last = new Date(Date.UTC(y, m + 1, 0)).getUTCDate(), rows = Math.ceil((first + last) / 7);
   const n0 = dn(ymd(y, m, 1)) - first, n1 = n0 + rows * 7 - 1, MN = moons(n0 - 5, n1 + 5), pay = payDay(y, m);
   const ml = n => [...MN.nw].some(x => Math.abs(x - n) <= 3);
   let h = '';
   for (let n = n0; n <= n1; n++) {
-    const s = ds(n), b0 = baseShift(s), dj0 = getDJ(s), gt0 = getGT(s), ef0 = dj0 || gt0 ? effOf(s) : '', out = +s.slice(5, 7) !== m + 1, w = wdOf(s), hol = holi(s), kd = kday(s), tm = term(s), sh = shift(s), ms = memos(s), l = lunar(s);
+    const s = ds(n), b0 = baseShift(s), dj0 = getDJ(s), gt0 = getGT(s), ef0 = dj0 || gt0 ? effOf(s) : '', out = +s.slice(5, 7) !== m + 1, w = wdOf(s), hol = holi(s), kd = kday(s), tm = term(s), sh = shift(s), bn = baseNm(s), bc = baseCo(s), ms = memos(s), l = lunar(s);
     const label = hol ? hol.map(x => x === '대체공휴일' ? '대체휴일' : x).join('·') : (kd[0] || tm || (l.d === 1 || l.d === 15 ? `음 ${l.m}.${l.d}` : ''));
     const ic = s === pay ? '💰' : '';
     let body = '';
@@ -404,16 +436,16 @@ function render() { try { mvBar(); } catch (_) { /* 무시 */ }
     else if (LAYER === 'wx') { const f = WX10.days && WX10.days[s], wr = WRND[s];
       body = (wr ? `<div class="wrb" style="background:${WRC[wr.k] || '#4dabf7'}">${wr.k}</div>` : '') + (f ? `<div class="wxi">${WXI(f.c)}</div><div class="wxt"><b class="hi">${f.hi}°</b>/<b class="lo">${f.lo}°</b></div>${f.p >= 30 ? `<div class="wxs">☔${f.p}%</div>` : ''}${f.wv != null ? `<div class="wxs${f.wv >= 3 ? ' bad' : f.wv >= 2 ? ' warn' : ''}">🌊${f.wv}m</div>` : ''}${f.w >= 10 ? `<div class="wxs bad">💨${f.w}m/s</div>` : ''}` : ''); }
     else if (LAYER === 'memo') body = `<div class="hn${hol ? '' : ' g'}">${ic ? `<span class="ic">${ic}</span>` : ''}${esc(label)}</div>${ms.slice(0, 3).map(x => `<div class="m" style="--c:${x.c}">${x.al ? '🔔' : ''}${x.tm ? `<b class="mtt">${x.tm}</b> ` : ''}${esc(x.t)}</div>`).join('')}${ms.length > 3 ? `<div class="more">+${ms.length - 3}</div>` : ''}`;
-    h += `<div style="--k:${sh ? ((dj0 || gt0) && b0 ? (WK(ef0) ? col(ef0) : col(gt0 || b0)) : col(sh)) : '#fff'}" class="c${sh ? ' k-' + (DAJIK.includes(sh) || GT.includes(sh) ? 'dj' : sh === '휴무' ? 'off' : 'on') : ''}${out ? ' o' : ''}${s === tS ? ' t' : ''}${s === SELD ? ' pick' : ''}${TCH[s] ? ' tcd' : TRUN[s] ? ' tcr' : ''}${LAYER === 'tide' && SPRING.has(s) ? ' sp' : ''}${LAYER === 'tide' && ml(n) ? ' mls' : ''}" data-d="${s}"><div class="top">${b0 ? `<span class="bd${((dj0 || gt0) && !WK(ef0) && WK(b0)) || (b0 === '휴무' && dj0) ? ' gone' : ''}" style="background-color:${col(b0)}">${b0}</span>` : sh ? `<span class="bd${bdc(sh)}" style="background-color:${col(sh)}">${sh}</span>` : ''}<span style="flex:1"></span><span class="n${w === 0 || hol ? ' su' : w === 6 ? ' sa' : ''}">${+s.slice(8)}</span></div>${(() => { if (!b0 || (!dj0 && !gt0)) return mobHtml(s); // 12/6: 맨 위는 항상 원래 근무, 밑에 바꾼 것(+대직·근태)과 결과(=)
+    h += `<div style="--k:${sh ? ((dj0 || gt0) && b0 ? (WK(ef0) ? (ef0 === b0 ? bc : col(ef0)) : gt0 ? col(gt0) : bc) : sh === b0 ? bc : col(sh)) : '#fff'}" class="c${sh ? ' k-' + (DAJIK.includes(sh) || GT.includes(sh) ? 'dj' : sh === '휴무' ? 'off' : 'on') : ''}${out ? ' o' : ''}${s === tS ? ' t' : ''}${s === SELD ? ' pick' : ''}${TCH[s] ? ' tcd' : TRUN[s] ? ' tcr' : ''}${LAYER === 'tide' && SPRING.has(s) ? ' sp' : ''}${LAYER === 'tide' && ml(n) ? ' mls' : ''}" data-d="${s}"><div class="top">${b0 ? `<span class="bd${((dj0 || gt0) && !WK(ef0) && WK(b0)) || (b0 === '휴무' && dj0) ? ' gone' : ''}" style="${cpOn(s) ? `--k:${sh === '휴무' ? '#9aa1ae' : bc};` : ''}background-color:${bc}">${esc(bn)}</span>` : sh ? `<span class="bd${bdc(sh)}" style="background-color:${col(sh)}">${sh}</span>` : ''}<span style="flex:1"></span><span class="n${w === 0 || hol ? ' su' : w === 6 ? ' sa' : ''}">${+s.slice(8)}</span></div>${(() => { if (!b0 || (!dj0 && !gt0)) return mobHtml(s); // 12/6: 맨 위는 항상 원래 근무, 밑에 바꾼 것(+대직·근태)과 결과(=)
       let o = `<div class="was chg">${dj0 ? `<span class="bd dj" style="--k:${col(dj0)};background-color:${col(dj0)}">${b0 === '휴무' ? '' : '+'}${dj0}</span>` : ''}${gt0 ? `<span class="bd lv" style="--k:${col(gt0)};background-color:${col(gt0)}">${gt0}</span>` : ''}</div>`;
       if (ef0 !== b0 && !(b0 === '휴무' && dj0 && !gt0)) o += `<div class="was plus eq" style="color:${WK(ef0) ? col(ef0) : '#868e96'}">=${WK(ef0) ? ef0 : '쉼'}</div>`;
-      return o + mobHtml(s); })()}${body}${TCH[s] ? `<span class="tcs">${TCH[s]}부터</span>` : TRUN[s] ? `<span class="tcm">${TRUN[s]}</span>` : TPRE[s] ? `<span class="tcm tco">${TPRE[s]}</span>` : ''}</div>`;
+      return o + mobHtml(s); })()}${body}${TCH[s] ? `<span class="tcs">${esc(TCH[s])}부터</span>` : TRUN[s] ? `<span class="tcm">${esc(TRUN[s])}</span>` : TPRE[s] ? `<span class="tcm tco">${esc(TPRE[s])}</span>` : ''}</div>`;
   }
   $('grid').innerHTML = h; drawLayers();
   const sm = $('soonmsg'); if (sm) sm.remove(); if (LAYER === 'tide' || LAYER === 'wx') { const pid = D.port || 'jeju'; $('lay').insertAdjacentHTML('afterend', `<div class="soonmsg ptbar" id="soonmsg">📍 <select id="ptsel">${PORTS.map(([k, n]) => `<option value="${k}"${k === pid ? ' selected' : ''}>${n}</option>`).join('')}</select> <span>🌅${SR(tS)[0]} 🌇${SR(tS)[1]} <small>(오늘)</small></span><span style="width:100%;font-size:12px">${LAYER === 'wx' ? '앞으로 10일 날씨 예보 · 지난 날은 특보 있었던 날 표시' : spRanges() || SPMSG || '대조기 없음'}</span>${LAYER === 'tide' && PT.refN && PT.ref !== pid ? `<span style="width:100%;font-size:12px">만조·간조는 예보지점이 없어 가까운 <b>${PT.refN}</b> 값</span>` : ''}</div>`); $('ptsel').onchange = e => { D.port = e.target.value; save(); ptLoadCache(D.port); wxLoadCache(D.port); render(); loadPort(true); loadWx(true); }; }
   const c = monthCount(y, m), t = djTotal(c);
   $('tired').innerHTML = `<img src="img/cap-tired${tiredLv(djPts(c))}.webp" alt=""><div><b>${m + 1}월 대직 ${t}회</b><span>${djText(c)}</span>${mobText(c)}</div>`; mobBar();
-  $('sum').innerHTML = `<b style="color:#2457c5">${m + 1}월 근무</b><br>${['주간', '야간', '종일', ...DAJIK, ...GT, '휴무'].filter(k => c[k]).map(k => `<span class="chip${DAJIK.includes(k) ? ' djo' : GT.includes(k) ? ' gto' : ''}" style="--k:${col(k)}">${k} ${c[k]}</span>`).join('') || '팀을 먼저 골라 주세요'}${slotAt(ymd(y, m, last)) != null ? `<br><span class="note">내 팀: ${teamName(slotAt(ymd(y, m, last)))}${pay ? ` · 급여일 ${md(pay)}` : ''}</span>` : ''}`;
+  $('sum').innerHTML = `<b style="color:#2457c5">${m + 1}월 근무</b><br>${Object.entries(c._cp || {}).sort((a, b) => D.cp.ty.findIndex(t => t.n === a[0]) - D.cp.ty.findIndex(t => t.n === b[0])).map(([k, x]) => `<span class="chip" style="--k:${x.c}">${esc(k)} ${x.v}</span>`).join('')}${['주간', '야간', '종일', ...DAJIK, ...GT, '휴무'].filter(k => c[k]).map(k => `<span class="chip${DAJIK.includes(k) ? ' djo' : GT.includes(k) ? ' gto' : ''}" style="--k:${col(k)}">${k} ${c[k]}</span>`).join('') || (c._cp ? '' : '팀을 먼저 골라 주세요')}${cpOn(ymd(y, m, last)) ? `<br><span class="note">🔁 내 교대패턴: ${esc(D.cp.n)} (${D.cp.cy.length}일 반복)${pay ? ` · 급여일 ${md(pay)}` : ''}</span>` : slotAt(ymd(y, m, last)) != null ? `<br><span class="note">내 팀: ${teamName(slotAt(ymd(y, m, last)))}${pay ? ` · 급여일 ${md(pay)}` : ''}</span>` : ''}`;
   $('lg').innerHTML = LAYER === 'wx' ? '<span><b style="color:#e03131">최고</b>/<b style="color:#1c7ed6">최저</b> 기온</span><span>☔ 비 올 확률 30% 이상</span><span>🌊 최대 파고 (2m↑ 주황, 3m↑ 빨강)</span><span>💨 최대 풍속 10m/s 이상</span><span><b style="background:#4dabf7;color:#fff;border-radius:5px;padding:0 4px">풍랑주의보</b> 그날 특보 있었음 (12/1부터 기록)</span><span>예보: open-meteo</span>' : LAYER === 'tide' ? '<span><i style="background:#15aabf;width:4px;height:13px;border-radius:1px"></i>대조기</span><span><i style="background:#5c63a8;height:3px"></i>무월광기</span><span style="color:#e8590c;font-weight:800">6~8물 = 물살 셈</span><span style="color:#1c7ed6;font-weight:800">조금</span><span><b style="color:#e03131">▲만조</b> · <b style="color:#1c7ed6">▼간조</b> (앞으로 약 한 달)</span><span>물때: 8물때식(제주·남해)</span>' : LAYER === 'team' ? '<span>그날 근무별로 어느 팀인지 (<b style="background:#2563c9;color:#fff;border-radius:3px;padding:0 3px">1</b> = 내 팀)</span>' : '<span><i style="border:2px solid #f59f00;background:#fffbea"></i>오늘</span><span><i style="border:2px solid #2563c9"></i>누른 날</span>' + (Object.keys(TRUN).concat(Object.keys(TPRE)).some(k => k.slice(0, 7) === ymd(y, m, 1).slice(0, 7)) ? '<span><b class="tcs" style="position:static;display:inline-block;border-left:4px solid #4c2fb0">○팀부터</b> 팀 바뀐 날 · <b class="tcm" style="position:static;display:inline-block">○팀</b> 바뀐 뒤 · <b class="tcm tco" style="position:static;display:inline-block">○팀</b> 바뀌기 전</span>' : '') + '<span>대직 = <b style="border:1.6px solid #f2803a;color:#f2803a;border-radius:6px;padding:0 3px;font-size:11px">주대</b> 테두리 · 근태 = 점선</span><span>💰 급여일</span>';
 }
 const TOKEN = () => localStorage.getItem('vts_app_token') || '';
@@ -431,11 +463,11 @@ function memos(s) { // 그 날 메모(반복 메모 포함)
   })); return out;
 }
 function go(dm) { const d = new Date(Date.UTC(VY, VM + dm, 1)); VY = d.getUTCFullYear(); VM = d.getUTCMonth(); render(); }
-function openSh(html, cls) { $('sh').className = cls || ''; $('sh').innerHTML = (D.hist.length ? '<button class="shx" id="shx" aria-label="닫기">✕</button>' : '') + html; $('sh').classList.add('on'); $('ov').classList.add('on'); if (!(history.state && history.state.sh)) history.pushState({ sh: 1 }, ''); }
+function openSh(html, cls) { $('sh').className = cls || ''; $('sh').innerHTML = (READY() ? '<button class="shx" id="shx" aria-label="닫기">✕</button>' : '') + html; $('sh').classList.add('on'); $('ov').classList.add('on'); if (!(history.state && history.state.sh)) history.pushState({ sh: 1 }, ''); }
 function hideSh() { $('sh').classList.remove('on'); $('ov').classList.remove('on'); render(); }
 function closeSh() { if (history.state && history.state.sh) history.back(); else hideSh(); } // 폰 뒤로가기로도 닫힘
-window.addEventListener('popstate', () => { if ($('sh').classList.contains('on')) { if (!D.hist.length) { history.pushState({ sh: 1 }, ''); return; } hideSh(); } });
-$('ov').onclick = () => { if (D.hist.length) closeSh(); };
+window.addEventListener('popstate', () => { if ($('sh').classList.contains('on')) { if (!READY()) { history.pushState({ sh: 1 }, ''); return; } hideSh(); } });
+$('ov').onclick = () => { if (READY()) closeSh(); };
 let toastT = 0;
 function ptm(v) { const d = String(v || '').replace(/\D/g, ''); if (!d) return ''; let h, m;
   if (d.length <= 2) { h = +d; m = 0; } else if (d.length === 3) { h = +d[0]; m = +d.slice(1); } else { h = +d.slice(0, 2); m = +d.slice(2, 4); }
@@ -489,7 +521,7 @@ function dayView(s) {
     `
     : '<div class="note">🔔 알림 메모는 VTS 앱 등록(알림 켜기)이 필요해요.</div>'}
   </div></div>
-  <div class="box"><div class="bh">근무 스케줄</div><div class="bb"><div class="cur">${base ? `<span class="bd" style="--k:${col(base)};background-color:${col(base)}">${base}</span>` : '<span class="note">팀을 골라 주세요</span>'}${djN ? ` <b class="pls">+</b> <span class="bd dj" style="--k:${col(djN)};background-color:${col(djN)}">${djN}</span>` : ''}${gtN ? ` <span class="bd lv" style="--k:${col(gtN)};background-color:${col(gtN)}">${GTN[gtN] || gtN}</span>` : ''}${(djN || gtN) && base ? ` <b class="eqv">= ${efN === '휴무' ? '근무 없음' : efN}</b>` : ''}${D.ov[s] || (D.gt || {})[s] ? `<button class="auto" data-sh="">↺ 변경 취소</button>` : ''}</div>
+  <div class="box"><div class="bh">근무 스케줄</div><div class="bb"><div class="cur">${base ? `<span class="bd" style="--k:${baseCo(s)};background-color:${baseCo(s)}">${esc(baseNm(s))}</span>` : '<span class="note">팀을 골라 주세요</span>'}${djN ? ` <b class="pls">+</b> <span class="bd dj" style="--k:${col(djN)};background-color:${col(djN)}">${djN}</span>` : ''}${gtN ? ` <span class="bd lv" style="--k:${col(gtN)};background-color:${col(gtN)}">${GTN[gtN] || gtN}</span>` : ''}${(djN || gtN) && base ? ` <b class="eqv">= ${efN === '휴무' ? '근무 없음' : efN === base ? esc(baseNm(s)) : efN}</b>` : ''}${D.ov[s] || (D.gt || {})[s] ? `<button class="auto" data-sh="">↺ 변경 취소</button>` : ''}</div>
     <div class="tabs big">${grp.map(([g]) => `<button data-tab="${g}" class="${g === tab ? 'sel' : ''}">${g === '대직' ? '🔁 대직' : g === '근태' ? '🌴 근태' : '🛠 동원'}</button>`).join('')}</div>
     ${!tab ? '<div class="note tabq">👆 대직 · 근태(연가·병가·출장·공가·대체휴무·교육) · 동원 중 하나를 골라 주세요</div>' : ''}
     ${tab === '근태' ? `<div class="gtg">${GTK0.map(([k, nm]) => `<div class="gtr"><span class="gtl" style="color:${col(k)}">${nm}</span>${GTP.map(([p, pn]) => { const ok = gtOK(s, p + k); return `<button data-sh="${p + k}" class="bd lv${gtN === p + k ? ' sel' : ''}${ok ? '' : ' no'}"${ok ? '' : ` data-no="${pn}"`} style="--k:${col(k)};background-color:${col(k)}">${pn}</button>`; }).join('')}</div>`).join('')}<div class="gtr"><span class="gtl" style="color:${col('교육')}">교육</span><button data-sh="교육" class="bd lv${gtN === '교육' ? ' sel' : ''}" style="--k:${col('교육')};background-color:${col('교육')}">교육</button></div></div>${djN ? '<div class="note">대직과 같이 넣을 수 있어요 (예: 주대 + 야연가)</div>' : ''}` : ''}
@@ -528,13 +560,13 @@ $('sh').addEventListener('click', e => {
   else if (b.dataset.mm) { DS.mm = b.dataset.mm; DS.r = ''; dayView(s); }
   else if (b.dataset.pre !== undefined) { DS.pre = +b.dataset.pre; DS.tm = $('mtm') ? tmVal() : ''; const keep = $('mt') ? $('mt').value : ''; dayView(s); $('mt').value = keep; }
   else if (b.dataset.first !== undefined) { D.hist = [{ f: '2000-01-01', s: +b.dataset.first }]; save(); closeSh(); }
-  else if (b.id === 'tchg') { const f = $('tf').value, o = +$('tt').value; if (!f) return alert('언제부터인지 날짜를 골라 주세요'); if (o === slotAt(f)) return alert('그 날짜엔 이미 ' + teamName(o, f) + '이에요. 다른 팀을 골라 주세요'); D.hist = D.hist.filter(h => h.f !== f); D.hist.push({ f, s: o }); histClean(); save(); toast(`<b>✅ 팀 변경 저장</b><span>${md(f)}부터 ${teamName(o)} 순서로 나와요</span>`); ($('sh').querySelector('h2').textContent.includes('팀 변경') ? teamSheet : settings)(); render(); }
-  else if (b.dataset.hdel) { if (D.hist.length < 2) return; if (!confirm('이 팀 변경을 지울까요?')) return; D.hist.splice(+b.dataset.hdel, 1); histClean(); save(); ($('sh').querySelector('h2').textContent.includes('팀 변경') ? teamSheet : settings)(); render(); }
+  else if (b.id === 'tchg') { const f = $('tf').value, o = +$('tt').value; if (!f) return alert('언제부터인지 날짜를 골라 주세요'); if (o === slotAt(f)) return alert('그 날짜엔 이미 ' + teamName(o, f) + '이에요. 다른 팀을 골라 주세요'); cpCut(f); D.hist = D.hist.filter(h => h.f !== f); D.hist.push({ f, s: o }); histClean(); save(); toast(`<b>✅ 팀 변경 저장</b><span>${md(f)}부터 ${teamName(o)} 순서로 나와요</span>`); ($('sh').querySelector('h2').textContent.includes('팀 변경') ? teamSheet : settings)(); render(); }
+  else if (b.dataset.hdel) { if (D.hist.length < 2) return; if (!confirm('이 팀 변경을 지울까요?')) return; if (D.cp && D.cp.to === D.hist[+b.dataset.hdel].f) delete D.cp.to; D.hist.splice(+b.dataset.hdel, 1); histClean(); save(); ($('sh').querySelector('h2').textContent.includes('팀 변경') ? teamSheet : settings)(); render(); }
   else if (b.id === 'psave') { D.pay = Math.max(0, Math.min(31, +$('pay').value || 0)); save(); settings(); render(); }
   else if (b.id === 'cres') { D.col = {}; save(); settings(); render(); }
   else if (b.id === 'ovclr') { if (confirm('바꾼 근무(대직·근태)를 모두 지우고 팀 순서대로 되돌릴까요? 메모·동원 기록은 남아요.')) { D.ov = {}; D.gt = {}; save(); closeSh(); } }
   else if (b.id === 'exp') { const t = JSON.stringify(D); const done = () => alert('백업 글자를 복사했어요.\n카톡 "나에게 보내기" 등에 붙여넣어 두세요.'); if (navigator.clipboard) navigator.clipboard.writeText(t).then(done, () => prompt('아래 글자를 복사해 두세요', t)); else prompt('아래 글자를 복사해 두세요', t); }
-  else if (b.id === 'imp') { try { const d = JSON.parse($('impt').value.trim()); if (!d.hist || !d.ov || !d.memo) throw 0; if (!confirm('지금 스케줄표를 백업 내용으로 바꿀까요?')) return; Object.keys(D).forEach(k => delete D[k]); Object.assign(D, d); save(); closeSh(); } catch (_) { alert('백업 글자가 올바르지 않아요'); } }
+  else if (b.id === 'imp') { try { const d = JSON.parse($('impt').value.trim()); if (!d.hist || !d.ov || !d.memo) throw 0; if (!confirm('지금 스케줄표를 백업 내용으로 바꿀까요?')) return; bkUse(d, '불러오기 전'); } catch (_) { alert('백업 글자가 올바르지 않아요'); } }
   else if (b.id === 'tnsave') { const f = $('tnf').value; if (!f) return alert('적용 날짜를 골라 주세요'); const n = {}; TEAMS.forEach(t => { n[t.o] = ($('tn' + t.o).value || '').trim() || t.n; }); if (new Set(Object.values(n)).size < 3) return alert('세 조의 이름이 서로 달라야 해요'); if (!confirm(f + '부터 팀 이름을 바꿀까요? 모든 사람에게 적용돼요.')) return; teamAdminSave([...TNAMES.filter(x => x.f !== f), { f, n }]); }
   else if (b.dataset.tndel) { if (!confirm('이 팀 이름 기록을 지울까요? 모든 사람에게 적용돼요.')) return; teamAdminSave(TNAMES.filter((x, i) => i !== +b.dataset.tndel)); }
   else if (b.id === 'instdo') doInstall();
@@ -542,19 +574,19 @@ $('sh').addEventListener('click', e => {
 });
 $('sh').addEventListener('input', e => { const k = e.target.dataset && e.target.dataset.col; if (k) { D.col[k] = e.target.value; save(); const sp = e.target.previousElementSibling; if (sp) sp.style.background = e.target.value; } });
 let moved = false;
-$('grid').addEventListener('click', e => { const c = e.target.closest('.c'); if (!c || moved) return; if (!D.hist.length) return firstRun(); dayView(c.dataset.d); });
+$('grid').addEventListener('click', e => { const c = e.target.closest('.c'); if (!c || moved) return; if (!READY()) return firstRun(); dayView(c.dataset.d); });
 
 // ----- 처음: 팀 고르기 -----
 function firstRun() {
   const t = (localStorage.getItem('vts_app_team') || '').replace(/[^0-9]/g, ''), sug0 = TEAMS.find(x => teamName(x.o) === t + '팀'), sug = sug0 ? { o: sug0.o, n: teamName(sug0.o) } : null;
-  openSh(`<h2>👋 반가워요!</h2><div class="sub">내 팀을 골라 주세요. 근무 순서가 자동으로 채워져요.${sug ? `<br>VTS 앱에는 <b>${sug.n}</b>으로 등록돼 있어요.` : ''}</div><h3>내 팀</h3><div class="sb">${TEAMS.map(x => `<button data-first="${x.o}" style="background:${sug && sug.o === x.o ? '#2563c9' : '#6b7280'}">${teamName(x.o)}</button>`).join('')}</div><div class="note" style="margin-top:10px">나중에 ⚙ 설정 → 팀 변경에서 바꿀 수 있어요.</div>`);
+  openSh(`<h2>👋 반가워요!</h2><div class="sub">내 팀을 골라 주세요. 근무 순서가 자동으로 채워져요.${sug ? `<br>VTS 앱에는 <b>${sug.n}</b>으로 등록돼 있어요.` : ''}</div><h3>내 팀</h3><div class="sb">${TEAMS.map(x => `<button data-first="${x.o}" style="background:${sug && sug.o === x.o ? '#2563c9' : '#6b7280'}">${teamName(x.o)}</button>`).join('')}</div><div class="note" style="margin-top:10px">나중에 ⚙ 설정 → 팀 변경에서 바꿀 수 있어요.</div><h3>다른 부서이거나 순서가 다르면</h3><button class="btn pat" id="pgo" style="margin-top:2px">🔁 교대패턴 직접 만들기</button><h3>폰을 바꿨다면</h3><div class="bkb"><button id="bkf" class="w">📂 백업 파일 불러오기</button></div><input type="file" id="bkin" accept=".txt,text/plain,application/json" style="display:none">`);
 }
 
 // ----- 설정 -----
 // 팀 변경: 그 날짜에 이미 속한 팀은 빼고 나머지 팀만
 function ttOpts(f) { const cur = slotAt(f); return TEAMS.filter(x => x.o !== cur).map(x => `<option value="${x.o}">${teamName(x.o, f)}</option>`).join(''); }
 document.addEventListener('change', e => { if (e.target.id === 'tf' && $('tt')) { const keep = $('tt').value; $('tt').innerHTML = ttOpts(e.target.value || todayS()); if ([...$('tt').options].some(o => o.value === keep)) $('tt').value = keep; } });
-function teamPart() { return `<h3>내 팀 · 팀 변경</h3>${D.hist.map((h, i) => `<div class="hist"><span>${i === 0 ? '처음부터' : md(h.f) + (h.f.slice(0, 4) !== todayS().slice(0, 4) ? ' (' + h.f.slice(0, 4) + ')' : '') + '부터'} → <b style="color:#2457c5">${teamName(h.s, h.f)}</b></span>${i > 0 ? `<button data-hdel="${i}">삭제</button>` : ''}</div>`).join('')}
+function teamPart() { return `<h3>내 팀 · 팀 변경</h3>${cpOn(todayS()) ? `<div class="cpn">지금은 직접 만든 교대패턴 <b>${esc(D.cp.n)}</b>을 쓰고 있어요. 아래에서 팀을 저장하면 그날부터 팀 순서로 나와요.</div>` : ''}${D.hist.map((h, i) => `<div class="hist"><span>${i === 0 && h.f <= CP_ALL ? '처음부터' : md(h.f) + (h.f.slice(0, 4) !== todayS().slice(0, 4) ? ' (' + h.f.slice(0, 4) + ')' : '') + '부터'} → <b style="color:#2457c5">${teamName(h.s, h.f)}</b></span>${i > 0 ? `<button data-hdel="${i}">삭제</button>` : ''}</div>`).join('')}
   <div class="rp" style="align-items:center"><input type="date" id="tf" value="${todayS()}" style="flex:1"><select id="tt" style="width:90px">${ttOpts(todayS())}</select></div>
   <button class="btn pri" id="tchg">팀 변경 저장</button><div class="note">고른 날짜부터 새 팀 순서로 나오고, 그 전은 옛 팀 그대로예요. 대직·메모는 그대로 남아요.</div>`; }
 function teamSheet() { openSh(`<h2>👥 팀 변경</h2><div class="sub">다른 팀으로 옮기면 <b>옮기는 날짜</b>와 <b>새 팀</b>을 골라 저장하세요. 그 날부터 새 팀 순서로 바뀌고, 달력에 <b class="tcm">⇄</b> 표시가 생겨요.</div>${teamPart()}`); }
@@ -579,13 +611,90 @@ function settings() {
   <h3>근무 색깔</h3>${ks.map(k => `<div class="crow"><span class="bd${bdc(k)}" style="background-color:${col(k)}">${k}</span><input type="color" data-col="${k}" value="${col(k)}"></div>`).join('')}<div class="rp"><button id="cres">기본 색으로</button></div>
   <h3>급여일</h3><div class="rp" style="align-items:center">매월 <input type="number" id="pay" min="0" max="31" value="${D.pay || 0}" style="width:80px">일 <button id="psave">저장</button></div><div class="note">주말·공휴일이면 앞당겨 표시해요. 0이면 표시 안 함.</div>
   <h3>바꾼 근무 초기화</h3><div class="rp"><button id="ovclr">대직·연가 모두 되돌리기</button></div>
-  <h3>백업 (폰 바꿀 때)</h3><div class="note">근무 변경·메모는 <b>이 폰에만</b> 저장돼요. 서버에 안 올라가서 아무도 못 봐요. 대신 폰을 바꾸거나 앱 데이터를 지우면 사라지니 가끔 백업해 두세요.</div>
-  <div class="rp"><button id="exp">📋 백업 글자 복사</button></div><textarea id="impt" rows="3" placeholder="여기에 백업 글자를 붙여넣고 ↓"></textarea><div class="rp"><button id="imp">📥 백업 불러오기</button></div>
+  ${bkPart()}
   <div class="rp" style="margin-top:14px"><button id="shclose" style="width:100%">닫기</button></div>`);
 }
-$('set').onclick = () => D.hist.length ? settings() : firstRun();
+$('set').onclick = () => READY() ? settings() : firstRun();
 $('instb').onclick = () => doInstall();
-$('teamb').onclick = () => D.hist.length ? teamSheet() : firstRun();
+$('patb').onclick = () => patSheet();
+$('teamb').onclick = () => READY() ? teamSheet() : firstRun();
+
+// ----- 직접 만드는 교대패턴 -----
+const PKN = { 주간: '낮 근무', 야간: '밤 근무', 종일: '하루 종일', 휴무: '쉬는 날' };
+const pty = (n, k, c) => ({ n, k, c: c || COL0[k] });
+const PBASE = () => [pty('주간', '주간'), pty('야간', '야간'), pty('종일', '종일'), pty('휴무', '휴무')];
+const PEX = [['주·야·비·휴', [pty('주간', '주간'), pty('야간', '야간'), pty('비번', '휴무', '#7a8aa0'), pty('휴무', '휴무')], [0, 1, 2, 3]], ['주주야야휴휴', PBASE(), [0, 0, 1, 1, 3, 3]], ['당·비·비', [pty('당직', '종일'), pty('비번', '휴무', '#7a8aa0')], [0, 1, 1]]];
+let PE = null; // 만드는 중인 패턴
+function patSheet() { const c = D.cp, t = todayS();
+  if (c && c.cy && c.cy.length) { const L = c.cy.length; PE = { n: c.n, ty: c.ty.map(x => ({ ...x })), cy: c.cy.slice(), i: (((dn(t) - dn(c.a)) % L) + L) % L, all: c.f <= CP_ALL, f: c.f <= CP_ALL ? t : c.f, ed: 0 }; }
+  else PE = { n: '내 패턴', ty: PBASE(), cy: [], i: -1, all: !D.hist.length, f: t, ed: 0 };
+  patDraw(); $('sh').scrollTop = 0; }
+function patDraw() { const p = PE, L = p.cy.length, t0 = dn(todayS()), on = D.cp && D.cp.on && !(D.cp.to && D.cp.to <= todayS());
+  openSh(`<h2>🔁 교대패턴 만들기</h2><div class="sub">근무 순서를 한 바퀴만 넣으면 계속 반복돼요.</div>
+  ${!L ? `<div class="rp" style="align-items:center"><span class="note">예시로 시작:</span>${PEX.map((x, i) => `<button data-pex="${i}">${x[0]}</button>`).join('')}</div>` : ''}
+  <div class="pstep"><i>1</i>근무를 순서대로 눌러 주세요</div>
+  <div class="padd">${p.ty.map((x, i) => `<button data-padd="${i}" style="--k:${x.c}">${esc(x.n || '?')}</button>`).join('')}<button class="pty" data-ped="1">${p.ed ? '✓ 이름·색 닫기' : '✏️ 이름·색·추가'}</button></div>
+  ${p.ed ? `<div style="margin-top:8px">${p.ty.map((x, i) => `<div class="ptr"><input type="color" data-pc="${i}" value="${x.c}"><input type="text" data-pn="${i}" value="${esc(x.n)}" maxlength="4" autocomplete="off" placeholder="이름"><select data-pk="${i}">${Object.entries(PKN).map(([k, n]) => `<option value="${k}"${x.k === k ? ' selected' : ''}>${n}</option>`).join('')}</select><button data-pdel="${i}" aria-label="근무 지우기">✕</button></div>`).join('')}<div class="rp"><button data-pnew="1">＋ 근무 종류 추가</button></div><div class="note">오른쪽은 대직·근태 계산에 써요. 예) 오전 → 낮 근무, 비번 → 쉬는 날</div></div>` : ''}
+  <div class="pstep"><i>2</i>${L ? `<span>오늘(${md(todayS())} ${WD[wdOf(todayS())]}) 근무를 눌러 주세요</span>` : '넣은 순서'}</div>
+  <div class="pcy">${p.cy.map((x, i) => `<button data-pnow="${i}" class="${i === p.i ? 'now' : ''}" style="--k:${p.ty[x].c}">${esc(p.ty[x].n || '?')}<small>${i === p.i ? '오늘' : i + 1 + '일째'}</small></button>`).join('') || '<div class="emp">위 버튼을 누르면 여기에 쌓여요</div>'}</div>
+  ${L ? `<div class="rp"><button data-pback="1">⌫ 마지막 지우기</button><button data-pclr="1">모두 지우기</button><span class="note" style="align-self:center"><b>${L}일</b> 반복</span></div>` : ''}
+  ${L && p.i >= 0 ? `<div class="pstep"><i>3</i>맞는지 확인해 주세요</div><div class="ppv">${Array.from({ length: 14 }, (_, i) => { const x = p.ty[p.cy[(p.i + i) % L]], s = ds(t0 + i); return `<div class="${i ? '' : 'td'}" style="--k:${x.c}"><small>${md(s)} ${WD[wdOf(s)]}</small>${esc(x.n || '?')}</div>`; }).join('')}</div>
+  <div class="mtime"><span>이름</span><input type="text" id="pnm" value="${esc(p.n)}" maxlength="8" autocomplete="off" style="flex:1"></div>
+  ${D.hist.length ? `<div class="mtime"><span>적용</span><div class="rp" style="margin:0"><button data-pall="0" class="${p.all ? '' : 'sel'}">날짜부터</button><button data-pall="1" class="${p.all ? 'sel' : ''}">달력 전체</button></div></div>${p.all ? '' : `<input type="date" id="pf" value="${p.f}" style="margin-top:6px"><div class="note">그 전 날짜는 지금 팀 순서 그대로예요.</div>`}` : ''}
+  <button class="btn pat" id="psv">이 패턴으로 달력 채우기</button>` : ''}
+  ${on ? `<div class="rp" style="margin-top:12px"><button id="poff" style="width:100%">${D.hist.length ? '패턴 끄고 팀 순서로 돌아가기' : '패턴 끄기'}</button></div>` : ''}
+  ${!READY() ? '<div class="rp" style="margin-top:12px"><button id="pfirst" style="width:100%">‹ 팀 고르기로</button></div>' : ''}`); }
+function patSave() { const p = PE, t = todayS(); p.ty.forEach(x => { x.n = x.n.trim(); });
+  const used = p.cy.map(i => p.ty[i]); if (used.some(x => !x.n)) return alert('이름이 빈 근무가 있어요. ✏️ 이름·색에서 이름을 넣어 주세요');
+  const nm = used.find(x => used.some(y => y !== x && y.n === x.n)); if (nm) return alert('이름이 같은 근무가 두 개 있어요: ' + nm.n);
+  const f = p.all || !D.hist.length ? CP_ALL : p.f; if (!f) return alert('언제부터인지 날짜를 골라 주세요');
+  if (D.cp && D.cp.cy && D.cp.cy.length) bkSnap('패턴 고치기 전');
+  D.cp = { on: true, n: p.n.trim() || '내 패턴', ty: p.ty.map(x => ({ ...x, n: x.n || '?' })), cy: p.cy.slice(), a: ds(dn(t) - p.i), f }; save(); closeSh(); render();
+  toast(`<b>🔁 ${esc(D.cp.n)} 저장</b><span>${f === CP_ALL ? '달력 전체를' : md(f) + '부터'} ${p.cy.length}일 순서로 채웠어요</span>`); }
+$('sh').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.id === 'pgo') return patSheet(); if (b.id === 'pfirst') return firstRun(); const p = PE, d = b.dataset; if (!p) return;
+  if (d.padd !== undefined) { if (p.cy.length >= 60) return alert('60일까지 넣을 수 있어요'); p.cy.push(+d.padd); }
+  else if (d.pex !== undefined) { const x = PEX[+d.pex]; p.ty = x[1].map(y => ({ ...y })); p.cy = x[2].slice(); p.i = -1; }
+  else if (d.ped) p.ed = p.ed ? 0 : 1;
+  else if (d.pnow !== undefined) p.i = +d.pnow;
+  else if (d.pback) { p.cy.pop(); if (p.i >= p.cy.length) p.i = -1; }
+  else if (d.pclr) { p.cy = []; p.i = -1; }
+  else if (d.pnew) { if (p.ty.length >= 10) return alert('근무 종류는 10개까지예요'); p.ty.push(pty('', '주간', ['#e8590c', '#c2255c', '#0c8599', '#9c36b5', '#5c940d', '#1864ab'][p.ty.length % 6])); }
+  else if (d.pdel !== undefined) { const i = +d.pdel; if (p.cy.includes(i)) return alert('순서에 들어 있는 근무예요. 순서에서 먼저 지워 주세요'); if (p.ty.length < 2) return; p.ty.splice(i, 1); p.cy = p.cy.map(x => x > i ? x - 1 : x); }
+  else if (d.pall !== undefined) p.all = d.pall === '1';
+  else if (b.id === 'psv') return patSave();
+  else if (b.id === 'poff') { if (!confirm('직접 만든 패턴을 끌까요?\n만든 순서는 남아 있어서 나중에 다시 켤 수 있어요.')) return; D.cp.on = false; save(); if (READY()) closeSh(); else { render(); firstRun(); } return; }
+  else return; patDraw(); if (d.pnew) { const el = [...document.querySelectorAll('[data-pn]')].pop(); if (el) el.focus(); } });
+$('sh').addEventListener('input', e => { const p = PE, d = e.target.dataset; if (!p) return; if (d.pn !== undefined) p.ty[+d.pn].n = e.target.value; else if (d.pc !== undefined) p.ty[+d.pc].c = e.target.value; else if (e.target.id === 'pnm') p.n = e.target.value; else if (e.target.id === 'pf') p.f = e.target.value; });
+$('sh').addEventListener('change', e => { const p = PE, d = e.target.dataset; if (!p) return; if (d.pk !== undefined) { const x = p.ty[+d.pk]; x.k = e.target.value; patDraw(); } else if (d.pc !== undefined) patDraw(); else if (d.pn !== undefined) { const i = +d.pn, nm = esc(p.ty[i].n || '?'); document.querySelectorAll(`[data-padd="${i}"]`).forEach(b => { b.innerHTML = nm; }); document.querySelectorAll('[data-pnow]').forEach(b => { if (p.cy[+b.dataset.pnow] === i) b.firstChild.textContent = p.ty[i].n || '?'; }); } });
+
+// ----- 백업: ① 폰 안 자동 보관(매달 + 크게 바꾸기 전) ② 한 달마다 파일 백업 안내. 메모가 들어 있어 서버로는 안 보냄 -----
+const BKEY = 'vts_sched_bk', bkList = () => { try { return JSON.parse(localStorage.getItem(BKEY) || '[]') || []; } catch (_) { return []; } };
+const bkHas = () => !!(D.cp || Object.keys(D.memo || {}).length || Object.keys(D.ov || {}).length || Object.keys(D.mob || {}).length);
+function bkSnap(why) { // why 없음 = 매달 자동. 자동 3개 + 바꾸기 전 3개까지
+  const L = [{ at: Date.now(), m: todayS().slice(0, 7), why: why || '', d: JSON.stringify(D) }, ...bkList()]; let a = 0, b = 0; const K = L.filter(x => x.why ? b++ < 3 : a++ < 3);
+  while (K.length) { try { localStorage.setItem(BKEY, JSON.stringify(K)); return; } catch (_) { K.pop(); } } }
+function bkMonthly() { if (bkHas() && !bkList().some(x => !x.why && x.m === todayS().slice(0, 7))) bkSnap(''); }
+function bkUse(d, why) { if (!d || !Array.isArray(d.hist) || !d.ov || !d.memo) throw 0; bkSnap(why); const bk = D.bk; Object.keys(D).forEach(k => delete D[k]); Object.assign(D, d); if (bk > (D.bk || 0)) D.bk = bk; D.remAt = 0; histClean(); save(); closeSh(); render(); const al = Object.values(D.memo).some(a => a.some(x => x.al)); remSync();
+  toast(`<b>📥 불러왔어요</b><span>${!al ? '메모·대직·패턴이 돌아왔어요' : TOKEN() ? '알림 메모도 다시 예약하고 있어요' : '알림 메모는 VTS 앱에 등록해야 울려요'}</span>`); }
+const bkT = t => { const s = new Date(t + 9 * 3600e3).toISOString(); return +s.slice(5, 7) + '/' + +s.slice(8, 10) + ' ' + s.slice(11, 16); };
+const bkFile = () => new File([JSON.stringify(D)], 'schedule-backup-' + todayS() + '.txt', { type: 'text/plain' });
+function bkDone(msg) { D.bk = Date.now(); delete D.bkz; save(); bkBar(); if ($('bklast')) $('bklast').textContent = bkT(D.bk); toast(`<b>✅ 백업 완료</b><span>${msg}</span>`); }
+function bkDown() { const f = bkFile(), u = URL.createObjectURL(f), a = document.createElement('a'); a.href = u; a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 20000); bkDone('폰의 다운로드 폴더에 저장했어요'); }
+async function bkShare() { const f = bkFile(); if (!(navigator.canShare && navigator.canShare({ files: [f] }))) return bkDown(); try { await navigator.share({ files: [f], title: '스케줄표 백업' }); bkDone('보낸 곳에 백업 파일이 있어요'); } catch (e) { if (e.name !== 'AbortError') bkDown(); } }
+function bkPart() { const L = bkList(); return `<h3>💾 백업</h3><div class="note">메모는 <b>이 폰에만</b> 있어서 폰을 바꾸거나 앱 데이터를 지우면 사라져요. 한 달에 한 번 파일로 받아 두세요. 마지막 파일 백업: <b id="bklast">${D.bk ? bkT(D.bk) : '아직 없음'}</b></div>
+  <div class="bkb"><button id="bkd">💾 폰에 저장</button><button id="bks" class="w">📤 카톡·드라이브로</button></div>
+  <h3>📥 되돌리기 · 불러오기</h3><div class="bkb"><button id="bkf" class="w">📂 백업 파일 고르기</button></div><input type="file" id="bkin" accept=".txt,text/plain,application/json" style="display:none">
+  <div class="note" style="margin-top:8px">폰 안에 자동 보관된 것 (매달 + 패턴을 고치거나 불러오기 전)</div>${L.map((x, i) => `<div class="hist bkl"><span>${bkT(x.at)} <small>${x.why || '매달 자동'}</small></span><button data-bkr="${i}">되돌리기</button></div>`).join('') || '<div class="note">아직 없어요</div>'}
+  <details style="margin-top:8px"><summary class="note">글자로 백업하기</summary><div class="rp"><button id="exp">📋 백업 글자 복사</button></div><textarea id="impt" rows="3" placeholder="여기에 백업 글자를 붙여넣고 ↓"></textarea><div class="rp"><button id="imp">📥 백업 불러오기</button></div></details>`; }
+function bkBar() { const el = $('bkbar'); if (!el) return; const n = Date.now(), old = D.bk && n - D.bk < 30 * 864e5;
+  if (!bkHas() || old || (D.bkz && n < D.bkz)) { el.innerHTML = ''; return; }
+  el.innerHTML = `<span>💾 ${D.bk ? '한 달이 지났어요. 백업해 둘까요?' : '메모·근무 기록을 백업해 둘까요?'}</span><button id="bkgo">백업</button><button id="bkno">나중에</button>`;
+  $('bkgo').onclick = () => openSh(`<h2>💾 이번 달 백업</h2><div class="sub">파일 하나로 메모·대직·근태·패턴을 모두 담아요. 카톡은 파일 보관 기간이 있어서 <b>폰이나 드라이브</b>가 더 안전해요.</div><div class="bkb" style="margin-top:12px"><button id="bkd">💾 폰에 저장</button><button id="bks" class="w">📤 카톡·드라이브로</button></div><div class="note">폰을 바꿀 예정이면 드라이브로 보내 두세요. 불러오기는 ⚙ 설정 → 백업에 있어요.</div>`);
+  $('bkno').onclick = () => { D.bkz = n + 7 * 864e5; save(); bkBar(); toast('<b>일주일 뒤에 다시 알려 드릴게요</b>'); }; }
+$('sh').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const inSet = !!$('bkf');
+  if (b.id === 'bkd') { bkDown(); if (!inSet) closeSh(); } else if (b.id === 'bks') bkShare().then(() => { if (!inSet && D.bk && Date.now() - D.bk < 5000) closeSh(); }); else if (b.id === 'bkf') $('bkin').click();
+  else if (b.dataset.bkr !== undefined) { const x = bkList()[+b.dataset.bkr]; if (!x || !confirm(bkT(x.at) + ' 때로 되돌릴까요?\n그 뒤에 넣은 메모·대직·근태는 빠져요. 지금 상태도 자동으로 보관돼요.')) return; try { bkUse(JSON.parse(x.d), '되돌리기 전'); } catch (_) { alert('이 보관본은 읽을 수 없어요'); } } });
+$('sh').addEventListener('change', async e => { if (e.target.id !== 'bkin' || !e.target.files[0]) return; const f = e.target.files[0]; e.target.value = ''; try { const d = JSON.parse((await f.text()).trim()); if (!Array.isArray(d.hist) || !d.ov || !d.memo) throw 0; if (confirm('지금 스케줄표를 백업 내용으로 바꿀까요?\n지금 상태도 자동으로 보관돼요.')) bkUse(d, '불러오기 전'); } catch (_) { alert('스케줄표 백업 파일이 아니에요'); } });
 
 // ----- 달 넘기기 -----
 let sx = 0, sy = 0;
@@ -619,7 +728,7 @@ function mobBar() { const el = $('mobbar'); if (!el) return; const t = todayS(),
 // ----- 관리자가 등록한 팀 이동 (자동으로 바꾸지 않고 알려 주기) -----
 const TO_APP = { 1: 0, 2: 4, 3: 2 };
 function mvInfo() { let mv = null; try { mv = JSON.parse(localStorage.getItem('vts_app_mv') || 'null'); } catch (_) { /* 없음 */ }
-  if (!mv || !/^\d{4}-\d{2}-\d{2}$/.test(mv.f || '') || !TO_APP.hasOwnProperty(mv.t) || !D.hist.length) return null;
+  if (!mv || !/^\d{4}-\d{2}-\d{2}$/.test(mv.f || '') || !TO_APP.hasOwnProperty(mv.t) || !D.hist.length || cpOn(todayS()) || cpOn(mv.f)) return null;
   const hit = TEAMS.find(x => nameAt(x.o, mv.f) === mv.t + '팀'), o = hit ? hit.o : TO_APP[mv.t];
   if (slotAt(mv.f) === o) return null; return { mv, o, nm: nameAt(o, mv.f), md: +mv.f.slice(5, 7) + '/' + +mv.f.slice(8) }; }
 function mvApply(x) { D.hist = D.hist.filter(h => h.f !== x.mv.f); D.hist.push({ f: x.mv.f, s: x.o }); histClean(); delete D.mvAsk; save(); render(); toast(`<b>${x.md}부터 ${x.nm} 순서로 바꿨어요</b>`); }
@@ -636,7 +745,7 @@ async function mvFetch() { const tk = localStorage.getItem('vts_app_token'); if 
 const Q = new URLSearchParams(location.search).get('d');
 if (new URLSearchParams(location.search).get('from') === 'app') { $('toapp').style.display = ''; $('toapp').onclick = () => { location.href = 'app.html'; }; } // VTS 앱에서 들어왔으면 돌아가기 버튼
 $('today').onclick(); if (Q && /^\d{4}-\d{2}-\d{2}$/.test(Q)) { VY = +Q.slice(0, 4); VM = +Q.slice(5, 7) - 1; render(); }
-if (!D.hist.length) firstRun(); else if (Q && /^\d{4}-\d{2}-\d{2}$/.test(Q)) dayView(Q);
+bkMonthly(); if (!READY()) firstRun(); else if (Q && /^\d{4}-\d{2}-\d{2}$/.test(Q)) dayView(Q);
 if (Object.values(D.memo).some(a => a.some(x => x.al)) && (!D.remAt || Date.now() - D.remAt > 20 * 3600e3)) remSync();
 if (D.hist.length && !Q) mvAskNow(); mvFetch(); ptLoadCache(D.port || 'jeju'); wxLoadCache(D.port || 'jeju'); loadSpring(); loadPort(); loadTeams(); if (LAYER === 'wx') loadWx(); if (LAYER === 'tide' || LAYER === 'wx') render();
 </script></body></html>
