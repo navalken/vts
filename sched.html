@@ -675,25 +675,28 @@ function bkSnap(why) { // why 없음 = 매달 자동. 자동 3개 + 바꾸기 �
   const L = [{ at: Date.now(), m: todayS().slice(0, 7), why: why || '', d: JSON.stringify(D) }, ...bkList()]; let a = 0, b = 0; const K = L.filter(x => x.why ? b++ < 3 : a++ < 3);
   while (K.length) { try { localStorage.setItem(BKEY, JSON.stringify(K)); return; } catch (_) { K.pop(); } } }
 function bkMonthly() { if (bkHas() && !bkList().some(x => !x.why && x.m === todayS().slice(0, 7))) bkSnap(''); }
-function bkUse(d, why) { if (!d || !Array.isArray(d.hist) || !d.ov || !d.memo) throw 0; bkSnap(why); const bk = D.bk; Object.keys(D).forEach(k => delete D[k]); Object.assign(D, d); if (bk > (D.bk || 0)) D.bk = bk; D.remAt = 0; histClean(); save(); closeSh(); render(); const al = Object.values(D.memo).some(a => a.some(x => x.al)); remSync();
+function bkUse(d, why) { if (!d || !Array.isArray(d.hist) || !d.ov || !d.memo) throw 0; bkSnap(why); const bk = D.bkd; Object.keys(D).forEach(k => delete D[k]); Object.assign(D, d); if (bk > (D.bkd || 0)) D.bkd = bk; delete D.bk; D.remAt = 0; histClean(); save(); closeSh(); render(); const al = Object.values(D.memo).some(a => a.some(x => x.al)); remSync();
   toast(`<b>📥 불러왔어요</b><span>${!al ? '메모·대직·패턴이 돌아왔어요' : TOKEN() ? '알림 메모도 다시 예약하고 있어요' : '알림 메모는 VTS 앱에 등록해야 울려요'}</span>`); }
 const bkT = t => { const s = new Date(t + 9 * 3600e3).toISOString(); return +s.slice(5, 7) + '/' + +s.slice(8, 10) + ' ' + s.slice(11, 16); };
 const bkFile = () => new File([JSON.stringify(D)], 'schedule-backup-' + todayS() + '.txt', { type: 'text/plain' });
-function bkDone(msg) { D.bk = Date.now(); delete D.bkz; save(); bkBar(); if ($('bklast')) $('bklast').textContent = bkT(D.bk); toast(`<b>✅ 백업 완료</b><span>${msg}</span>`); }
+function bkDone(msg) { D.bkd = Date.now(); delete D.bkz; save(); bkBar(); if ($('bklast')) $('bklast').textContent = bkT(D.bkd); toast(`<b>✅ 백업 완료</b><span>${msg}</span>`); }
 function bkDown() { const f = bkFile(), u = URL.createObjectURL(f), a = document.createElement('a'); a.href = u; a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 20000); bkDone('폰의 다운로드 폴더에 저장했어요'); }
-async function bkShare() { const f = bkFile(); if (!(navigator.canShare && navigator.canShare({ files: [f] }))) return bkDown(); try { await navigator.share({ files: [f], title: '스케줄표 백업' }); bkDone('보낸 곳에 백업 파일이 있어요'); } catch (e) { if (e.name !== 'AbortError') bkDown(); } }
-function bkPart() { const L = bkList(); return `<h3>💾 백업</h3><div class="note">메모는 <b>이 폰에만</b> 있어서 폰을 바꾸거나 앱 데이터를 지우면 사라져요. 한 달에 한 번 파일로 받아 두세요. 마지막 파일 백업: <b id="bklast">${D.bk ? bkT(D.bk) : '아직 없음'}</b></div>
-  <div class="bkb"><button id="bkd">💾 폰에 저장</button><button id="bks" class="w">📤 카톡·드라이브로</button></div>
+// 카톡은 제목 글자가 같이 가면 파일을 버리고 글자만 보냄 → 파일만 보냄. 실제로 갔는지는 앱이 알 수 없어 사용자에게 물어봄
+async function bkShare() { const f = bkFile(); if (!(navigator.canShare && navigator.canShare({ files: [f] }))) return bkHelp(); try { await navigator.share({ files: [f] }); } catch (e) { if (e.name !== 'AbortError') bkHelp(); return; }
+  openSh(`<h2>💬 카톡에 파일이 왔나요?</h2><div class="sub" style="margin-top:6px">카톡에 <b>schedule-backup-${todayS()}.txt</b> 파일이 보이면 된 거예요.<br>글자만 왔다면 백업이 안 된 거예요.</div><div class="bkb" style="margin-top:14px"><button id="bky">네, 파일이 왔어요</button><button id="bkx" class="w">아니요</button></div>`); }
+function bkHelp() { bkDown(); openSh(`<h2>💾 폰에 저장했어요</h2><div class="sub" style="margin-top:6px">백업은 이걸로 됐어요. 카톡에도 두려면 이 파일을 직접 붙여 주세요.</div><ol class="howto"><li>카톡 <b>나와의 채팅</b> 열기</li><li>왼쪽 아래 <b>＋</b> → <b>파일</b></li><li><b>schedule-backup-${todayS()}.txt</b> 고르기</li></ol><div class="rp"><button id="shclose" style="width:100%">알겠어요</button></div>`); }
+function bkPart() { const L = bkList(); return `<h3>💾 백업</h3><div class="note">메모는 <b>이 폰에만</b> 있어서 폰을 바꾸거나 앱 데이터를 지우면 사라져요. 한 달에 한 번 파일로 받아 두세요. 마지막 파일 백업: <b id="bklast">${D.bkd ? bkT(D.bkd) : '아직 없음'}</b></div>
+  <div class="bkb"><button id="bkd">💾 백업하기 (폰에 저장)</button></div><div class="bkb"><button id="bks" class="w">💬 카톡으로도 보내기</button></div><div class="note">폰을 잃어버리거나 바꿀 때를 위해 카톡 "나와의 채팅"에도 하나 두면 좋아요.</div>
   <h3>📥 되돌리기 · 불러오기</h3><div class="bkb"><button id="bkf" class="w">📂 백업 파일 고르기</button></div><input type="file" id="bkin" accept=".txt,text/plain,application/json" style="display:none">
   <div class="note" style="margin-top:8px">폰 안에 자동 보관된 것 (매달 + 패턴을 고치거나 불러오기 전)</div>${L.map((x, i) => `<div class="hist bkl"><span>${bkT(x.at)} <small>${x.why || '매달 자동'}</small></span><button data-bkr="${i}">되돌리기</button></div>`).join('') || '<div class="note">아직 없어요</div>'}
   <details style="margin-top:8px"><summary class="note">글자로 백업하기</summary><div class="rp"><button id="exp">📋 백업 글자 복사</button></div><textarea id="impt" rows="3" placeholder="여기에 백업 글자를 붙여넣고 ↓"></textarea><div class="rp"><button id="imp">📥 백업 불러오기</button></div></details>`; }
-function bkBar() { const el = $('bkbar'); if (!el) return; const n = Date.now(), old = D.bk && n - D.bk < 30 * 864e5;
+function bkBar() { const el = $('bkbar'); if (!el) return; const n = Date.now(), old = D.bkd && n - D.bkd < 30 * 864e5;
   if (!bkHas() || old || (D.bkz && n < D.bkz)) { el.innerHTML = ''; return; }
-  el.innerHTML = `<span>💾 ${D.bk ? '한 달이 지났어요. 백업해 둘까요?' : '메모·근무 기록을 백업해 둘까요?'}</span><button id="bkgo">백업</button><button id="bkno">나중에</button>`;
-  $('bkgo').onclick = () => openSh(`<h2>💾 이번 달 백업</h2><div class="sub">파일 하나로 메모·대직·근태·패턴을 모두 담아요. 카톡은 파일 보관 기간이 있어서 <b>폰이나 드라이브</b>가 더 안전해요.</div><div class="bkb" style="margin-top:12px"><button id="bkd">💾 폰에 저장</button><button id="bks" class="w">📤 카톡·드라이브로</button></div><div class="note">폰을 바꿀 예정이면 드라이브로 보내 두세요. 불러오기는 ⚙ 설정 → 백업에 있어요.</div>`);
+  el.innerHTML = `<span>💾 ${D.bkd ? '한 달이 지났어요. 백업해 둘까요?' : '메모·근무 기록을 백업해 둘까요?'}</span><button id="bkgo">백업</button><button id="bkno">나중에</button>`;
+  $('bkgo').onclick = () => openSh(`<h2>💾 이번 달 백업</h2><div class="sub">메모·대직·근태·패턴을 파일 하나에 담아요.</div><div class="bkb" style="margin-top:12px"><button id="bkd">💾 백업하기 (폰에 저장)</button></div><div class="bkb"><button id="bks" class="w">💬 카톡으로 보내기</button></div><div class="note">폰을 바꿀 예정이면 카톡으로 보내 두세요. 카톡 파일은 보관 기간이 지나면 못 받으니, 새 폰에서 바로 불러오세요.</div>`);
   $('bkno').onclick = () => { D.bkz = n + 7 * 864e5; save(); bkBar(); toast('<b>일주일 뒤에 다시 알려 드릴게요</b>'); }; }
 $('sh').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const inSet = !!$('bkf');
-  if (b.id === 'bkd') { bkDown(); if (!inSet) closeSh(); } else if (b.id === 'bks') bkShare().then(() => { if (!inSet && D.bk && Date.now() - D.bk < 5000) closeSh(); }); else if (b.id === 'bkf') $('bkin').click();
+  if (b.id === 'bkd') { bkDown(); if (!inSet) closeSh(); } else if (b.id === 'bks') bkShare(); else if (b.id === 'bky') { closeSh(); bkDone('카톡에 백업 파일이 있어요'); } else if (b.id === 'bkx') bkHelp(); else if (b.id === 'bkf') $('bkin').click();
   else if (b.dataset.bkr !== undefined) { const x = bkList()[+b.dataset.bkr]; if (!x || !confirm(bkT(x.at) + ' 때로 되돌릴까요?\n그 뒤에 넣은 메모·대직·근태는 빠져요. 지금 상태도 자동으로 보관돼요.')) return; try { bkUse(JSON.parse(x.d), '되돌리기 전'); } catch (_) { alert('이 보관본은 읽을 수 없어요'); } } });
 $('sh').addEventListener('change', async e => { if (e.target.id !== 'bkin' || !e.target.files[0]) return; const f = e.target.files[0]; e.target.value = ''; try { const d = JSON.parse((await f.text()).trim()); if (!Array.isArray(d.hist) || !d.ov || !d.memo) throw 0; if (confirm('지금 스케줄표를 백업 내용으로 바꿀까요?\n지금 상태도 자동으로 보관돼요.')) bkUse(d, '불러오기 전'); } catch (_) { alert('스케줄표 백업 파일이 아니에요'); } });
 
