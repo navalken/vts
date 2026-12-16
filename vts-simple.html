@@ -347,6 +347,24 @@ function cellVerdict(pat,alts,conf,raws){ // 반환: 'none'(사진에서 못 읽
   if((raws||[]).length&&raws.every(r=>/^[|lㅣ!]$/.test(r))&&'BDEFHKLMNPR'.includes(pat[0])) return 'unsure'; // 12/8: 세로 막대('|')만 읽힘 = P·R·B 등의 기둥만 보였을 수 있음(12/8 야간 8섹터 P→'|'→I로 오판) → 다르다고 하지 않고 '흐림'
   return conf>=SURE?'bad':'unsure';
 }
+// 12/17: 구글은 표 안에 외따로 있는 O·I를 자주 건너뜀(밝게 해도 같음) → 폰에서 글자 모양을 직접 잼. I=가는 세로 막대, O=꼬리 없는 동그라미(Q는 꼬리, D는 타원이 아님). 확실할 때만 'O'/'I', 아니면 null
+function inkShape(img,cx,cy,cp,rp){ const f=Math.min(3,60/(rp*0.72)), W=Math.round(cp*0.6*f), H=Math.round(rp*0.76*f); if(W<12||H<12) return null;
+  const cv=document.createElement('canvas'); cv.width=W; cv.height=H; const g=cv.getContext('2d',{willReadFrequently:true}); g.imageSmoothingQuality='high'; g.drawImage(img,cx-cp*0.3,cy-rp*0.38,cp*0.6,rp*0.76,0,0,W,H);
+  const d=g.getImageData(0,0,W,H).data, n=W*H, L=new Float32Array(n); for(let i=0;i<n;i++) L[i]=d[4*i]*0.3+d[4*i+1]*0.59+d[4*i+2]*0.11;
+  const s=Float32Array.from(L).sort(), lo=s[(n*0.01)|0], bg=s[(n*0.6)|0]; if(bg-lo<30) return null; const th=(bg+lo)/2;
+  const lab=new Int32Array(n), comps=[]; for(let i=0;i<n;i++){ if(lab[i]||L[i]>=th) continue; const id=comps.length+1, q=[i]; lab[i]=id; let a=0,x0=W,x1=0,y0=H,y1=0; while(q.length){ const p=q.pop(), x=p%W, y=(p/W)|0; a++; if(x<x0)x0=x; if(x>x1)x1=x; if(y<y0)y0=y; if(y>y1)y1=y; for(let dy=-1;dy<=1;dy++) for(let dx=-1;dx<=1;dx++){ const X=x+dx,Y=y+dy; if(X<0||Y<0||X>=W||Y>=H) continue; const k=Y*W+X; if(!lab[k]&&L[k]<th){ lab[k]=id; q.push(k); } } } comps.push({id,a,x0,x1,y0,y1}); }
+  if(!comps.length) return null; const inner=comps.filter(c=>c.x0>0&&c.y0>0&&c.x1<W-1&&c.y1<H-1).sort((a,b)=>b.a-a.a), m=inner[0]; if(!m) return null;
+  const w=m.x1-m.x0+1, h=m.y1-m.y0+1, rest=inner.filter(c=>c!==m).reduce((a,c)=>a+c.a,0)/m.a, off=Math.abs((m.x0+m.x1)/2-W/2)/W;
+  // 구멍: 글자 상자 둘레에서 안 닿는 바탕
+  const bw=w+2,bh=h+2, out=new Uint8Array(bw*bh), st=[0]; out[0]=1; const ink=(x,y)=>x>=0&&y>=0&&x<w&&y<h&&lab[(m.y0+y)*W+m.x0+x]===m.id;
+  while(st.length){ const p=st.pop(), x=p%bw, y=(p/bw)|0; [[1,0],[-1,0],[0,1],[0,-1]].forEach(([a,b])=>{ const X=x+a,Y=y+b; if(X<0||Y<0||X>=bw||Y>=bh) return; const k=Y*bw+X; if(!out[k]&&!ink(X-1,Y-1)){ out[k]=1; st.push(k); } }); }
+  let hole=0,fill=0,dif=0,tot=0; const E=[]; for(let y=0;y<h;y++) for(let x=0;x<w;x++){ const solid=!out[(y+1)*bw+x+1]; if(solid){ fill++; if(!ink(x,y)) hole++; } }
+  let el=0; for(let y=0;y<h;y++) for(let x=0;x<w;x++){ const solid=!out[(y+1)*bw+x+1], e=((x+.5)/w*2-1)**2+((y+.5)/h*2-1)**2<=1; if(solid!==e) el++; }
+  let tail=0; for(let y=Math.floor(h*0.55);y<h;y++) for(let x=Math.ceil(w/2);x<w;x++) tail+=(ink(x,y)?1:0)-(ink(w-1-x,y)?1:0); tail/=m.a;
+  const F={tail,px:h/f,ar:w/h,hh:h/H,hole:hole/(w*h),box:fill/(w*h),ell:el/(w*h),ink:m.a/(w*h),rest,off};
+  const ok=rest<0.12&&off<0.28&&F.hh>0.3&&F.hh<0.95; let r=null;
+  if(ok&&F.ar<0.3&&F.ink>0.72&&F.px>=9) r='I'; else if(ok&&F.ar>0.78&&F.ar<1.25&&F.hole>0.12&&F.ell<0.075&&Math.abs(F.tail)<0.035&&F.px>=9) r='O'; return r; }
+function shapeCells(h){ const st=S[h], p=patOf(h); st.shp={}; if(!st.centers||!photoImg) return; let ch=0; p.rows.forEach((row,r)=>{ const si=sectorRowIndex(row.label); if(si<0||!st.centers[si]) return; row.cells.forEach((cell,c)=>{ const q=lettersOf(cell), v=verdictAt(h,r,c), o=st.centers[si][c]; if(q.length!==1||!'OI'.includes(q[0])||(v!=='none'&&v!=='unsure')||!o) return; try{ if(inkShape(photoImg,o.x*st.sc,o.y*st.sc,st.cp*st.sc,st.rp*st.sc)===q[0]){ st.shp[si+','+c]=q[0]; ch++; } }catch(e){} }); }); if(gv) (gv.shape=gv.shape||{})[h]=st.shp; return ch; } // 못 읽은 칸 중 패턴이 O·I인 칸만, 모양이 패턴과 같을 때만 확인 처리
 // ===== 화면 로직: 종일(24시간)·주간·야간 =====
 const $=id=>document.getElementById(id);
 const LS={get(k){try{return localStorage.getItem(k);}catch(e){return null;}},set(k,v){try{localStorage.setItem(k,v);}catch(e){}}};
@@ -602,7 +620,7 @@ async function start(m){
         const st=S[h], pat=patOf(h);
         if(sr.error){ st.warn.push('시간표 인식 실패: '+sr.error); return; }
         if(sr.grid[0].length!==pat.timeLabels.length){ st.warn.push(`시간 칸 수가 다릅니다(패턴 ${pat.timeLabels.length}칸 / 사진 ${sr.grid[0].length}칸, 읽은 글자 ${sr.diag.letters}개·버린 글자 ${sr.diag.dropped}개·기울어짐 ${sr.diag.drift}칸) — 비교하지 않고 패턴 그대로 보여줍니다.`); return; }
-        st.grid=sr.grid; st.alts=sr.alts; st.raws=sr.raws; st.conf=sr.conf; st.centers=sr.centers; st.rp=sr.rowPitch; st.cp=sr.colPitch; st.sc=photoImg.width/g.sentW;
+        st.grid=sr.grid; st.alts=sr.alts; st.raws=sr.raws; st.conf=sr.conf; st.centers=sr.centers; st.rp=sr.rowPitch; st.cp=sr.colPitch; st.sc=photoImg.width/g.sentW; shapeCells(h);
       });
     }
     const warns=[...globalWarn,...act.flatMap(h=>S[h].warn.map(w=>`[${HN[h]}] ${w}`))];
@@ -620,6 +638,7 @@ function verdictAt(h,r,c){
   const st=S[h], row=patOf(h).rows[r], si=sectorRowIndex(row.label);
   if(changeMode!=='no'||!st.grid||si<0||!st.grid[si]) return null;
   const rr=st.rr&&st.rr[si+','+c]; if(rr&&rr.s==='ok') return 'ok'; // 다시 읽기에서 패턴과 같게 읽힘
+  if(st.shp&&st.shp[si+','+c]) return 'ok'; // 글자 모양으로 확인한 O·I
   return cellVerdict(lettersOf(row.cells[c]),st.alts[si][c],st.conf[si][c],st.raws[si][c]);
 }
 function finalCell(h,r,c){
@@ -711,7 +730,7 @@ function renderTables(){
     t+='</table>';
     let sum;
     if(changeMode==='yes') sum='패턴에서 바뀐 칸의 알파벳을 직접 고치세요(예: <b>C</b> 또는 <b>A,F</b>). 바뀐 칸은 노란색입니다.';
-    else if(st.grid) sum=`사진과 확실히 비교한 칸 ${checked}개 중 <b>${bad}개가 패턴과 다릅니다</b>. 확인하지 못한 칸 <b>${unread+unsure+nimp}개</b>(회색 점선: 못 읽음 ${unread} · 흐림 ${unsure}${nimp?` · 근무 규칙상 사진 오독 ${nimp}`:''}, 패턴을 씀 — 회색 칸을 누르면 이유가 나옵니다). 빨간 칸을 누르면 패턴/사진 중 어느 쪽을 쓸지 바뀝니다(기본: 패턴).`+(nconf?` 같은 시각의 다른 칸과 맞춰 보아 확정한 칸 <b>${nconf}개</b>.`:'')+((nsug||ndup)?` <b style="color:#d9a441">⚠ 같은 시각에 같은 사람이 두 번 나오는 칸이 있습니다(노란 테두리) — 패턴 엑셀이 틀렸을 수 있으니 확인하세요.</b>`:'');
+    else if(st.grid) sum=`사진과 확실히 비교한 칸 ${checked}개 중 <b>${bad}개가 패턴과 다릅니다</b>. 확인하지 못한 칸 <b>${unread+unsure+nimp}개</b>(회색 점선: 못 읽음 ${unread} · 흐림 ${unsure}${nimp?` · 근무 규칙상 사진 오독 ${nimp}`:''}, 패턴을 씀 — 회색 칸을 누르면 이유가 나옵니다). 빨간 칸을 누르면 패턴/사진 중 어느 쪽을 쓸지 바뀝니다(기본: 패턴).`+(st.shp&&Object.keys(st.shp).length?` 구글이 놓친 O·I 중 글자 모양으로 확인한 칸 <b>${Object.keys(st.shp).length}개</b>.`:'')+(nconf?` 같은 시각의 다른 칸과 맞춰 보아 확정한 칸 <b>${nconf}개</b>.`:'')+((nsug||ndup)?` <b style="color:#d9a441">⚠ 같은 시각에 같은 사람이 두 번 나오는 칸이 있습니다(노란 테두리) — 패턴 엑셀이 틀렸을 수 있으니 확인하세요.</b>`:'');
     else sum='사진과 비교하지 못해 패턴 그대로 보여줍니다.';
     out+=`<details class="box" open><summary>${HN[x]} 시간표${st.grid&&changeMode==='no'?` — 다른 칸 ${bad}개 · 확인 못 한 칸 ${unread+unsure+nimp}개${(nsug||ndup)?' · ⚠중복 의심':''}`:''}</summary><p class="hint">${sum}</p><div class="scroll">${t}</div>${changeMode==='no'&&st.grid?rrHtml(x):''}</details>`;
   });
