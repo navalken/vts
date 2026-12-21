@@ -39,7 +39,8 @@ details{margin-top:10px;} summary{color:var(--muted);font-size:13px;cursor:point
 .prow button.x{background:#7a2e2e}.prow button.sub{background:#6b7280}
 </style></head>
 <body>
-<h1>VTS 근무표 — <span id="teamTitle">1팀</span> <small style="font-size:11px;color:#8aa;font-weight:400">v1209-다시읽기</small></h1>
+<button id="backTop" type="button" aria-label="앱으로 돌아가기" style="position:fixed;top:10px;right:10px;z-index:50;padding:8px 14px;font-size:14px;border-radius:20px;background:#1f7a3a;box-shadow:0 2px 8px rgba(0,0,0,.35)">← 앱으로</button>
+<h1 style="padding-right:96px">VTS 근무표 — <span id="teamTitle">1팀</span> <small style="font-size:11px;color:#8aa;font-weight:400">v1209-다시읽기</small></h1>
 <div id="regWarn" class="msg bad" style="display:none"></div>
 <div class="row" style="margin:0 0 6px;"><label>팀</label><div id="teamBtns" class="tbtns"><button type="button" data-t="1">1팀</button><button type="button" data-t="2">2팀</button><button type="button" data-t="3">3팀</button></div><select id="team" style="display:none"><option value="" selected>팀 선택</option><option value="1">1팀</option><option value="2">2팀</option><option value="3">3팀</option></select></div>
 <p class="hint" style="margin:0 0 10px">패턴·직원 이름은 팀마다 따로 저장됩니다</p>
@@ -1031,7 +1032,8 @@ $('pubBtn').onclick=async()=>{
 };
 // 예약을 마치면 앱으로 돌아가는 버튼(앱에서 새 창으로 열었으면 창을 닫고, 아니면 앱 주소로 이동)
 function showBack(){ const b=$('backApp'); b.style.display='block'; try{ b.scrollIntoView({behavior:'smooth',block:'center'}); }catch(e){} }
-$('backApp').onclick=()=>{ try{ window.close(); }catch(e){} setTimeout(()=>{ location.href='app.html'; },300); };
+const goApp=()=>{ try{ window.close(); }catch(e){} setTimeout(()=>{ location.href='app.html'; },300); };
+$('backApp').onclick=goApp; $('backTop').onclick=goApp; // 위 버튼: 올리지 않고 인식만 해 보고 돌아갈 때도 언제든 누를 수 있게 늘 떠 있음
 $('delBtn').onclick=async()=>{
   try{
     const date=$('pubDate').value, mode=shiftMode(), sh=mode==='both'?['day','night']:[mode];
