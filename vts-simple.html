@@ -82,6 +82,7 @@ details{margin-top:10px;} summary{color:var(--muted);font-size:13px;cursor:point
   <div class="row"><button id="pubBtn">확정 — 알림 예약</button> <button id="resBtn" style="background:#6b7280">예약 현황</button> <button id="delBtn" style="background:#b42318">이 날짜 예약 지우기</button> <button id="staffBtn" style="background:#6b7280">알림 등록 현황</button> <button id="logBtn" style="background:#6b7280">발송 기록</button></div>
   <p class="hint"><a href="card.html?v=6" target="_blank" style="color:#8ab4ff">알림 카드 미리보기</a> — 알림을 눌렀을 때 열리는 화면 예시</p>
   <div id="pubMsg" class="msg"></div>
+  <button id="backApp" style="display:none;width:100%;margin-top:10px;padding:14px;font-size:17px;background:#1f7a3a">← 앱으로 돌아가기</button>
 </div>
 <details><summary>설정 (앱에 등록돼 있으면 필요 없음)</summary>
   <div class="row"><label>Worker 주소</label><input id="gvWorker" style="width:100%" placeholder="https://vts-push.내계정.workers.dev"></div>
@@ -1025,8 +1026,12 @@ $('pubBtn').onclick=async()=>{
           if(!rs.ok) throw new Error(jj.error||('서버 응답 '+rs.status));
           pubSay(base+`\n원본 사진 저장 완료(${(jj.bytes/1048576).toFixed(1)}MB, 화질 그대로)`,'ok');
         }catch(e2){ pubSay(base+'\n※ 원본 사진 저장 실패: '+e2.message+' (줄인 사진은 저장됨)','ok warn'); } } }
+    showBack();
   }catch(e){ pubSay('실패: '+e.message,'bad'); }
 };
+// 예약을 마치면 앱으로 돌아가는 버튼(앱에서 새 창으로 열었으면 창을 닫고, 아니면 앱 주소로 이동)
+function showBack(){ const b=$('backApp'); b.style.display='block'; try{ b.scrollIntoView({behavior:'smooth',block:'center'}); }catch(e){} }
+$('backApp').onclick=()=>{ try{ window.close(); }catch(e){} setTimeout(()=>{ location.href='app.html'; },300); };
 $('delBtn').onclick=async()=>{
   try{
     const date=$('pubDate').value, mode=shiftMode(), sh=mode==='both'?['day','night']:[mode];
