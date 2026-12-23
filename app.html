@@ -961,8 +961,8 @@ async function markSeen() {
   try { await api('/seen', 'POST', { duty }); l.at = Date.now(); if (duty) l.duty = l.at; ls.set('vts_seen', JSON.stringify(l)); seenTry = 0; } catch (_) { /* 10분 뒤 다시 */ }
 }
 setInterval(() => markSeen(), 60000);
-const seenDay = t => { const d = new Date(t + 9 * 3600e3); return (d.getUTCMonth() + 1) + '.' + d.getUTCDate(); };
-const seenTxt = p => { if (!S.seen) return ''; const x = S.seen[p.name]; return !x ? '아직 기록 없음' : x.duty ? '근무 중 사용 ' + seenDay(x.duty) : '근무 외 사용 ' + seenDay(x.at); };
+const seenDay = t => { const d = new Date(t + 9 * 3600e3); return (d.getUTCMonth() + 1) + '.' + d.getUTCDate() + ' ' + pad2(d.getUTCHours()) + ':' + pad2(d.getUTCMinutes()); };
+const seenTxt = p => { if (!S.seen) return ''; const x = S.seen[p.name]; return !x ? '아직 기록 없음' : x.duty ? '근무 중 ' + seenDay(x.duty) : '근무 외 ' + seenDay(x.at); };
 const reportAttempt = (team, name, code, reason) => { try { fetch(base() + '/attempt', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ team, name, code, reason }) }).catch(() => {}); } catch (_) {} };
 const isAdmin = () => S.me && (S.me.role === 'chief' || S.me.role === 'teamadmin');
 const canEditP = p => S.me && (S.me.role === 'chief' || (S.me.role === 'teamadmin' && S.me.team === p.team));
