@@ -1166,11 +1166,16 @@ async function renderAdmin() {
     const lim = Date.now() - 30 * 86400e3, n = k => S.people.filter(p => S.seen[p.name] && S.seen[p.name][k] > lim).length, a = n('at'), d = n('duty');
     h += `<div class="card" style="padding:12px"><h3 style="margin:0 0 4px">최근 30일 앱 사용</h3><div class="mut">근무 중 사용 <b>${d}명</b><br>근무 외에만 사용 <b>${a - d}명</b><br>아직 기록 없음 <b>${S.people.length - a}명</b></div><div class="mut" style="font-size:12px;margin-top:6px">12월 23일부터 기록했어요. 그전에 쓴 것은 안 나오고, 각자 앱을 새로 열면 그때부터 표시돼요.<br>⚠ 알림 끊김 = 등록은 했지만 지금 알림이 안 가는 사람</div></div>`;
   }
+  if (me.role === 'chief' && S.seen) { // 12/23: 알림을 안 받는 사람 모아 보기(총괄관리자만, 휴직 제외)
+    const act = S.people.filter(p => p.status !== '휴직'), cut = S.cut || [];
+    const g = [['🔕 본인이 알림 끔', p => p.registered && p.muted], ['⚠ 알림 끊김', p => !p.registered && cut.includes(p.name)], ['앱 미등록', p => !p.registered && !cut.includes(p.name)]].map(x => [x[0], act.filter(x[1])]);
+    h += `<div class="card" style="padding:12px"><h3 style="margin:0 0 4px">알림 안 받는 사람 ${g.reduce((a, x) => a + x[1].length, 0)}명</h3>` + g.map(x => `<div style="padding:6px 0;border-top:1px solid #eee"><b>${x[0]} ${x[1].length}명</b>${x[1].length ? '<br><small>' + ['1', '2', '3', '행정'].map(t => [t, x[1].filter(p => p.team === t)]).filter(y => y[1].length).map(y => `${y[0]}팀: ${y[1].map(p => esc(p.name)).join(', ')}`).join('<br>') + '</small>' : ''}</div>`).join('') + '</div>';
+  }
   const teamBox = (t, wide) => {
     const list = S.people.filter(p => p.team === t).map((p, i) => [p, i]).sort((x, y) => rank(x[0]) - rank(y[0]) || x[1] - y[1]).map(x => x[0]);
     h += `<div class="tc${wide ? ' tcw' : ''}"><h3>${t}팀<small>${list.length}명${wide ? ' · 근무표·교대 없음' : ''}</small></h3>${wide ? '<div class="tcl">' : ''}`;
     list.forEach(p => {
-      const sub = [p.role ? ROLE[p.role] : '', !p.registered ? (me.role === 'chief' ? ((S.cut || []).includes(p.name) ? '⚠ 알림 끊김' : '앱 미등록') : '') : p.muted ? '알림 꺼짐' : ''].filter(Boolean).join(' · '); // 앱 미등록 표시는 총괄관리자만
+      const sub = [p.role ? ROLE[p.role] : '', !p.registered ? (me.role === 'chief' ? ((S.cut || []).includes(p.name) ? '⚠ 알림 끊김' : '앱 미등록') : '') : p.muted ? '🔕 알림 꺼짐' : ''].filter(Boolean).join(' · '); // 앱 미등록 표시는 총괄관리자만
       h += `<div class="pc ${p.pos === '팀장' ? 'lead' : p.pos === '부팀장' ? 'sub' : ''} ${p.status === '휴직' ? 'leave' : ''} ${canEditP(p) ? 'can' : ''}" ${canEditP(p) ? `data-edit="${esc(p.name)}"` : ''}>
         <b>${esc(p.name)}</b><small>${esc(p.pos || '팀원')} · ${esc(p.status)}</small>${sub ? `<small>${esc(sub)}</small>` : ''}${seenTxt(p) ? `<small style="color:${S.seen[p.name] ? '#2b8a3e' : '#adb5bd'}">${seenTxt(p)}</small>` : ''}
         ${p.phone ? `<a class="tel" href="tel:${esc(p.phone.replace(/[^0-9+]/g, ''))}" aria-label="${esc(p.name)} 전화">📞</a>` : ''}</div>`;
