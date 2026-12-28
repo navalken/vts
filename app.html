@@ -1210,11 +1210,13 @@ function lvFit() {
 const LV_TEL = { '1섹터': '2160', '2섹터': '2260', '3섹터': '2360', '4섹터': '2460', '5섹터': '2560', '6섹터': '2660', '7섹터': '2760', '8섹터': '2860', '9섹터': '2960', '팀장석10': '2550', '팀장석9': '2750' }; // 앞에 064801을 붙여 건다
 const LV_PREFIX = '064801';
 const LV_COL = { '1': '#2f7df0', '2': '#17b34a', '3': '#f58a14', '4': '#8e5cf0', '5': '#ee4141', '6': '#f0b90b', '7': '#ef4f9c', '8': '#14b4cf', '9': '#8e5cf0', '팀장': '#12409a' };
+// 12/28 10층 자리 이동(왼쪽부터 3·1·4·2·5·9). 동물 그림·카드 색은 자리에 남김 → 섹터마다 그 자리의 그림 번호
+const LV_SEAT = { '1섹터': '9', '2섹터': '1', '9섹터': '2' };
 const FACEFILE = { '3': 'face-3', '9': 'face-9', '4': 'face-4', '1': 'face-1', '5': 'face-5', '2': 'face-2', '6': 'face-6', '7': 'face-7', '8': 'face-8', '팀장': 'face-t' };
 const LV_FLOORS = [
   { n: '10층', t: '제주해역 관제실', img: 'img/live-10.jpg', imgN: 'img/live-10n.jpg', y: 108, ih: 552, up: 60, badge: [12, 120, 188, 270],
-    cards: { '3섹터': [20, 500, 205, 648], '9섹터': [212, 500, 397, 648], '4섹터': [408, 500, 593, 648], '1섹터': [621, 500, 806, 648], '5섹터': [818, 500, 1003, 648], '2섹터': [1014, 500, 1198, 648] },
-    tags: { '3섹터': [53, 358, 143, 389], '9섹터': [234, 358, 324, 389], '4섹터': [428, 358, 518, 389], '1섹터': [688, 358, 778, 389], '5섹터': [880, 358, 970, 389], '2섹터': [1069, 358, 1159, 389] },
+    cards: { '3섹터': [20, 500, 205, 648], '1섹터': [212, 500, 397, 648], '4섹터': [408, 500, 593, 648], '2섹터': [621, 500, 806, 648], '5섹터': [818, 500, 1003, 648], '9섹터': [1014, 500, 1198, 648] },
+    tags: { '3섹터': [53, 358, 143, 389], '1섹터': [234, 358, 324, 389], '4섹터': [428, 358, 518, 389], '2섹터': [688, 358, 778, 389], '5섹터': [880, 358, 970, 389], '9섹터': [1069, 358, 1159, 389] },
     lead: { sec: '팀장석10', tag: [537, 196, 663, 238] } },
   { n: '9층', t: '서귀포해역 관제실', img: 'img/live-9.jpg', imgN: 'img/live-9n.jpg', y: 662, ih: 486, up: 60, badge: [12, 680, 188, 830], big: true,
     cards: { '팀장석9': [63, 982, 325, 1128], '6섹터': [372, 982, 592, 1128], '7섹터': [631, 982, 856, 1128], '8섹터': [902, 982, 1128, 1128] },
@@ -1256,12 +1258,12 @@ function lvSwitch() { // 교대가 시작되는 때·바뀌는 시각에 화면�
   if (LV.sw === key) return; const first = !LV.sw || LV.sw.split(':')[0] !== String(b.nx.from); LV.sw = key; if (k === 1 && !first) renderLive(); if (k === 2) { loadLive(); setTimeout(() => { if (LV.timer) loadLive(); }, 21000); }
 }
 function lvCard(b, sec, box, f, off) {
-  const lead = isLead(sec), names = lvNames(b, sec), k = lvKey(sec), tel = LV_TEL[sec], cl = f.big ? 'c9' : 'c10';
+  const lead = isLead(sec), names = lvNames(b, sec), k = lvKey(sec), tel = LV_TEL[sec], cl = f.big ? 'c9' : 'c10', sk = LV_SEAT[sec] || k;
   const two = names.length > 1 ? ' two' : '';
   const nm = lead ? '<div class="nm">팀장</div>' : (names.length ? names.slice(0, 3).map(n => `<div class="nm${two}">${esc(n)}</div>`).join('') : '<div class="nm none">—</div>');
   const all9 = sec === '팀장석9'; // 9층 팀장석 = 전체 지령 보내는 곳(눈에 띄게)
-  return `<div class="sc ${cl}${all9 ? ' alldir' : ''}" data-sec="${esc(sec)}" style="${P(...box, off)};background-image:url(img/${cl}-${CKEY(k)}.png)"><div class="sh">${lead ? '팀장석' : esc(sec)}</div>
-    <img class="fc" src="img/${FACEFILE[k]}.png" alt=""><div class="tx${lvSwap(b, sec) ? ' swp' : ''}" style="--sd:-${Date.now() % SWP}ms">${nm}${lvNext(b, sec) || `<div class="ph">${tel}</div>`}</div>
+  return `<div class="sc ${cl}${all9 ? ' alldir' : ''}" data-sec="${esc(sec)}" style="${P(...box, off)};background-image:url(img/${cl}-${CKEY(sk)}.png)"><div class="sh">${lead ? '팀장석' : esc(sec)}</div>
+    <img class="fc" src="img/${FACEFILE[sk]}.png" alt=""><div class="tx${lvSwap(b, sec) ? ' swp' : ''}" style="--sd:-${Date.now() % SWP}ms">${nm}${lvNext(b, sec) || `<div class="ph">${tel}</div>`}</div>
     <div class="bt"><a class="call" href="tel:${LV_PREFIX}${tel}">${ICON_TEL}<span>${lvNext(b, sec) ? tel : '통화'}</span></a><button class="dir" data-dir="${esc(sec)}">${all9 ? '📢<span>전체지령</span>' : `${ICON_DOC}<span>지령입력</span>`}</button></div>${all9 ? '<i class="allbdg">📢 전체 지령은 여기!</i>' : ''}</div>`;
 }
 const WXC = [['제주', 33.5097, 126.5219], ['서귀포', 33.2541, 126.5601], ['한림', 33.4114, 126.2619], ['성산', 33.3869, 126.9367]];
@@ -1332,7 +1334,7 @@ function renderLive() {
     const sh = E - f.up; // 위쪽 그림이 모자라면 맨 윗줄을 세로로 늘려 채움
     h += `<div class="fl" style="${P(0, f.y, CW, f.y + f.ih, below, E)}"><div class="flx" style="background-image:url(${src})"></div>${sh > 0 ? `<div class="flt" style="height:calc(var(--u)*${sh});background-image:url(${src})"></div>` : ''}<img src="${src}" alt="${f.n} 관제실" style="top:calc(var(--u)*${Math.max(sh, 0) - Math.max(f.up - E, 0)})"></div>`;
     h += `<div class="bdg" style="${P(...f.badge, below)}"><b>${f.n}</b><span>${f.t}</span></div>`;
-    Object.keys(f.tags).forEach(s => { h += `<div class="stag" style="${P(...f.tags[s], bot)};background-image:url(img/t-${lvKey(s)}.png)">${esc(s)}</div>`; });
+    Object.keys(f.tags).forEach(s => { h += `<div class="stag" style="${P(...f.tags[s], bot)};background-image:url(img/t-${LV_SEAT[s] || lvKey(s)}.png)">${esc(s)}</div>`; });
     const L = f.lead;
     h += `<div class="stag lead" data-sec="${esc(L.sec)}" data-tagonly="1" style="${P(...L.tag, bot)};background-image:url(img/t-lead.png)">팀장석</div>`;
     cardsHtml += Object.keys(f.cards).map(s => lvCard(b, s, f.cards[s], f, bot)).join('');
