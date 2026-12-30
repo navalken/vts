@@ -41,7 +41,7 @@ details{margin-top:10px;} summary{color:var(--muted);font-size:13px;cursor:point
 </style></head>
 <body>
 <button id="backTop" type="button" aria-label="앱으로 돌아가기" style="position:fixed;top:10px;right:10px;z-index:50;padding:8px 14px;font-size:14px;border-radius:20px;background:#1f7a3a;box-shadow:0 2px 8px rgba(0,0,0,.35)">← 앱으로</button>
-<h1 style="padding-right:96px">VTS 근무표 — <span id="teamTitle">1팀</span> <small style="font-size:11px;color:#8aa;font-weight:400">v1230d-실사진보정</small></h1>
+<h1 style="padding-right:96px">VTS 근무표 — <span id="teamTitle">1팀</span> <small style="font-size:11px;color:#8aa;font-weight:400">v1230f-폰한화면</small></h1>
 <div id="regWarn" class="msg bad" style="display:none"></div>
 <div class="row" style="margin:0 0 6px;"><label>팀</label><div id="teamBtns" class="tbtns"><button type="button" data-t="1">1팀</button><button type="button" data-t="2">2팀</button><button type="button" data-t="3">3팀</button></div><select id="team" style="display:none"><option value="" selected>팀 선택</option><option value="1">1팀</option><option value="2">2팀</option><option value="3">3팀</option></select></div>
 <p class="hint" style="margin:0 0 10px">패턴·직원 이름은 팀마다 따로 저장됩니다</p>
@@ -59,7 +59,11 @@ details{margin-top:10px;} summary{color:var(--muted);font-size:13px;cursor:point
   <div id="pwBody" style="display:none;margin-top:10px">
     <p class="hint" style="margin:0 0 6px"><b id="pwTeam"></b> 서버 패턴을 불러와서, <b>바뀐 패턴 엑셀 화면 사진</b>(일일 근무표 아님) 한 장대로 고쳐 서버에 저장해요. 엑셀 파일을 옮길 필요 없어요.</p>
     <div id="pwTabs"></div>
-    <label style="display:block;margin:10px 0 4px;font-weight:700">바뀐 패턴 사진</label>
+    <label style="display:block;margin:10px 0 4px;font-weight:700">바뀐 패턴 글자 붙여넣기 <small style="font-weight:400">(가장 정확)</small></label>
+    <p class="hint" style="margin:0 0 4px">내부망 엑셀에서 표(시간 줄~휴게 마지막 줄)를 골라 복사 → 메신저로 보내기 → 폰에서 복사해 여기에 붙여넣기</p>
+    <textarea id="pwText" rows="4" placeholder="여기에 붙여넣기" style="width:100%;box-sizing:border-box;font:12px monospace"></textarea>
+    <div style="display:flex;gap:6px;margin:4px 0 0"><button id="pwPaste" style="padding:8px 12px;border-radius:8px;border:0;background:#495057;color:#fff">📋 클립보드에서 붙여넣기</button><button id="pwTextGo" style="padding:8px 12px;border-radius:8px;border:0;background:#6741d9;color:#fff;font-weight:700">글자로 표 만들기</button></div>
+    <label style="display:block;margin:10px 0 4px;font-weight:700">또는 바뀐 패턴 사진</label>
     <input type="file" id="pwFile" accept="image/*">
     <div id="pwMsg" class="msg"></div>
     <div id="pwGrid"></div>
@@ -727,14 +731,16 @@ function pwRender(){
   const ck=pwCheck(g), bad=new Set(ck.bad.map(([i,j])=>i+','+j)), fill=new Set(PW.filled.map(([i,j])=>i+','+j));
   const old=(!PW.isNew&&pwShapeOk(PW.tab))?PW.pats[PW.tab].rows:null; let changed=0;
   const L=pwLabelsNow(), T=pwTimesNow();
-  let h='<div style="overflow-x:auto;margin-top:8px"><table class="pwG" style="border-collapse:collapse;font:600 14px/1 monospace">';
-  h+='<tr><th></th>'+T.map(t=>`<th style="font:10px sans-serif;padding:2px;writing-mode:vertical-rl">${esc(t)}</th>`).join('')+'</tr>';
-  g.forEach((r,i)=>{ h+=`<tr><th style="font:11px sans-serif;padding:2px 4px;white-space:nowrap;text-align:left">${esc(L[i]||'')}</th>`;
+  // 폰 화면 한 줄에 다 들어가게: 표 너비 100%, 머리글은 짧게(시작 시각, 1~9·대·휴)
+  const shortL=x=>{ x=String(x||''); const m=x.match(/(\d)\s*섹터/); return m?m[1]:/대기/.test(x)?'대':/휴게/.test(x)?'휴':''; };
+  let h=(PW.cropUrl?`<div style="margin-top:8px"><div class="hint" style="margin:0 0 2px">찍은 사진 (눌러서 크게 보기)</div><img id="pwCrop" src="${PW.cropUrl}" alt="찍은 패턴 사진" style="width:100%;border-radius:6px;display:block;cursor:zoom-in"></div>`:'')+'<div style="overflow-x:auto;margin-top:8px"><table class="pwG" style="border-collapse:collapse;width:100%;table-layout:fixed;font:600 min(15px,3.6vw)/1 monospace">';
+  h+='<tr><th style="width:1.6em"></th>'+T.map(t=>`<th title="${esc(t)}" style="font:min(10px,2.5vw)/1.1 sans-serif;padding:2px 0;color:#aaa;text-align:center">${esc(String(t).slice(0,2))}</th>`).join('')+'</tr>';
+  g.forEach((r,i)=>{ h+=`<tr><th style="font:min(11px,2.8vw) sans-serif;padding:0;text-align:center;color:#ccc">${esc(shortL(L[i]))}</th>`;
     r.forEach((c,j)=>{ const k=i+','+j, ch=old&&old[i]&&old[i].cells[j]!==c; if(ch) changed++;
       const bg=bad.has(k)?'#ffb3b3':ch?'#ffe066':fill.has(k)?'#cfe2ff':'#fff';
-      h+=`<td data-i="${i}" data-j="${j}" style="border:1px solid #bbb;min-width:22px;height:24px;padding:0;text-align:center;background:${bg};color:#111;cursor:pointer">${c||'·'}</td>`; });
+      h+=`<td data-i="${i}" data-j="${j}" style="border:1px solid #bbb;height:min(26px,6.4vw);padding:0;text-align:center;background:${bg};color:#111;cursor:pointer">${c||'·'}</td>`; });
     h+='</tr>'; });
-  h+='</table></div><p class="hint" style="margin:4px 0">노랑: 바뀐 칸 · 빨강: 겹치거나 빠진 칸 · 파랑: 앱이 채운 칸 · 칸을 누르면 고칠 수 있어요</p>';
+  h+='</table></div><p class="hint" style="margin:4px 0">맨 윗줄 숫자는 시작 시각(18=1800~) · 노랑: 바뀐 칸 · 빨강: 겹치거나 빠진 칸 · 파랑: 앱이 채운 칸 · 칸을 누르면 고칠 수 있어요</p>';
   $('pwGrid').innerHTML=h;
   const why=pwBlockReason();
   let msg;
@@ -781,6 +787,48 @@ async function pwReadPhoto(f,crop){
   }))));
   return {words:visionWords(json).map(back),syms:syms.map(back)};
 }
+function pwUseResult(r,g,hints,src){
+    // 주간+야간이 한 장에 붙은 표(종일)면 두 부분으로 나눔
+    PW.parts=null; const hs=[...new Set(hints)];
+    const sp=!hs.includes(r.C)&&hs.flatMap(a=>hs.filter(b=>b!==a&&a+b===r.C).map(b=>[Math.min(a,b),Math.max(a,b)]))[0];
+    if(sp){
+      const dayFirst=!r.firstT||+r.firstT.slice(0,2)<18, cut=dayFirst?sp[0]:sp[1];
+      const mk=(from,to)=>{ const gg=g.map(row=>row.slice(from,to)).filter(row=>row.some(c=>c)); return {grid:gg,C:to-from,R:gg.length}; };
+      const A=mk(0,cut), B=mk(cut,r.C), parts=dayFirst?[A,B]:[B,A];
+      parts.forEach(q=>{ q.kind=pwKindOf(q.C); q.saved=false; });
+      PW.parts=parts; const ct=PW.tab&&!PW.isNew&&PW.pats[PW.tab]; pwUsePart(ct&&parts[1].C===ct.timeLabels.length?1:0,true);
+      $('pwMsg').innerHTML=`${src} 읽음: 주간+야간이 붙은 표예요 → <b>주간 ${parts[0].R}명 × ${parts[0].C}칸</b>, <b>야간 ${parts[1].R}명 × ${parts[1].C}칸</b>으로 나눴어요. 주간부터 확인·저장하면 야간으로 넘어가요.<br>`+$('pwMsg').innerHTML;
+      return;
+    }
+    PW.filled=pwAutoFill(g); PW.grid=g; PW.R=r.R; PW.C=r.C;
+    const kind=pwKindOf(r.C), same=Object.values(PW.pats).find(p=>p.timeLabels.length===r.C&&p.rows.length===r.R);
+    PW.k=same?pwKOf(same):(r.k||(r.C>=12?2:1));
+    pwRender();
+    $('pwMsg').innerHTML=`${src} 읽음: <b>${kind} ${r.R}명 × ${r.C}칸</b>${PW.tab?' → 고른 탭: <b>'+esc(PW.tab)+'</b>':' → 위에서 <b>고칠 탭을 고르세요</b> (없으면 ＋ 새 탭)'}<br>`+$('pwMsg').innerHTML;
+}
+// 엑셀에서 복사한 글자(메신저로 받은 것) → 표
+function pwParseText(text,hints){
+  const lines=String(text||'').replace(/\r/g,'').split('\n');
+  const TG=/\d{3,4}\s*[~\-]\s*\d{3,4}/g; let times=null;
+  lines.forEach(l=>{ const m=l.match(TG); if(m&&m.length>=5&&(!times||m.length>times.length)) times=m.map(x=>x.replace(/\s/g,'').replace('-','~')); });
+  const isL=c=>/^[A-Za-z]$/.test(String(c).trim());
+  const tabbed=lines.some(l=>l.includes('\t'));
+  let rows=[];
+  if(tabbed){
+    const cells=lines.map(l=>l.split('\t'));
+    let a=1e9,b=-1; cells.forEach(cs=>cs.forEach((c,k)=>{ if(isL(c)){ a=Math.min(a,k); b=Math.max(b,k); } }));
+    cells.forEach((cs,li)=>{ if(!cs.some(isL)) return; const lab=cs.slice(0,a).join(' '); rows.push({lab,cells:cs.slice(a,b+1).map(c=>isL(c)?String(c).trim().toUpperCase():'')}); });
+    rows.forEach(r=>{ while(r.cells.length<b-a+1) r.cells.push(''); });
+  } else {
+    lines.forEach(l=>{ const tk=l.trim().split(/\s+/); const ls=tk.filter(isL).map(c=>c.toUpperCase()); if(ls.length) rows.push({lab:tk.filter(t=>!isL(t)).join(' '),cells:ls}); });
+    const n=Math.max(...rows.map(r=>r.cells.length));
+    if(rows.some(r=>r.cells.length!==n)) throw new Error('줄마다 글자 수가 달라요('+[...new Set(rows.map(r=>r.cells.length))].join('/')+'개). 메신저가 칸 간격을 지운 것 같아요. 엑셀에서 고칠 부분(예: 야간 칸만)을 골라서 다시 복사해 주세요.');
+  }
+  if(rows.length<10) throw new Error('표 줄을 다 찾지 못했어요(찾은 줄 '+rows.length+'개). 1섹터~휴게 마지막 줄까지 복사했는지 확인해 주세요.');
+  const C=rows[0].cells.length;
+  let k=null; const di=rows.findIndex(r=>/대기/.test(r.lab)), hi=rows.findIndex(r=>/휴게/.test(r.lab)); if(di>=0&&hi>di) k=hi-di;
+  return {grid:rows.map(r=>r.cells),R:rows.length,C,k,firstT:times&&times.length===C?times[0]:(times?times[0]:null),times};
+}
 function pwUsePart(i,quiet){
   const q=PW.parts[i]; PW.partIdx=i; PW.grid=q.grid; PW.R=q.R; PW.C=q.C; PW.filled=q.filled||(q.filled=pwAutoFill(q.grid));
   const same=Object.values(PW.pats).find(p=>p.timeLabels.length===q.C&&p.rows.length===q.R); PW.k=same?pwKOf(same):(q.C>=12?2:1);
@@ -802,24 +850,17 @@ $('pwFile').addEventListener('change',async e=>{
     if(blanks()&&r.box){ pwSay('표 부분만 크게 키워서 한 번 더 읽는 중…',''); try{ const v2=await pwReadPhoto(f,r.box), r2=pwParse(v2.words,v2.syms,[r.C]); if(r2.R===r.R&&r2.C===r.C){ g.forEach((row,i)=>row.forEach((c,j)=>{ if(!c&&r2.grid[i][j]) row[j]=r2.grid[i][j]; }));
           // 겹친 칸: 두 번째 읽기 글자가 그 시간대에 빠진 글자면 그걸로 바꿈
           for(let j=0;j<r.C;j++){ const col=g.map(x=>x[j]); g.forEach((row,i)=>{ const c=row[j], c2=r2.grid[i][j]; if(c&&c2&&c2!==c&&col.filter(v=>v===c).length>1&&!col.includes(c2)){ row[j]=c2; col[i]=c2; } }); } } }catch(e){} } 
-    // 주간+야간이 한 장에 붙은 표(종일)면 두 부분으로 나눔
-    PW.parts=null; const hs=[...new Set(hints)];
-    const sp=!hs.includes(r.C)&&hs.flatMap(a=>hs.filter(b=>b!==a&&a+b===r.C).map(b=>[Math.min(a,b),Math.max(a,b)]))[0];
-    if(sp){
-      const dayFirst=!r.firstT||+r.firstT.slice(0,2)<18, cut=dayFirst?sp[0]:sp[1];
-      const mk=(from,to)=>{ const gg=g.map(row=>row.slice(from,to)).filter(row=>row.some(c=>c)); return {grid:gg,C:to-from,R:gg.length}; };
-      const A=mk(0,cut), B=mk(cut,r.C), parts=dayFirst?[A,B]:[B,A];
-      parts.forEach(q=>{ q.kind=pwKindOf(q.C); q.saved=false; });
-      PW.parts=parts; const ct=PW.tab&&!PW.isNew&&PW.pats[PW.tab]; pwUsePart(ct&&parts[1].C===ct.timeLabels.length?1:0,true);
-      $('pwMsg').innerHTML=`사진 읽음: 주간+야간이 붙은 표예요 → <b>주간 ${parts[0].R}명 × ${parts[0].C}칸</b>, <b>야간 ${parts[1].R}명 × ${parts[1].C}칸</b>으로 나눴어요. 주간부터 확인·저장하면 야간으로 넘어가요.<br>`+$('pwMsg').innerHTML;
-      return;
-    }
-    PW.filled=pwAutoFill(g); PW.grid=g; PW.R=r.R; PW.C=r.C;
-    const kind=pwKindOf(r.C), same=Object.values(PW.pats).find(p=>p.timeLabels.length===r.C&&p.rows.length===r.R);
-    PW.k=same?pwKOf(same):(r.k||(r.C>=12?2:1));
-    pwRender();
-    $('pwMsg').innerHTML=`사진 읽음: <b>${kind} ${r.R}명 × ${r.C}칸</b>${PW.tab?' → 고른 탭: <b>'+esc(PW.tab)+'</b>':' → 위에서 <b>고칠 탭을 고르세요</b> (없으면 ＋ 새 탭)'}<br>`+$('pwMsg').innerHTML;
+    PW.cropUrl=null; try{ if(r.box&&PW.img){ const im=PW.img, x0=Math.max(0,r.box.x0), y0=Math.max(0,r.box.y0), w=Math.min(im.width,r.box.x1)-x0, h=Math.min(im.height,r.box.y1)-y0, sc=Math.min(1,1600/w), cv=document.createElement('canvas'); cv.width=Math.round(w*sc); cv.height=Math.round(h*sc); cv.getContext('2d').drawImage(im,x0,y0,w,h,0,0,cv.width,cv.height); PW.cropUrl=cv.toDataURL('image/jpeg',0.85); } }catch(e){}
+    pwUseResult(r,g,hints,'사진');
   }catch(err){ PW.grid=null; pwRender(); pwSay('⛔ '+esc(err.message||err),'bad'); }
+});
+$('pwPaste').addEventListener('click',async()=>{ try{ $('pwText').value=await navigator.clipboard.readText(); $('pwTextGo').click(); }catch(e){ pwSay('클립보드를 못 읽었어요. 입력칸을 길게 눌러 붙여넣기 해 주세요.','warn'); } });
+$('pwTextGo').addEventListener('click',()=>{
+  if(PW.team!==team()||!PW.name) return pwOpenNow();
+  const t=$('pwText').value; if(!t.trim()){ pwSay('붙여넣은 글자가 없어요.','warn'); return; }
+  PW.raws=[]; PW.parts=null; PW.grid=null; PW.cropUrl=null;
+  try{ const hints=Object.values(PW.pats).map(p=>p.timeLabels.length); const r=pwParseText(t,hints); pwUseResult(r,r.grid,hints,'붙여넣은 글자'); }
+  catch(err){ PW.grid=null; pwRender(); pwSay('⛔ '+esc(err.message||err),'bad'); }
 });
 $('pwTabs').addEventListener('click',e=>{
   const pb=e.target.closest('.pwP'); if(pb){ pwUsePart(+pb.dataset.i); return; }
@@ -834,6 +875,7 @@ $('pwTabs').addEventListener('click',e=>{
   pwRender();
 });
 $('pwGrid').addEventListener('click',e=>{
+  if(e.target.id==='pwCrop'){ const im=e.target, big=im.dataset.big==='1'; im.dataset.big=big?'0':'1'; im.style.width=big?'100%':'250%'; im.parentElement.style.overflowX=big?'':'auto'; return; }
   const td=e.target.closest('td[data-i]'); if(!td||!PW.grid) return;
   const i=+td.dataset.i, j=+td.dataset.j, max=String.fromCharCode(64+PW.R);
   const v=prompt(`${pwLabelsNow()[i]||(i+1)+'번째 줄'} / ${pwTimesNow()[j]} 칸 글자 (A~${max})`,PW.grid[i][j]); if(v==null) return;
