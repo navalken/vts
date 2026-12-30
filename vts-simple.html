@@ -41,7 +41,7 @@ details{margin-top:10px;} summary{color:var(--muted);font-size:13px;cursor:point
 </style></head>
 <body>
 <button id="backTop" type="button" aria-label="앱으로 돌아가기" style="position:fixed;top:10px;right:10px;z-index:50;padding:8px 14px;font-size:14px;border-radius:20px;background:#1f7a3a;box-shadow:0 2px 8px rgba(0,0,0,.35)">← 앱으로</button>
-<h1 style="padding-right:96px">VTS 근무표 — <span id="teamTitle">1팀</span> <small style="font-size:11px;color:#8aa;font-weight:400">v1230c-탭직접선택</small></h1>
+<h1 style="padding-right:96px">VTS 근무표 — <span id="teamTitle">1팀</span> <small style="font-size:11px;color:#8aa;font-weight:400">v1230d-실사진보정</small></h1>
 <div id="regWarn" class="msg bad" style="display:none"></div>
 <div class="row" style="margin:0 0 6px;"><label>팀</label><div id="teamBtns" class="tbtns"><button type="button" data-t="1">1팀</button><button type="button" data-t="2">2팀</button><button type="button" data-t="3">3팀</button></div><select id="team" style="display:none"><option value="" selected>팀 선택</option><option value="1">1팀</option><option value="2">2팀</option><option value="3">3팀</option></select></div>
 <p class="hint" style="margin:0 0 10px">패턴·직원 이름은 팀마다 따로 저장됩니다</p>
@@ -560,7 +560,14 @@ function pwParse(words,syms,hintCs){
   rows.forEach(r=>{ r.y=median(r.items.map(a=>a.ry)); r.items.sort((a,b)=>a.rx-b.rx); r.n=r.items.length; });
   // 시간 칸 수: ① 사진의 "1800~1930" 글자 수 ② 서버 탭의 칸 수 ③ 가장 많이 꽉 찬 줄
   const TW=words.filter(w=>TIME_RE.test(String(w.t).replace(/\s/g,''))).map(w=>{ const r=rot(w.cx,w.cy); return {rx:r.rx, ry:r.ry, t:String(w.t).replace(/\s/g,'')}; });
-  let tws=[]; if(TW.length>=5){ const ty=median(TW.map(t=>t.ry)); tws=TW.filter(t=>Math.abs(t.ry-ty)<hm*1.5).sort((a,b)=>a.rx-b.rx); }
+  // "1930","~","2100"처럼 쪼개져 읽힌 시간 글자도 다시 이어 붙임
+  const TK=words.map(w=>{ const t=String(w.t).replace(/\s/g,''), r=rot(w.cx,w.cy); return {t,rx:r.rx,ry:r.ry,whole:TIME_RE.test(t)}; }).filter(o=>o.whole||/^\d{4}$/.test(o.t));
+  let tws=[];
+  if(TK.length>=8){ let ty=null,bn=0; TK.forEach(o=>{ const n=TK.filter(q=>Math.abs(q.ry-o.ry)<hm).length; if(n>bn){ bn=n; ty=o.ry; } });
+    const line=TK.filter(o=>Math.abs(o.ry-ty)<hm*1.2).sort((a,b)=>a.rx-b.rx); const out=[]; let pend=null;
+    line.forEach(o=>{ if(o.whole){ pend=null; out.push(o); } else if(pend){ out.push({t:pend.t+'~'+o.t,rx:(pend.rx+o.rx)/2,ry:(pend.ry+o.ry)/2}); pend=null; } else pend=o; });
+    if(out.length>=5) tws=out; }
+  if(tws.length<5&&TW.length>=5){ const ty=median(TW.map(t=>t.ry)); tws=TW.filter(t=>Math.abs(t.ry-ty)<hm*1.5).sort((a,b)=>a.rx-b.rx); }
   const cntN={}; rows.forEach(r=>{ if(r.n>=5) cntN[r.n]=(cntN[r.n]||0)+1; });
   const Cobs=Object.keys(cntN).map(Number).filter(n=>cntN[n]>=2).sort((x,y)=>y-x)[0]||pwMode(rows.filter(r=>r.n>=5).map(r=>r.n));
   const h0=[...new Set((hintCs||[]).filter(n=>n>=5))]; const hints=[...new Set(h0.concat(h0.flatMap(a=>h0.filter(b=>b!==a).map(b=>a+b))))].sort((a,b)=>a-b); // 주간+야간이 한 장에 붙은 표(종일)도 칸 수 후보
@@ -769,7 +776,7 @@ async function pwReadPhoto(f,crop){
   (PW.raws=PW.raws||[]).push({crop:crop||null,sc,json}); const back=o=>{ o.cx=o.cx/sc+c.x; o.cy=o.cy/sc+c.y; o.w=(o.w||0)/sc; o.h=(o.h||0)/sc; return o; };
   const syms=[]; const r0=json&&json.responses&&json.responses[0];
   ((r0&&r0.fullTextAnnotation&&r0.fullTextAnnotation.pages)||[]).forEach(p=>(p.blocks||[]).forEach(b=>(b.paragraphs||[]).forEach(pa=>(pa.words||[]).forEach(w=>{
-    const t=(w.symbols||[]).map(x=>x.text||'').join(''); if(!/^[A-Za-z01]{1,4}$/.test(t)) return;
+    const t=(w.symbols||[]).map(x=>x.text||'').join(''); if(!/^(?:[A-Za-z]+|[01|])$/.test(t)) return; // 영문 낱말(붙어 읽힌 것 포함)만. 숫자(행 번호·시간 조각)는 빼기
     (w.symbols||[]).forEach(x=>{ const v=(x.boundingBox&&x.boundingBox.vertices)||[]; if(v.length<4) return; const xs=v.map(q=>q.x||0), ys=v.map(q=>q.y||0); const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys); syms.push({t:x.text||'',cx:(x0+x1)/2,cy:(y0+y1)/2,w:x1-x0,h:y1-y0}); });
   }))));
   return {words:visionWords(json).map(back),syms:syms.map(back)};
@@ -792,7 +799,9 @@ $('pwFile').addEventListener('change',async e=>{
     const r=pwParse(vw.words,vw.syms,hints);
     const g=r.grid, blanks=()=>g.reduce((n,row)=>n+row.filter(c=>!c).length,0);
     // 빈칸이 있으면 표 부분만 잘라 크게 키워(모아레 줄이기) 한 번 더 읽고, 빈칸만 채움
-    if(blanks()&&r.box){ pwSay('표 부분만 크게 키워서 한 번 더 읽는 중…',''); try{ const v2=await pwReadPhoto(f,r.box), r2=pwParse(v2.words,v2.syms,[r.C]); if(r2.R===r.R&&r2.C===r.C) g.forEach((row,i)=>row.forEach((c,j)=>{ if(!c&&r2.grid[i][j]) row[j]=r2.grid[i][j]; })); }catch(e){} } 
+    if(blanks()&&r.box){ pwSay('표 부분만 크게 키워서 한 번 더 읽는 중…',''); try{ const v2=await pwReadPhoto(f,r.box), r2=pwParse(v2.words,v2.syms,[r.C]); if(r2.R===r.R&&r2.C===r.C){ g.forEach((row,i)=>row.forEach((c,j)=>{ if(!c&&r2.grid[i][j]) row[j]=r2.grid[i][j]; }));
+          // 겹친 칸: 두 번째 읽기 글자가 그 시간대에 빠진 글자면 그걸로 바꿈
+          for(let j=0;j<r.C;j++){ const col=g.map(x=>x[j]); g.forEach((row,i)=>{ const c=row[j], c2=r2.grid[i][j]; if(c&&c2&&c2!==c&&col.filter(v=>v===c).length>1&&!col.includes(c2)){ row[j]=c2; col[i]=c2; } }); } } }catch(e){} } 
     // 주간+야간이 한 장에 붙은 표(종일)면 두 부분으로 나눔
     PW.parts=null; const hs=[...new Set(hints)];
     const sp=!hs.includes(r.C)&&hs.flatMap(a=>hs.filter(b=>b!==a&&a+b===r.C).map(b=>[Math.min(a,b),Math.max(a,b)]))[0];
