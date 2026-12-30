@@ -6,6 +6,7 @@
 :root{--bg:#0f1720;--panel:#172230;--line:#2a3747;--accent:#3b9eff;--text:#e8eef5;--muted:#8fa3b8;--ok:#6cd67a;--bad:#ff8a8a;--warn:#ffd36b;}
 body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;padding:14px;font-size:15px;}
 h1{font-size:17px;margin:4px 0 12px;} h3{font-size:14px;margin:16px 0 6px;color:var(--accent);}
+#pwSave:disabled{background:#adb5bd!important}
 .step{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px;}
 .step h2{font-size:15px;margin:0 0 10px;} .step h2 span{display:inline-block;background:var(--accent);color:#fff;border-radius:50%;width:22px;height:22px;text-align:center;line-height:22px;font-size:13px;margin-right:6px;}
 button{background:var(--accent);color:#fff;border:none;border-radius:8px;padding:12px 16px;font-size:15px;cursor:pointer;}
@@ -40,7 +41,7 @@ details{margin-top:10px;} summary{color:var(--muted);font-size:13px;cursor:point
 </style></head>
 <body>
 <button id="backTop" type="button" aria-label="앱으로 돌아가기" style="position:fixed;top:10px;right:10px;z-index:50;padding:8px 14px;font-size:14px;border-radius:20px;background:#1f7a3a;box-shadow:0 2px 8px rgba(0,0,0,.35)">← 앱으로</button>
-<h1 style="padding-right:96px">VTS 근무표 — <span id="teamTitle">1팀</span> <small style="font-size:11px;color:#8aa;font-weight:400">v1209-다시읽기</small></h1>
+<h1 style="padding-right:96px">VTS 근무표 — <span id="teamTitle">1팀</span> <small style="font-size:11px;color:#8aa;font-weight:400">v1229-패턴도우미</small></h1>
 <div id="regWarn" class="msg bad" style="display:none"></div>
 <div class="row" style="margin:0 0 6px;"><label>팀</label><div id="teamBtns" class="tbtns"><button type="button" data-t="1">1팀</button><button type="button" data-t="2">2팀</button><button type="button" data-t="3">3팀</button></div><select id="team" style="display:none"><option value="" selected>팀 선택</option><option value="1">1팀</option><option value="2">2팀</option><option value="3">3팀</option></select></div>
 <p class="hint" style="margin:0 0 10px">패턴·직원 이름은 팀마다 따로 저장됩니다</p>
@@ -51,6 +52,19 @@ details{margin-top:10px;} summary{color:var(--muted);font-size:13px;cursor:point
   <p class="hint" id="dateWarn" style="margin:2px 0 6px;color:#b42318;display:none">⚠ 근무가 <b>야간</b>으로 되어 있어요. <b>어젯밤 시작한 야간 근무표</b>라면 날짜를 어제로 바꾸세요. 오늘 아침 근무표라면 근무를 <b>주간</b>으로 바꾸세요.</p>
   <p class="hint" style="margin:2px 0 6px">날짜는 <b>그 근무가 시작하는 날</b>입니다(야간은 저녁에 시작하는 날. 자정 넘는 알림은 자동으로 다음 날). 예: 11.4 야간 → 11.4</p>
   <div class="row"><label>근무</label><select id="shift"><option value="" disabled>— 근무를 고르세요 —</option><option value="day">주간</option><option value="night">야간</option><option value="both">종일 (주간+야간)</option></select></div>
+</div>
+
+<div class="step" id="pwStep" style="border:2px solid #6741d9">
+  <button id="pwOpen" style="width:100%;padding:12px;border:0;border-radius:10px;background:#6741d9;color:#fff;font-size:16px;font-weight:700">🪄 패턴 바꾸기 도우미 <small style="font-weight:400">(사진 한 장으로)</small></button>
+  <div id="pwBody" style="display:none;margin-top:10px">
+    <p class="hint" style="margin:0 0 6px"><b id="pwTeam"></b> 서버 패턴을 불러와서, <b>바뀐 패턴 엑셀 화면 사진</b>(일일 근무표 아님) 한 장대로 고쳐 서버에 저장해요. 엑셀 파일을 옮길 필요 없어요.</p>
+    <div id="pwTabs"></div>
+    <label style="display:block;margin:10px 0 4px;font-weight:700">바뀐 패턴 사진</label>
+    <input type="file" id="pwFile" accept="image/*">
+    <div id="pwMsg" class="msg"></div>
+    <div id="pwGrid"></div>
+    <button id="pwSave" disabled style="width:100%;margin-top:10px;padding:12px;border:0;border-radius:10px;background:#1f7a3a;color:#fff;font-size:15px;font-weight:700">저장</button>
+  </div>
 </div>
 
 <details id="patBox" class="step" style="margin:10px 0"><summary><b>기본 패턴 (엑셀)</b> — 팀별로 서버에 저장되어 누구나 쓸 수 있습니다</summary>
@@ -524,6 +538,265 @@ $('patternFile').addEventListener('change',e=>{
   };
   rd.readAsArrayBuffer(f);
 });
+// ===== 패턴 바꾸기 도우미: 계산 부분(화면과 분리) =====
+const PW_DAYT=['0900~1000','1000~1100','1100~1200','1200~1300','1300~1400','1400~1500','1500~1600','1600~1700','1700~1800'];
+const PW_NIGHTT=['1800~1930','1930~2100','2100~2200','2200~2300','2300~0000','0000~0100','0100~0200','0200~0300','0300~0400','0400~0500','0500~0600','0600~0700','0700~0800','0800~0900'];
+function pwLetter(t){ t=String(t||'').trim(); if(t.length!==1) return ''; const u=(GV_FIX[t]||t).toUpperCase(); return /^[A-Z]$/.test(u)?u:''; }
+function pwMode(a){ const m={}; a.forEach(v=>{ m[v]=(m[v]||0)+1; }); let best=null,bn=0; Object.keys(m).forEach(k=>{ const n=m[k]; if(n>bn||(n===bn&&+k>+best)){ best=k; bn=n; } }); return best==null?0:+best; }
+// 사진(구글 글자 위치) → 칸 표. 반환 {grid,C,R,k,slope}
+function pwParse(words){
+  const L=[]; words.forEach(w=>{ const c=pwLetter(w.t); if(c) L.push({c,x:w.cx,y:w.cy,h:w.h||10}); });
+  if(L.length<40) throw new Error('사진에서 알파벳을 거의 못 찾았어요. 표 전체가 또렷하게 나오게 정면에서 다시 찍어 주세요.');
+  const hm=median(L.map(a=>a.h))||10;
+  // 사진 기울기: 같은 줄 오른쪽 이웃 글자와의 기울기 중간값
+  const sl=[]; L.forEach(a=>{ let best=null; L.forEach(b=>{ if(b===a) return; const dx=b.x-a.x, dy=b.y-a.y; if(dx>hm*1.2&&Math.abs(dy)<hm*0.8&&(!best||dx<best.dx)) best={dx,dy}; }); if(best) sl.push(best.dy/best.dx); });
+  const s=sl.length?median(sl):0;
+  L.forEach(a=>{ a.ry=a.y-s*a.x; a.rx=a.x+s*a.y; });
+  L.sort((a,b)=>a.ry-b.ry);
+  const rows=[]; let cur=null;
+  L.forEach(a=>{ if(!cur||a.ry-cur.last>hm*0.55){ cur={items:[],last:a.ry}; rows.push(cur); } cur.items.push(a); cur.last=a.ry; });
+  rows.forEach(r=>{ r.y=median(r.items.map(a=>a.ry)); r.items.sort((a,b)=>a.rx-b.rx); r.n=r.items.length; });
+  const cntN={}; rows.forEach(r=>{ if(r.n>=5) cntN[r.n]=(cntN[r.n]||0)+1; });
+  const C=Object.keys(cntN).map(Number).filter(n=>cntN[n]>=2).sort((x,y)=>y-x)[0]||pwMode(rows.filter(r=>r.n>=5).map(r=>r.n)); // 두 줄 이상 같은 수로 꽉 찬 가장 큰 칸 수(엑셀 열 이름 줄 같은 한 줄짜리는 제외)
+  if(C<5) throw new Error('시간 칸을 찾지 못했어요. 표 전체가 나오게 다시 찍어 주세요.');
+  const data=rows.filter(r=>r.n>=Math.max(4,C*0.5));
+  const dif=[]; for(let i=1;i<data.length;i++){ const d=data[i].y-data[i-1].y; if(d<hm*4) dif.push(d); }
+  const pitch=dif.length?median(dif):hm*1.8;
+  // 1섹터 줄 찾기: 'n섹터' 글자와 높이가 맞는 줄로 투표
+  const votes={};
+  words.forEach(w=>{ const m=String(w.t).replace(/\s/g,'').match(SECTOR_RE); if(!m) return; const ry=w.cy-s*w.cx; let bi=-1,bd=1e9; data.forEach((r,i)=>{ const d=Math.abs(r.y-ry); if(d<bd){ bd=d; bi=i; } }); if(bi>=0&&bd<pitch*0.5){ const st=bi-(+m[1]-1); if(st>=0) votes[st]=(votes[st]||0)+1; } });
+  // 이어지는 줄 묶음(간격이 고른 덩어리)
+  const runs=[]; let rs=0; for(let i=1;i<=data.length;i++){ if(i===data.length||data[i].y-data[i-1].y>pitch*1.6){ runs.push([rs,i-1]); rs=i; } }
+  let start;
+  const vk=Object.keys(votes); if(vk.length){ start=+vk.sort((a,b)=>votes[b]-votes[a])[0]; }
+  else { runs.sort((a,b)=>(b[1]-b[0])-(a[1]-a[0])); start=runs[0][0]; }
+  const tab=[data[start]]; for(let i=start+1;i<data.length&&data[i].y-data[i-1].y<pitch*1.6;i++) tab.push(data[i]);
+  if(tab.length<10) throw new Error('표 줄을 다 찾지 못했어요(찾은 줄 '+tab.length+'개). 표 전체가 나오게 다시 찍어 주세요.');
+  // 열: 칸이 다 찬 줄로 열마다 x 위치를 높이에 따라 맞춤(원근 보정)
+  const full=tab.filter(r=>r.n===C);
+  if(full.length<2) throw new Error('글자가 다 읽힌 줄이 너무 적어요. 더 또렷하게 다시 찍어 주세요.');
+  const colFit=[]; for(let j=0;j<C;j++) colFit.push(linfit(full.map(r=>r.y),full.map(r=>r.items[j].rx)));
+  const colX=(j,y)=>colFit[j].icpt+colFit[j].slope*y;
+  const grid=tab.map(r=>{
+    const out=new Array(C).fill(''), dist=new Array(C).fill(1e9);
+    const gap=C>1?Math.abs(colX(C-1,r.y)-colX(0,r.y))/(C-1):hm*3;
+    r.items.forEach(a=>{ let bj=-1,bd=1e9; for(let j=0;j<C;j++){ const d=Math.abs(colX(j,r.y)-a.rx); if(d<bd){ bd=d; bj=j; } } if(bj>=0&&bd<gap*0.45&&bd<dist[bj]){ out[bj]=a.c; dist[bj]=bd; } });
+    return out;
+  });
+  // 대기 줄 수: 대기 글자가 줄 몇 개에 걸쳐 가운데 있는지로 추정
+  let k=null; const extra=tab.length-9;
+  if(extra>=2&&tab.length>9){ const y0=tab[9].y; words.forEach(w=>{ const t=String(w.t).replace(/\s/g,''); if(!/^대기/.test(t)) return; const ry=w.cy-s*w.cx; if(ry<tab[8].y||ry>tab[tab.length-1].y) return; const kk=Math.round(2*(ry-y0)/pitch+1); if(kk>=1&&kk<extra) k=kk; }); }
+  return {grid,C,R:tab.length,k,slope:s,pitch};
+}
+// 빈칸 채우기: 한 시간대(열)에 빈칸 1개·빠진 사람 1명이면 확실하므로 채움
+function pwAutoFill(grid){
+  const R=grid.length, C=grid[0].length, E='ABCDEFGHIJKLMNOPQRSTUVWXYZ'.slice(0,R).split(''), filled=[];
+  for(let j=0;j<C;j++){ const col=grid.map(r=>r[j]); const blanks=col.map((v,i)=>v?-1:i).filter(i=>i>=0); const miss=E.filter(c=>!col.includes(c)); if(blanks.length===1&&miss.length===1){ grid[blanks[0]][j]=miss[0]; filled.push([blanks[0],j]); } }
+  return filled;
+}
+// 무결성: 시간대마다 A~(사람 수) 한 번씩. 반환 {ok, bad:[[i,j],...], cols:[{j,dup,miss}]}
+function pwCheck(grid){
+  const R=grid.length, C=grid[0].length, E='ABCDEFGHIJKLMNOPQRSTUVWXYZ'.slice(0,R).split(''); const bad=[], cols=[];
+  for(let j=0;j<C;j++){ const cnt={}; grid.forEach(r=>{ const v=r[j]; if(v) cnt[v]=(cnt[v]||0)+1; });
+    const dup=Object.keys(cnt).filter(c=>cnt[c]>1||!E.includes(c)), miss=E.filter(c=>!cnt[c]);
+    grid.forEach((r,i)=>{ if(!r[j]||dup.includes(r[j])) bad.push([i,j]); });
+    if(dup.length||miss.length) cols.push({j,dup,miss}); }
+  return {ok:!bad.length,bad,cols};
+}
+// 시트에서 패턴 칸 주소(parseSheet와 같은 규칙)
+function pwCellAddrs(ws){
+  if(!ws||!ws['!ref']) return null;
+  const rg=XLSX.utils.decode_range(ws['!ref']);
+  const aoa=XLSX.utils.sheet_to_json(ws,{header:1,raw:false,defval:'',blankrows:true});
+  let hr=-1,tc=[]; for(let r=0;r<aoa.length;r++){ const cols=[]; (aoa[r]||[]).forEach((v,c)=>{ if(TIME_RE.test(String(v).replace(/\s/g,''))) cols.push(c); }); if(cols.length>=3){ hr=r; tc=cols; break; } }
+  if(hr<0) return null;
+  const out=[]; let curL=null;
+  for(let r=hr+1;r<aoa.length;r++){ const row=aoa[r]||[]; const lab=row.map(v=>String(v)).find(v=>LABEL_RE.test(v)); const has=tc.some(c=>String(row[c]==null?'':row[c]).trim()!=='');
+    const addr=tc.map(c=>XLSX.utils.encode_cell({r:r+rg.s.r,c:c+rg.s.c}));
+    if(lab){ curL=lab; if(has) out.push(addr); } else if(curL&&has) out.push(addr); else if(!has) curL=null; }
+  return out;
+}
+// 서식 그대로 칸 글자만 바꾸기(같은 모양의 탭일 때). 안 되면 null
+function pwPatch(u8,tab,grid){
+  const wb=XLSX.read(u8,{type:'array'}); const ws=wb.Sheets[tab]; if(!ws) return null;
+  const addr=pwCellAddrs(ws); if(!addr||addr.length!==grid.length||addr.some(r=>r.length!==grid[0].length)) return null;
+  const z=XLSX.CFB.read(u8,{type:'array'}); const dec=new TextDecoder(), enc=new TextEncoder();
+  const ent=p=>XLSX.CFB.find(z,p)||XLSX.CFB.find(z,'/'+p);
+  const unx=t=>t.replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&apos;/g,"'").replace(/&amp;/g,'&');
+  const we=ent('xl/workbook.xml'), re=ent('xl/_rels/workbook.xml.rels'); if(!we||!re) return null;
+  const wx=dec.decode(we.content), rx=dec.decode(re.content);
+  let rid=null; (wx.match(/<sheet\b[^>]*>/g)||[]).forEach(tg=>{ const nm=(tg.match(/\bname="([^"]*)"/)||[])[1]; const id=(tg.match(/\br:id="([^"]*)"/)||[])[1]; if(nm!=null&&unx(nm)===tab) rid=id; });
+  if(!rid){return null; }
+  let target=null; (rx.match(/<Relationship\b[^>]*>/g)||[]).forEach(tg=>{ if((tg.match(/\bId="([^"]*)"/)||[])[1]===rid) target=(tg.match(/\bTarget="([^"]*)"/)||[])[1]; });
+  if(!target){return null; }
+ const sp=target.replace(/^\//,'').replace(/^xl\//,''); const se=ent('xl/'+sp); if(!se) return null;
+  let sx=dec.decode(se.content);
+  for(let i=0;i<grid.length;i++) for(let j=0;j<grid[0].length;j++){
+    const a=addr[i][j], v=grid[i][j]; const re2=new RegExp('<c r="'+a+'"(?=[\\s/>])([^>]*?)(?:/>|>[\\s\\S]*?</c>)');
+    const m=sx.match(re2); if(!m){return null; }
+    const st=(m[1].match(/\ss="(\d+)"/)||[])[1];
+    sx=sx.replace(re2,'<c r="'+a+'"'+(st?' s="'+st+'"':'')+' t="inlineStr"><is><t>'+v+'</t></is></c>');
+  }
+  se.content=enc.encode(sx);
+  const out=XLSX.CFB.write(z,{type:'array',fileType:'zip'});
+  return out instanceof Uint8Array?out:new Uint8Array(out);
+}
+// 탭 새로 쓰기(새 탭이거나 모양이 다를 때). 엑셀 색 서식은 빠질 수 있음
+function pwRebuild(u8,tab,times,labels,grid,patternsNow){
+  let wb;
+  if(u8) wb=XLSX.read(u8,{type:'array'});
+  else { wb=XLSX.utils.book_new(); Object.keys(patternsNow||{}).forEach(n=>{ if(n===tab) return; const p=patternsNow[n]; const aoa=[[n],[''].concat(p.timeLabels)]; p.rows.forEach(r=>aoa.push([/-\d+$/.test(r.label)?'':r.label].concat(r.cells))); XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(aoa),n.slice(0,31)); }); }
+  const aoa=[[tab],[''].concat(times)]; grid.forEach((r,i)=>aoa.push([labels[i]].concat(r)));
+  const ws=XLSX.utils.aoa_to_sheet(aoa); ws['!cols']=[{wch:8}].concat(times.map(()=>({wch:10})));
+  if(wb.Sheets[tab]) wb.Sheets[tab]=ws; else XLSX.utils.book_append_sheet(wb,ws,tab.slice(0,31));
+  const out=XLSX.write(wb,{type:'array',bookType:'xlsx'});
+  return new Uint8Array(out);
+}
+// 줄 이름: 1~9섹터, 대기 k줄, 나머지 휴게
+function pwLabels(R,k){ const L=[]; for(let i=0;i<R;i++){ if(i<9) L.push((i+1)+'섹터'); else if(i===9) L.push('대기'); else if(i<9+k) L.push(''); else if(i===9+k) L.push('휴게'); else L.push(''); } return L; }
+// 엑셀 전체 → 앱 패턴(숨김 탭 제외)
+function pwPatternsOf(u8){ const wb=XLSX.read(u8,{type:'array'}); const hid=(wb.Workbook&&wb.Workbook.Sheets)||[]; const p={}; wb.SheetNames.forEach((n,i)=>{ if(hid[i]&&hid[i].Hidden) return; const q=parseSheet(wb.Sheets[n]); if(q) p[n]=q; }); return p; }
+
+// ===== 패턴 바꾸기 도우미: 화면 =====
+const PW={open:false,team:null,name:null,u8:null,pats:{},tab:null,isNew:false,grid:null,C:0,R:0,k:null,filled:[],img:null,busy:false};
+const pwSay=(t,c)=>{ $('pwMsg').innerHTML=t; $('pwMsg').className='msg '+(c||''); };
+const pwKindOf=C=>C>=12?'야간':'주간';
+const pwKOf=p=>p.rows.filter(r=>/^대기/.test(r.label)).length;
+function pwShapeOk(name){ const p=PW.pats[name]; return !!p&&p.rows.length===PW.R&&p.timeLabels.length===PW.C; }
+function pwAutoTab(){
+  const kind=pwKindOf(PW.C), names=Object.keys(PW.pats);
+  return names.find(n=>pwShapeOk(n)&&n.includes(kind)&&new RegExp('(^|\\D)'+PW.R+'\\s*명').test(n))||names.find(n=>pwShapeOk(n)&&n.includes(kind))||names.find(n=>pwShapeOk(n))||null;
+}
+function pwRenderTabs(){
+  const names=Object.keys(PW.pats); let h='<div class="hint" style="margin:6px 0 4px">어느 탭을 고칠까요? '+(PW.grid?'(사진과 맞는 탭에 ✔)':'(사진을 올리면 맞는 탭을 자동으로 골라요)')+'</div><div style="display:flex;flex-wrap:wrap;gap:6px">';
+  names.forEach(n=>{ const p=PW.pats[n], fit=PW.grid&&pwShapeOk(n), on=n===PW.tab&&!PW.isNew;
+    h+=`<button class="pwT" data-n="${esc(n)}" style="padding:8px 10px;border-radius:9px;border:2px solid ${on?'#6741d9':'#ccc'};background:${on?'#6741d9':'#fff'};color:${on?'#fff':'#222'}">${fit?'✔ ':''}${esc(n)} <small>(${p.rows.length}줄·${p.timeLabels.length}칸)</small></button>`; });
+  h+=`<button class="pwT" data-new="1" style="padding:8px 10px;border-radius:9px;border:2px dashed ${PW.isNew?'#6741d9':'#aaa'};background:${PW.isNew?'#efe9ff':'#fff'};color:#222">＋ 새 탭${PW.isNew?': <b>'+esc(PW.tab)+'</b>':''}</button></div>`;
+  $('pwTabs').innerHTML=h;
+}
+function pwLabelsNow(){
+  if(!PW.isNew&&pwShapeOk(PW.tab)) return PW.pats[PW.tab].rows.map(r=>/-\d+$/.test(r.label)?'':r.label);
+  return pwLabels(PW.R,PW.k);
+}
+function pwTimesNow(){
+  if(!PW.isNew&&pwShapeOk(PW.tab)) return PW.pats[PW.tab].timeLabels.slice();
+  const same=Object.values(PW.pats).find(p=>p.timeLabels.length===PW.C); if(same) return same.timeLabels.slice();
+  return PW.C===14?PW_NIGHTT.slice():PW.C===9?PW_DAYT.slice():Array.from({length:PW.C},(_,j)=>'칸'+(j+1));
+}
+// 막을 일이 있으면 그 까닭(글), 없으면 ''
+function pwBlockReason(){
+  if(!PW.grid) return '먼저 바뀐 패턴 사진을 올려 주세요.';
+  if(!PW.tab) return '고칠 탭을 고르세요(없으면 ＋ 새 탭).';
+  if(!PW.isNew){ const p=PW.pats[PW.tab];
+    if(p.rows.length!==PW.R) return `고른 탭 <b>${esc(PW.tab)}</b>은 ${p.rows.length}명인데 사진은 <b>${PW.R}명</b>이에요. 맞는 탭을 고르거나 ＋ 새 탭을 누르세요.`;
+    if(p.timeLabels.length!==PW.C) return `고른 탭 <b>${esc(PW.tab)}</b>은 시간 ${p.timeLabels.length}칸인데 사진은 <b>${PW.C}칸</b>(${pwKindOf(PW.C)})이에요. 맞는 탭을 고르세요.`;
+    const kind=pwKindOf(PW.C), other=kind==='야간'?'주간':'야간'; if(PW.tab.includes(other)&&!PW.tab.includes(kind)) return `사진은 ${kind} 패턴인데 ${other} 탭을 골랐어요.`; }
+  return '';
+}
+function pwRender(){
+  pwRenderTabs();
+  const g=PW.grid; if(!g){ $('pwGrid').innerHTML=''; $('pwSave').disabled=true; return; }
+  const ck=pwCheck(g), bad=new Set(ck.bad.map(([i,j])=>i+','+j)), fill=new Set(PW.filled.map(([i,j])=>i+','+j));
+  const old=(!PW.isNew&&pwShapeOk(PW.tab))?PW.pats[PW.tab].rows:null; let changed=0;
+  const L=pwLabelsNow(), T=pwTimesNow();
+  let h='<div style="overflow-x:auto;margin-top:8px"><table class="pwG" style="border-collapse:collapse;font:600 14px/1 monospace">';
+  h+='<tr><th></th>'+T.map(t=>`<th style="font:10px sans-serif;padding:2px;writing-mode:vertical-rl">${esc(t)}</th>`).join('')+'</tr>';
+  g.forEach((r,i)=>{ h+=`<tr><th style="font:11px sans-serif;padding:2px 4px;white-space:nowrap;text-align:left">${esc(L[i]||'')}</th>`;
+    r.forEach((c,j)=>{ const k=i+','+j, ch=old&&old[i]&&old[i].cells[j]!==c; if(ch) changed++;
+      const bg=bad.has(k)?'#ffb3b3':ch?'#ffe066':fill.has(k)?'#cfe2ff':'#fff';
+      h+=`<td data-i="${i}" data-j="${j}" style="border:1px solid #bbb;min-width:22px;height:24px;padding:0;text-align:center;background:${bg};color:#111;cursor:pointer">${c||'·'}</td>`; });
+    h+='</tr>'; });
+  h+='</table></div><p class="hint" style="margin:4px 0">노랑: 바뀐 칸 · 빨강: 겹치거나 빠진 칸 · 파랑: 앱이 채운 칸 · 칸을 누르면 고칠 수 있어요</p>';
+  $('pwGrid').innerHTML=h;
+  const why=pwBlockReason();
+  let msg;
+  if(why) msg=['⛔ '+why,'bad'];
+  else if(!ck.ok) msg=['⚠ 무결성 검사 실패 — '+ck.cols.map(c=>`${esc(T[c.j]||((c.j+1)+'번째 칸'))}: ${c.dup.length?'겹침 '+c.dup.join(''):''}${c.dup.length&&c.miss.length?', ':''}${c.miss.length?'빠짐 '+c.miss.join(''):''}`).join(' / ')+'<br>빨간 칸을 눌러 사진과 같게 고쳐 주세요.','bad'];
+  else if(old&&!changed) msg=['✔ 검사 통과. 그런데 <b>'+esc(PW.tab)+'</b>와 바뀐 칸이 하나도 없어요(이미 같은 패턴).','warn'];
+  else msg=['✔ 무결성 검사 통과 ('+PW.R+'명 × '+PW.C+'칸, 시간대마다 A~'+String.fromCharCode(64+PW.R)+' 한 번씩)'+(old?' · 바뀐 칸 <b>'+changed+'개</b>':' · 새 탭')+'<br>사진과 한 번 더 눈으로 비교한 뒤 저장하세요(A↔G처럼 서로 바뀐 글자는 검사로 못 잡아요).','ok'];
+  pwSay(msg[0],msg[1]);
+  const can=!why&&ck.ok&&!(old&&!changed);
+  $('pwSave').disabled=!can||PW.busy; $('pwSave').textContent=PW.isNew?`저장: '${PW.tab}' 탭 새로 추가해 서버에 올리기`:`저장: '${PW.tab||''}' 탭 고쳐서 서버에 올리기`;
+}
+async function pwOpenNow(){
+  const t=team(); if(!t) return teamWarn();
+  Object.assign(PW,{open:true,team:t,name:null,u8:null,pats:{},tab:null,isNew:false,grid:null,filled:[]});
+  $('pwBody').style.display='block'; $('pwTeam').textContent=t+'팀'; $('pwGrid').innerHTML=''; $('pwTabs').innerHTML=''; $('pwSave').disabled=true;
+  pwSay('서버에서 '+t+'팀 최신 패턴을 불러오는 중…','');
+  try{
+    const r=await pcall('/patterns?team='+t,'GET',null,$('gvAdmin').value.trim());
+    if(t!==team()) return;
+    PW.pats=r.patterns||{}; PW.name=(r.meta&&r.meta.name)||(t+'팀_패턴.xlsx');
+    if(!(r.meta&&r.meta.name)&&!Object.keys(PW.pats).length){ PW.name=null; pwSay(t+'팀 패턴이 서버에 없어요. 아래 "기본 패턴"에서 엑셀을 먼저 한 번 올려 주세요.','bad'); return; }
+    if(r.meta&&r.meta.hasFile!==false){ try{ const d=await pcall('/patterns/download?team='+t,'GET',null,$('gvAdmin').value.trim()); if(d&&d.xlsx){ const bin=atob(d.xlsx), u=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) u[i]=bin.charCodeAt(i); PW.u8=u; PW.name=d.name||PW.name; const p2=pwPatternsOf(u); if(Object.keys(p2).length) PW.pats=p2; } }catch(e){} }
+    pwRenderTabs();
+    pwSay(`불러옴: <b>${esc(PW.name)}</b>${PW.u8?'':' (원본 엑셀 없음 — 저장 때 새 엑셀로 만들어요)'}<br>이제 <b>바뀐 패턴 엑셀 화면</b>을 정면에서 표 전체가 나오게 찍어 올리세요.`,'ok');
+  }catch(e){ pwSay('불러오기 실패: '+esc(e.message),'bad'); }
+}
+async function pwReadPhoto(f){
+  const im=await new Promise((ok,no)=>{ const x=new Image(); x.onload=()=>ok(x); x.onerror=()=>no(new Error('사진을 열 수 없어요')); x.src=URL.createObjectURL(f); });
+  const wUrl=wUrlV(), wKey=$('gvAdmin').value.trim(); if(!wUrl||(!wKey&&!appTok())) throw new Error(NOAUTH);
+  const mx=Math.max(im.width,im.height), sc=mx<1600?Math.min(2,2400/mx):Math.min(1,2400/mx);
+  const cv=document.createElement('canvas'); cv.width=Math.round(im.width*sc); cv.height=Math.round(im.height*sc); cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);
+  const res=await fetch(wUrl+'/vision',{method:'POST',headers:hdrs(wKey),body:JSON.stringify({image:cv.toDataURL('image/jpeg',0.92).split(',')[1]})});
+  const json=await res.json().catch(()=>({})); if(!res.ok) throw new Error('글자 읽기 실패 '+res.status+': '+((json.error&&(json.error.message||json.error))||''));
+  return visionWords(json);
+}
+$('pwOpen').addEventListener('click',()=>{ if(PW.open&&PW.team===team()&&PW.name){ $('pwBody').style.display=$('pwBody').style.display==='none'?'block':'none'; return; } pwOpenNow(); });
+$('pwFile').addEventListener('change',async e=>{
+  const f=e.target.files[0]; e.target.value=''; if(!f) return;
+  if(PW.team!==team()||!PW.name) return pwOpenNow();
+  pwSay('사진을 읽는 중… (10초쯤)',''); PW.grid=null; pwRender();
+  try{
+    const r=pwParse(await pwReadPhoto(f));
+    const g=r.grid; PW.filled=pwAutoFill(g); PW.grid=g; PW.R=r.R; PW.C=r.C;
+    const kind=pwKindOf(r.C), same=Object.values(PW.pats).find(p=>p.timeLabels.length===r.C&&p.rows.length===r.R);
+    PW.k=same?pwKOf(same):(r.k||(r.C>=12?2:1));
+    const auto=pwAutoTab();
+    if(auto){ PW.tab=auto; PW.isNew=false; } else { PW.tab=kind+' '+r.R+'명'; PW.isNew=true; }
+    pwRender();
+    $('pwMsg').innerHTML=`사진 읽음: <b>${kind} ${r.R}명 × ${r.C}칸</b> → ${PW.isNew?'맞는 탭이 없어 <b>새 탭 "'+esc(PW.tab)+'"</b>으로 추가할게요.':'<b>'+esc(PW.tab)+'</b> 탭을 골랐어요.'}<br>`+$('pwMsg').innerHTML;
+  }catch(err){ PW.grid=null; pwRender(); pwSay('⛔ '+esc(err.message||err),'bad'); }
+});
+$('pwTabs').addEventListener('click',e=>{
+  const b=e.target.closest('.pwT'); if(!b) return;
+  if(b.dataset.new){
+    const def=PW.grid?pwKindOf(PW.C)+' '+PW.R+'명':'';
+    const n=(prompt('새 탭 이름 (예: 야간 16명)',PW.isNew?PW.tab:def)||'').trim(); if(!n) return;
+    if(PW.pats[n]){ alert(`'${n}' 탭은 이미 있어요. 위에서 그 탭을 고르세요.`); return; }
+    if(PW.grid&&!new RegExp('(^|\\D)'+PW.R+'\\s*명').test(n)&&!confirm(`사진은 ${PW.R}명인데 탭 이름에 "${PW.R}명"이 없어요. 앱이 탭을 고를 때 이름의 "주간/야간"과 "OO명"을 봐요. 그래도 이 이름으로 할까요?`)) return;
+    PW.tab=n.slice(0,31); PW.isNew=true;
+  } else { PW.tab=b.dataset.n; PW.isNew=false; }
+  pwRender();
+});
+$('pwGrid').addEventListener('click',e=>{
+  const td=e.target.closest('td[data-i]'); if(!td||!PW.grid) return;
+  const i=+td.dataset.i, j=+td.dataset.j, max=String.fromCharCode(64+PW.R);
+  const v=prompt(`${pwLabelsNow()[i]||(i+1)+'번째 줄'} / ${pwTimesNow()[j]} 칸 글자 (A~${max})`,PW.grid[i][j]); if(v==null) return;
+  const u=v.trim().toUpperCase(); if(u&&!/^[A-Z]$/.test(u)){ alert('알파벳 한 글자만 넣어 주세요.'); return; }
+  PW.grid[i][j]=u; PW.filled=PW.filled.filter(([a,b])=>!(a===i&&b===j)); pwRender();
+});
+$('pwSave').addEventListener('click',async()=>{
+  if(PW.team!==team()){ alert('팀이 바뀌었어요. 도우미를 다시 열어 주세요.'); return pwOpenNow(); }
+  if(pwBlockReason()||!pwCheck(PW.grid).ok) return pwRender();
+  PW.busy=true; $('pwSave').disabled=true; pwSay('엑셀을 고치는 중…','');
+  try{
+    let out=null, keptStyle=true;
+    if(PW.u8&&!PW.isNew) out=pwPatch(PW.u8,PW.tab,PW.grid);
+    if(!out){ out=pwRebuild(PW.u8,PW.tab,pwTimesNow(),pwLabelsNow(),PW.grid,PW.pats); keptStyle=!PW.u8?null:false; }
+    const p=pwPatternsOf(out), q=p[PW.tab];
+    if(!q||q.rows.length!==PW.R||q.rows.some((r,i)=>r.cells.join('')!==PW.grid[i].join(''))) throw new Error('고친 엑셀을 다시 읽어 보니 내용이 달라요. 저장하지 않았어요.');
+    pwSay('서버에 올리는 중…','');
+    await pcall('/patterns','POST',{team:PW.team,name:PW.name,patterns:p,xlsx:b64OfBuffer(out)},codeFor(PW.team));
+    PW.u8=out; PW.pats=p; PW.isNew=false;
+    if(PW.team===team()){ LS.set(pKey(),JSON.stringify(p)); setPatterns(p,`${PW.team}팀 패턴 저장됨 — ${PW.name} (도우미로 '${PW.tab}' 수정)`); }
+    await refreshPatServer();
+    PW.busy=false; pwRender();
+    pwSay(`✅ 저장 완료: <b>${esc(PW.tab)}</b> → ${esc(PW.name)} (서버)`+(keptStyle===false?'<br>새 탭을 넣느라 엑셀을 새로 써서 칸 색 서식은 빠졌어요(글자 내용은 모두 그대로).':'')+'<br>잘못 올렸으면 아래 "기본 패턴"의 <b>이전 파일 복원</b>으로 되돌릴 수 있어요.','ok');
+    $('pwSave').disabled=true;
+  }catch(err){ PW.busy=false; pwRender(); pwSay('⛔ 저장 실패: '+esc(err.message||err),'bad'); }
+});
+
 function teamWarn(){ const b=$('teamBtns'); b.classList.remove('need'); void b.offsetWidth; b.classList.add('need'); b.scrollIntoView({behavior:'smooth',block:'center'}); alert('어느 팀 근무표인지 먼저 골라 주세요.\n(팀마다 근무 패턴이 달라요)'); }
 function loadTeam(){
   if(!team()){ $('teamTitle').textContent='팀 미선택'; patterns={}; try{ fillPatternSelects(); }catch(e){} patSay('위에서 팀을 먼저 고르세요','bad'); return; }
