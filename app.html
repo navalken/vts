@@ -1897,9 +1897,9 @@ async function loadMyCrnt() {
   try { const r = await libCall('/tide/current'); if (r.pts) { if (r.pending && (MY.crTry = (MY.crTry || 0) + 1) <= 4) setTimeout(() => { MY.crAt = 0; loadMyCrnt(); }, 5000); MY.crnt = r; MY.crAt = Date.now(); try { localStorage.setItem('vts_crnt', JSON.stringify({ d: r, at: MY.crAt })); } catch (_) { /* 무시 */ } renderMy(); if (WX.mode === 'tide' && typeof renderTide === 'function' && $('wxBody')) renderTide(); if ((WX.mode === 'flow' || WX.mode === 'wind') && $('wxBody')) renderWx(); } } catch (_) { /* 유속 없이 표시 */ }
 }
 async function loadMySpring() {
-  if (!MY.spring) { try { const c = JSON.parse(localStorage.getItem('vts_spring') || 'null'); if (c && c.sp) { MY.spring = c.sp; MY.spAt = c.at; } } catch (_) { /* 없음 */ } }
+  if (!MY.spring) { try { const c = JSON.parse(localStorage.getItem('vts_spring2') || 'null'); if (c && c.sp) { MY.spring = c.sp; MY.spAt = c.at; } } catch (_) { /* 없음 */ } }
   if (MY.spAt && Date.now() - MY.spAt < 6 * 3600e3) { if (mySpringCur(Date.now())) loadMyCrnt(); return; }
-  try { const r = await libCall('/tide/spring'); if (r.spring) { MY.spring = r.spring; MY.spAt = Date.now(); try { localStorage.setItem('vts_spring', JSON.stringify({ sp: r.spring, at: MY.spAt })); } catch (_) { /* 저장 실패 무시 */ } renderMy(); if (mySpringCur(Date.now())) loadMyCrnt(); } } catch (_) { /* 대조기 없이도 표시 */ }
+  try { const r = await libCall('/tide/spring'); if (r.spring) { MY.spring = r.spring; MY.spAt = Date.now(); try { localStorage.setItem('vts_spring2', JSON.stringify({ sp: r.spring, at: MY.spAt })); } catch (_) { /* 저장 실패 무시 */ } renderMy(); if (mySpringCur(Date.now())) loadMyCrnt(); } } catch (_) { /* 대조기 없이도 표시 */ }
 }
 // ===== 광고없는 착한 스케줄표 배너 (sched.html과 같은 저장값 vts_sched를 읽기만 함, 메모는 이 폰에만) =====
 const SCH = { PAT: ['주간', '종일', '휴무', '휴무', '야간', '휴무'], P0: '2026-11-29', DJ: ['주대', '야대', '종대'], DJN: { 주대: '주간', 야대: '야간', 종대: '종일' }, TO: { 1: 0, 2: 4, 3: 2 },
@@ -1915,7 +1915,7 @@ function schShift(D, s) { if (D && D.ov && D.ov[s]) return D.ov[s]; const t = sc
 function schCol(D, k) { const kind = SCH.GTK.find(x => k.length === 3 && k.slice(1) === x) || ''; return (D && D.col && (D.col[k] || D.col[kind])) || SCH.COL[k] || SCH.COL[kind] || '#868e96'; }
 function schMemo(D, s) { if (!D || !D.memo) return ''; const t = schDn(s), wd = new Date(t * 864e5).getUTCDay(); let out = '';
   Object.entries(D.memo).forEach(([k, arr]) => arr.forEach(x => { if (out) return; if (k === s || (x.r && t > schDn(k) && ((x.r === 'w' && new Date(schDn(k) * 864e5).getUTCDay() === wd) || (x.r === 'm' && k.slice(8) === s.slice(8)) || (x.r === 'y' && k.slice(5) === s.slice(5))))) out = x.t; })); return out; }
-const schSig = () => { try { return (localStorage.getItem('vts_sched') || '') + '|' + (localStorage.getItem('vts_sched_tn') || '') + '|' + (localStorage.getItem('vts_spring') || '').length; } catch (_) { return ''; } }; // 스케줄표가 바꾸면 달라짐
+const schSig = () => { try { return (localStorage.getItem('vts_sched') || '') + '|' + (localStorage.getItem('vts_sched_tn') || '') + '|' + (localStorage.getItem('vts_spring2') || '').length; } catch (_) { return ''; } }; // 스케줄표가 바꾸면 달라짐
 function openSched(d) { location.href = 'sched.html?from=app' + (d ? '&d=' + d : ''); }
 function mySched(now) {
   if (!S.token) return ''; const D = schData(), today = new Date(now + 9 * 3600e3).toISOString().slice(0, 10), y = +today.slice(0, 4), mo = +today.slice(5, 7);
@@ -1923,7 +1923,7 @@ function mySched(now) {
   const last = new Date(Date.UTC(y, mo, 0)).getUTCDate(), c = {}; for (let d = 1; d <= last; d++) { const k = schShift(D, today.slice(0, 8) + String(d).padStart(2, '0')); c[k] = (c[k] || 0) + 1; }
   const tot = SCH.DJ.reduce((a, k) => a + (c[k] || 0), 0), pt = (c.주대 || 0) + (c.야대 || 0) + 2 * (c.종대 || 0), lv = pt >= 6 ? 7 : pt + 1; // 피로: 종대 = 주1+야1
   const dj = tot ? `<span class="pl">${tot}회</span> ` + SCH.DJ.filter(k => c[k]).map(k => SCH.DJN[k][0] + c[k] + (k === '종대' ? `(주${c[k]}+야${c[k]})` : '')).join('·') : '없음'; // 한 줄: 대직 5회 주1·야3·종1
-  let spr = MY.spring; if (!spr) { try { const c = JSON.parse(localStorage.getItem('vts_spring') || 'null'); spr = c && c.sp; } catch (_) { /* 없음 */ } } const sp = new Set((spr && spr.big) || []), n0 = schDn(today);
+  let spr = MY.spring; if (!spr) { try { const c = JSON.parse(localStorage.getItem('vts_spring2') || 'null'); spr = c && c.sp; } catch (_) { /* 없음 */ } } const sp = new Set((spr && spr.big) || []), n0 = schDn(today);
   const days = Array.from({ length: 7 }, (_, i) => { const s = schDs(n0 + i), w = new Date((n0 + i) * 864e5).getUTCDay(), k = schShift(D, s), cp = D && D.ov && D.ov[s] ? null : schCp(D, s), col = cp ? cp.c : schCol(D, k), isDj = SCH.DJ.includes(k), isLv = !isDj && D && D.ov && D.ov[s] && !['주간', '야간', '종일', '휴무'].includes(k), memo = schMemo(D, s);
     return `<div class="d7${i === 0 ? ' td' : ''}"><div class="dt${w === 0 ? ' su' : w === 6 ? ' sa' : ''}">${+s.slice(8)}(${'일월화수목금토'[w]})</div>${k ? `<span class="s7${isDj ? ' dj' : isLv ? ' lv' : ''}" style="--k:${col};background:${col}">${esc(cp ? cp.n : k)}</span>` : ''}${memo ? `<div class="m7">${esc(memo)}</div>` : sp.has(s) ? '<div class="sp7">🌊대조기</div>' : ''}</div>`; }).join('');
   return `<div class="schb" onclick="openSched()"><div class="tp"><img${lv >= 6 ? ' class="sick"' : ''} src="${capTired(lv)}" alt=""><div><b>📅 광고없는 착한 스케줄표</b><small>${mo}월 대직 · ${dj}</small></div>${tot ? `<img class="cpile" src="img/${pt <= 1 ? 'cash1' : pt === 2 ? 'cash-p1' : pt <= 4 ? 'cash-p2' : pt <= 6 ? 'cash-p3' : 'cash-p4'}.webp" alt="대직 ${tot}회">` : ''}<i>›</i></div><div class="wk7">${days}</div></div>`;
